@@ -1,92 +1,181 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { ArrowUpRight, Layers, PackageCheck } from '@lucide/astro';
+import { ArrowUpRight } from '@lucide/astro';
+import SectionHeading from './ui/SectionHeading.astro';
 import { productDivisions, type ProductImageKey } from '@/data/products';
 import agroImg from '@/assets/images/product-agro-spices.jpg';
 import industrialImg from '@/assets/images/product-industrial-parts.jpg';
+import textilesImg from '@/assets/images/product-textiles-linen.jpg';
+import ecoImg from '@/assets/images/product-eco-packaging.jpg';
 
-const photographicDivisions = productDivisions.filter(
-  (d) => d.imageKey === 'agro' || d.imageKey === 'industrial',
-);
-const dossierDivisions = productDivisions.filter(
-  (d) => d.imageKey === 'textiles' || d.imageKey === 'packaging',
-);
-
-const photoMap: Partial<Record<ProductImageKey, ImageMetadata>> = {
+const photoMap: Record<ProductImageKey, ImageMetadata> = {
   agro: agroImg,
   industrial: industrialImg,
+  textiles: textilesImg,
+  packaging: ecoImg,
 };
+
+const leadDivision = productDivisions[0]!;
+const secondaryDivisions = productDivisions.slice(1);
 ---
 
 <section id="products" class="section-pad scroll-mt-24 border-y border-navy-900/10 bg-white">
   <div class="container-editorial">
-    <div class="flex flex-col justify-between gap-6 border-b border-navy-900/10 pb-10 lg:flex-row lg:items-end">
-      <div class="max-w-2xl">
-        <p class="eyebrow-rule text-gold-600">Products &amp; Trade Divisions</p>
-        <h2
-          class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900"
-        >
-          Multi-sector export divisions structured for global procurement.
-        </h2>
-      </div>
+    <SectionHeading
+      eyebrow="Products & Trade Divisions"
+      title="Multi-sector export divisions structured for global procurement."
+      description="Core product categories are configurable to buyer-confirmed HS codes, target market compliance, and FCL or consolidated LCL shipping volumes."
+      layout="split"
+    />
 
-      <p class="max-w-md text-sm leading-relaxed text-slate-500">
-        Core product categories are configurable to buyer-confirmed HS codes, target market
-        compliance, and FCL or consolidated LCL shipping volumes.
-      </p>
+    <!-- Interactive Division Filter Bar -->
+    <div
+      class="mt-8 flex flex-wrap items-center gap-2.5"
+      role="tablist"
+      aria-label="Filter trade divisions"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-division-filter="all"
+        class="division-filter-btn min-h-[40px] rounded-sm border border-navy-900 bg-navy-900 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ivory-50 transition-colors"
+      >
+        All Divisions (04)
+      </button>
+      {
+        productDivisions.map((division) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-division-filter={division.slug}
+            class="division-filter-btn min-h-[40px] rounded-sm border border-navy-900/15 bg-ivory-50 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-navy-900 transition-colors hover:border-gold-600"
+          >
+            {division.index} · {division.title.split(' ')[0]}
+          </button>
+        ))
+      }
     </div>
 
-    <!-- Primary Photographic Showcase (Asymmetric Editorial Pair) -->
-    <div class="mt-12 grid gap-8 lg:grid-cols-12">
-      {
-        photographicDivisions.map((division, idx) => {
-          const photo = photoMap[division.imageKey];
-          const colSpan = idx === 0 ? 'lg:col-span-7' : 'lg:col-span-5';
-          const imgAspect = idx === 0 ? 'aspect-[16/10]' : 'aspect-[4/3] lg:aspect-[5/4]';
-          return (
+    <!-- Asymmetric Editorial Showcase -->
+    <div class="mt-10 space-y-8" data-divisions-container>
+      <!-- Featured Lead Division (Split Horizontal Spread) -->
+      <article
+        data-reveal-product
+        data-division-card={leadDivision.slug}
+        class="group grid overflow-hidden border border-navy-900/10 bg-ivory-50 transition-colors duration-300 hover:border-gold-500/80 lg:grid-cols-12"
+      >
+        <div
+          class="relative overflow-hidden bg-navy-950 lg:col-span-6"
+          transition:name={`division-media-${leadDivision.slug}`}
+        >
+          <Image
+            src={photoMap[leadDivision.imageKey]}
+            alt={leadDivision.imageAlt}
+            widths={[480, 768, 1280]}
+            sizes="(max-width:1024px) 100vw, 50vw"
+            format="webp"
+            quality={78}
+            loading="lazy"
+            class="aspect-[16/11] h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          <span class="absolute top-4 left-4 bg-navy-950/90 px-3 py-1 font-mono text-xs font-medium tracking-[0.16em] text-gold-400">
+            DIVISION {leadDivision.index} · FEATURED
+          </span>
+        </div>
+
+        <div class="flex flex-col justify-between p-7 sm:p-9 lg:col-span-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-gold-600">
+              {leadDivision.subtitle}
+            </p>
+            <h3
+              transition:name={`division-title-${leadDivision.slug}`}
+              class="font-display mt-2 text-3xl font-semibold text-navy-900 sm:text-4xl"
+            >
+              {leadDivision.title}
+            </h3>
+            <p class="mt-4 text-sm leading-relaxed text-slate-700">{leadDivision.description}</p>
+
+            <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-navy-900/10 pt-5 text-xs">
+              {
+                leadDivision.specifications.slice(0, 4).map((spec) => (
+                  <div>
+                    <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                      {spec.label}
+                    </dt>
+                    <dd class="mt-1 font-medium text-navy-900">{spec.value}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-navy-900/10 pt-5">
+            <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500">
+              {leadDivision.incoterms.join(' · ')}
+            </span>
+            <a
+              href={`/products/${leadDivision.slug}`}
+              class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+            >
+              <span>Specification Dossier</span>
+              <ArrowUpRight
+                class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Secondary 3-Division Architectural Row -->
+      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {
+          secondaryDivisions.map((division) => (
             <article
               data-reveal-product
-              class:list={[
-                'group flex flex-col justify-between border border-navy-900/10 bg-ivory-50 transition-colors duration-300 hover:border-gold-500/70',
-                colSpan,
-              ]}
+              data-division-card={division.slug}
+              class="group flex flex-col justify-between border border-navy-900/10 bg-ivory-50 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.22)]"
             >
               <div>
-                <div class="relative overflow-hidden bg-navy-950">
-                  {photo && (
-                    <Image
-                      src={photo}
-                      alt={division.imageAlt}
-                      widths={[640, 960, 1280]}
-                      sizes={idx === 0 ? '(max-width:1024px) 100vw, 58vw' : '(max-width:1024px) 100vw, 42vw'}
-                      format="webp"
-                      quality={82}
-                      loading="lazy"
-                      class:list={[
-                        'w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105',
-                        imgAspect,
-                      ]}
-                    />
-                  )}
+                <div
+                  class="relative overflow-hidden bg-navy-950"
+                  transition:name={`division-media-${division.slug}`}
+                >
+                  <Image
+                    src={photoMap[division.imageKey]}
+                    alt={division.imageAlt}
+                    widths={[400, 640, 960]}
+                    sizes="(max-width:768px) 100vw, 33vw"
+                    format="webp"
+                    quality={78}
+                    loading="lazy"
+                    class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
                   <span class="absolute top-4 left-4 bg-navy-950/90 px-3 py-1 font-mono text-xs font-medium tracking-[0.16em] text-gold-400">
                     DIVISION {division.index}
                   </span>
                 </div>
 
-                <div class="p-7 sm:p-8">
-                  <h3 class="font-display text-2xl font-semibold text-navy-900 sm:text-3xl">
-                    {division.title}
-                  </h3>
-                  <p class="mt-1.5 text-xs font-medium uppercase tracking-[0.12em] text-gold-600">
+                <div class="p-6 sm:p-7">
+                  <p class="font-mono text-[11px] uppercase tracking-[0.13em] text-gold-600">
                     {division.subtitle}
                   </p>
-                  <p class="mt-4 text-sm leading-relaxed text-slate-700">{division.summary}</p>
+                  <h3
+                    transition:name={`division-title-${division.slug}`}
+                    class="font-display mt-2 text-2xl font-semibold text-navy-900"
+                  >
+                    {division.title}
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-slate-700">{division.summary}</p>
 
-                  <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-navy-900/10 pt-5 text-xs">
+                  <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-navy-900/10 pt-4 text-xs">
                     {division.specifications.slice(0, 2).map((spec) => (
                       <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                        <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">
                           {spec.label}
                         </dt>
                         <dd class="mt-1 font-medium text-navy-900">{spec.value}</dd>
@@ -96,140 +185,25 @@ const photoMap: Partial<Record<ProductImageKey, ImageMetadata>> = {
                 </div>
               </div>
 
-              <div class="flex items-center justify-between border-t border-navy-900/10 px-7 py-4 sm:px-8">
+              <div class="flex items-center justify-between border-t border-navy-900/10 px-6 py-4 sm:px-7">
                 <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500">
                   {division.incoterms.join(' · ')}
                 </span>
                 <a
                   href={`/products/${division.slug}`}
-                  class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+                  class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
                 >
                   <span>Specification Dossier</span>
-                  <ArrowUpRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  <ArrowUpRight
+                    class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
             </article>
-          );
-        })
-      }
-    </div>
-
-    <!-- Secondary Architectural Specification Dossiers (Non-repetitive Navy & Ivory Pair) -->
-    <div class="mt-8 grid gap-8 lg:grid-cols-2">
-      {
-        dossierDivisions.map((division, idx) => {
-          const isDark = idx === 0;
-          const Icon = idx === 0 ? Layers : PackageCheck;
-          return (
-            <article
-              data-reveal-product
-              class:list={[
-                'group flex flex-col justify-between border p-7 sm:p-9 transition-all duration-300',
-                isDark
-                  ? 'bg-navy-grid border-navy-900 text-ivory-50 hover:border-gold-400/60'
-                  : 'border-navy-900/15 bg-ivory-100 text-navy-900 hover:border-gold-600/60',
-              ]}
-            >
-              <div>
-                <div class="flex items-center justify-between gap-4">
-                  <span
-                    class:list={[
-                      'font-mono text-xs uppercase tracking-[0.18em]',
-                      isDark ? 'text-gold-400' : 'text-gold-600',
-                    ]}
-                  >
-                    DIVISION {division.index}
-                  </span>
-                  <div
-                    class:list={[
-                      'flex h-10 w-10 items-center justify-center rounded-sm border',
-                      isDark
-                        ? 'border-white/15 bg-white/5 text-gold-400'
-                        : 'border-navy-900/15 bg-white text-navy-900',
-                    ]}
-                  >
-                    <Icon class="h-5 w-5" aria-hidden="true" />
-                  </div>
-                </div>
-
-                <h3
-                  class:list={[
-                    'font-display mt-5 text-2xl font-semibold sm:text-3xl',
-                    isDark ? 'text-ivory-50' : 'text-navy-900',
-                  ]}
-                >
-                  {division.title}
-                </h3>
-                <p
-                  class:list={[
-                    'mt-1.5 text-xs font-medium uppercase tracking-[0.12em]',
-                    isDark ? 'text-gold-300' : 'text-gold-600',
-                  ]}
-                >
-                  {division.subtitle}
-                </p>
-
-                <p
-                  class:list={[
-                    'mt-4 text-sm leading-relaxed',
-                    isDark ? 'text-ivory-100/80' : 'text-slate-700',
-                  ]}
-                >
-                  {division.summary}
-                </p>
-
-                <ul class="mt-6 space-y-2 text-xs">
-                  {division.highlights.slice(0, 3).map((item) => (
-                    <li
-                      class:list={[
-                        'flex items-center gap-2.5',
-                        isDark ? 'text-ivory-100/90' : 'text-navy-900',
-                      ]}
-                    >
-                      <span
-                        class:list={[
-                          'h-1.5 w-1.5 shrink-0 rotate-45',
-                          isDark ? 'bg-gold-400' : 'bg-gold-600',
-                        ]}
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div
-                class:list={[
-                  'mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-5',
-                  isDark ? 'border-white/10' : 'border-navy-900/10',
-                ]}
-              >
-                <span
-                  class:list={[
-                    'font-mono text-[11px] uppercase tracking-[0.12em]',
-                    isDark ? 'text-ivory-100/60' : 'text-slate-500',
-                  ]}
-                >
-                  {division.incoterms.join(' · ')}
-                </span>
-                <a
-                  href={`/products/${division.slug}`}
-                  class:list={[
-                    'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors',
-                    isDark
-                      ? 'text-gold-400 hover:text-gold-300'
-                      : 'text-navy-900 hover:text-gold-600',
-                  ]}
-                >
-                  <span>Specification Dossier</span>
-                  <ArrowUpRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-          );
-        })
-      }
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>

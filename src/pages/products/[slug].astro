@@ -1,11 +1,14 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { ArrowLeft, ArrowUpRight, Check, Package, ShieldCheck } from '@lucide/astro';
+import { ArrowLeft, ArrowUpRight, Check, Package, ShieldCheck, Container } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PremiumButton from '@/components/ui/PremiumButton.astro';
 import { productDivisions, type ProductDivision, type ProductImageKey } from '@/data/products';
 import agroImg from '@/assets/images/product-agro-spices.jpg';
 import industrialImg from '@/assets/images/product-industrial-parts.jpg';
+import textilesImg from '@/assets/images/product-textiles-linen.jpg';
+import ecoImg from '@/assets/images/product-eco-packaging.jpg';
 import { siteConfig } from '@/config/site';
 
 export function getStaticPaths() {
@@ -21,12 +24,36 @@ interface Props {
 
 const { division } = Astro.props;
 
-const photoMap: Partial<Record<ProductImageKey, ImageMetadata>> = {
+const photoMap: Record<ProductImageKey, ImageMetadata> = {
   agro: agroImg,
   industrial: industrialImg,
+  textiles: textilesImg,
+  packaging: ecoImg,
 };
 
 const photo = photoMap[division.imageKey];
+const otherDivisions = productDivisions.filter((d) => d.slug !== division.slug);
+
+const containerFormats = [
+  {
+    id: '20ft',
+    label: '20ft Dry FCL',
+    summary: 'Ideal for dense cargo or initial full-container market entry with port-to-port sealing.',
+    docs: 'Commercial Invoice · Packing List · Bill of Lading · COO · Batch QC Report',
+  },
+  {
+    id: '40ft',
+    label: '40ft High-Cube FCL',
+    summary: 'Optimized cubic utilization for palletized bulk contracts and seasonal replenishment.',
+    docs: 'Commercial Invoice · Packing List · Bill of Lading · Pallet Fumigation (ISPM-15)',
+  },
+  {
+    id: 'lcl-air',
+    label: 'LCL / Air Express',
+    summary: 'Consolidated ocean LCL or express air freight suited for urgent OEM spares or trial orders.',
+    docs: 'Air Waybill / House B/L · Commercial Invoice · Export Packing List',
+  },
+] as const;
 
 const productSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -61,9 +88,12 @@ const productSchema: Record<string, unknown> = {
       </nav>
 
       <div class="grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-7">
+        <div class="lg:col-span-7" data-detail-hero>
           <p class="eyebrow-rule text-gold-400">Export Division {division.index}</p>
-          <h1 class="font-display mt-4 text-[clamp(2.25rem,4.2vw,3.75rem)] font-semibold leading-[1.06] text-ivory-50">
+          <h1
+            transition:name={`division-title-${division.slug}`}
+            class="font-display mt-4 text-[clamp(2.25rem,4.2vw,3.85rem)] font-semibold leading-[1.06] text-ivory-50"
+          >
             {division.title}
           </h1>
           <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/80 sm:text-lg">
@@ -71,17 +101,18 @@ const productSchema: Record<string, unknown> = {
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
-            <a
+            <PremiumButton
               href={`/?division=${encodeURIComponent(division.title)}#contact`}
-              class="inline-flex items-center gap-2 rounded-sm bg-gold-500 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-navy-950 transition-colors hover:bg-gold-400"
+              variant="gold"
+              size="lg"
+              icon="arrow-up-right"
             >
-              <span>Request RFQ for This Division</span>
-              <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-            </a>
+              Request RFQ for This Division
+            </PremiumButton>
 
             <a
               href="/#products"
-              class="inline-flex items-center gap-2 rounded-sm border border-white/25 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-ivory-50 transition-colors hover:border-gold-400 hover:text-gold-300"
+              class="btn-premium inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-white/25 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-ivory-50 hover:border-gold-400 hover:text-gold-300"
             >
               <ArrowLeft class="h-4 w-4" aria-hidden="true" />
               <span>All Divisions</span>
@@ -90,41 +121,23 @@ const productSchema: Record<string, unknown> = {
         </div>
 
         <div class="lg:col-span-5">
-          {
-            photo ? (
-              <div class="overflow-hidden border border-white/15 bg-navy-900">
-                <Image
-                  src={photo}
-                  alt={division.imageAlt}
-                  widths={[640, 1024]}
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  format="webp"
-                  quality={85}
-                  loading="eager"
-                  class="aspect-[4/3] w-full object-cover"
-                />
-              </div>
-            ) : (
-              <div class="bg-navy-grid border border-white/15 p-8">
-                <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-400">
-                  Specification Dossier · {division.index}
-                </p>
-                <p class="mt-3 font-display text-2xl font-medium text-ivory-50">
-                  {division.subtitle}
-                </p>
-                <p class="mt-4 text-xs leading-relaxed text-ivory-100/75">
-                  {division.verificationNote}
-                </p>
-                <div class="mt-6 flex flex-wrap gap-2">
-                  {division.incoterms.map((term) => (
-                    <span class="border border-gold-400/40 px-3 py-1 font-mono text-xs text-gold-300">
-                      {term}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )
-          }
+          <div
+            class="overflow-hidden border border-white/15 bg-navy-900 shadow-2xl"
+            transition:name={`division-media-${division.slug}`}
+          >
+            <Image
+              src={photo}
+              alt={division.imageAlt}
+              widths={[480, 768, 1024]}
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              format="webp"
+              quality={80}
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -133,7 +146,7 @@ const productSchema: Record<string, unknown> = {
   <section class="section-pad bg-ivory-50">
     <div class="container-editorial">
       <div class="grid gap-12 lg:grid-cols-12">
-        <div class="space-y-8 lg:col-span-7">
+        <div class="space-y-10 lg:col-span-7">
           <div>
             <h2 class="font-display text-3xl font-semibold text-navy-900">
               Procurement &amp; Quality Highlights
@@ -165,10 +178,62 @@ const productSchema: Record<string, unknown> = {
               }
             </ul>
           </div>
+
+          <!-- Interactive Freight & Container Format Switcher -->
+          <div class="border border-navy-900/15 bg-white p-6 sm:p-7">
+            <div class="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-4">
+              <div class="flex items-center gap-2.5">
+                <Container class="h-4 w-4 text-gold-600" aria-hidden="true" />
+                <h2 class="font-display text-2xl font-semibold text-navy-900">
+                  Shipment Mode &amp; Load Options
+                </h2>
+              </div>
+              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-600">
+                Select Mode
+              </span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Container Load Formats">
+              {
+                containerFormats.map((fmt, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    data-format-tab={fmt.id}
+                    class:list={[
+                      'format-tab min-h-[38px] rounded-sm border px-3.5 py-2 font-mono text-xs transition-colors',
+                      idx === 0
+                        ? 'border-navy-900 bg-navy-900 text-ivory-50'
+                        : 'border-navy-900/15 bg-ivory-50 text-navy-900 hover:border-gold-600',
+                    ]}
+                  >
+                    {fmt.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="mt-5" aria-live="polite">
+              {
+                containerFormats.map((fmt, idx) => (
+                  <div
+                    data-format-panel={fmt.id}
+                    class:list={[idx === 0 ? 'block' : 'hidden']}
+                  >
+                    <p class="text-sm leading-relaxed text-slate-700">{fmt.summary}</p>
+                    <p class="mt-3 font-mono text-xs text-navy-900">
+                      <span class="text-gold-600">Documents:</span> {fmt.docs}
+                    </p>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
         </div>
 
         <aside class="lg:col-span-5">
-          <div class="border border-navy-900/15 bg-white p-7">
+          <div class="border border-navy-900/15 bg-white p-7 shadow-sm">
             <div class="flex items-center justify-between border-b border-navy-900/10 pb-4">
               <h2 class="font-display text-2xl font-semibold text-navy-900">
                 Trade Parameters
@@ -193,15 +258,47 @@ const productSchema: Record<string, unknown> = {
               {division.verificationNote}
             </p>
 
-            <a
+            <PremiumButton
               href={`/?division=${encodeURIComponent(division.title)}#contact`}
-              class="mt-6 flex w-full items-center justify-center gap-2 rounded-sm bg-navy-900 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-ivory-50 transition-colors hover:bg-navy-800"
+              variant="navy"
+              size="lg"
+              icon="arrow-up-right"
+              class="mt-6 w-full"
             >
-              <span>Proceed to Buyer Enquiry</span>
-              <ArrowUpRight class="h-4 w-4 text-gold-400" aria-hidden="true" />
-            </a>
+              Proceed to Buyer Enquiry
+            </PremiumButton>
           </div>
         </aside>
+      </div>
+
+      <!-- Cross-Division Navigation -->
+      <div class="mt-16 border-t border-navy-900/10 pt-10">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-600">
+          Explore Other Divisions
+        </p>
+        <div class="mt-5 grid gap-5 sm:grid-cols-3">
+          {
+            otherDivisions.map((other) => (
+              <a
+                href={`/products/${other.slug}`}
+                class="group flex items-center justify-between border border-navy-900/10 bg-white p-5 transition-all hover:border-gold-500"
+              >
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-600">
+                    Division {other.index}
+                  </span>
+                  <h3 class="font-display mt-1 text-xl font-semibold text-navy-900 group-hover:text-gold-600">
+                    {other.title}
+                  </h3>
+                </div>
+                <ArrowUpRight
+                  class="h-4 w-4 shrink-0 text-navy-900 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+            ))
+          }
+        </div>
       </div>
     </div>
   </section>

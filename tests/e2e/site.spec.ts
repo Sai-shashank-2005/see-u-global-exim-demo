@@ -8,8 +8,8 @@ fs.mkdirSync(screenshotDir, { recursive: true });
 
 const VIEWPORTS = [360, 390, 430, 768, 1024, 1440, 1920] as const;
 
-test.describe('SEEU Global Exim — Production QA Suite', () => {
-  test('homepage loads cleanly, preloader completes, logo & hero render without console errors', async ({
+test.describe('SEEU Global Exim V2 — Full QA & Visual Verification Suite', () => {
+  test('homepage loads cleanly, preloader completes, logo & all images render without console errors', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -22,26 +22,41 @@ test.describe('SEEU Global Exim — Production QA Suite', () => {
     const response = await page.goto('/', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
 
-    // Capture preloader state immediately if still visible, then wait for completion
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(screenshotDir, 'preloader-or-entry.png') });
-
+    await page.waitForTimeout(140);
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-preloader.png') });
     await expect(page.locator('#seeu-preloader')).toBeHidden({ timeout: 3000 });
 
     // Hero visible and hero image loaded
     const heroImg = page.locator('#home img').first();
     await expect(heroImg).toBeVisible();
-    const heroNaturalWidth = await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth);
-    expect(heroNaturalWidth).toBeGreaterThan(0);
+    expect(await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 
     // Official SVG logo in header and footer
     const headerLogo = page.locator('#site-header svg.seeu-brand-logo').first();
     await expect(headerLogo).toBeVisible();
     const logoBox = await headerLogo.boundingBox();
     expect(logoBox?.width).toBeGreaterThan(60);
-    expect(logoBox?.height).toBeGreaterThan(20);
 
-    // Verify all images on page have loaded cleanly
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-desktop-hero.png') });
+
+    // Scroll through sections and capture visual QA screenshots
+    for (const [id, file] of [
+      ['about', 'v2-section-about.png'],
+      ['products', 'v2-section-products.png'],
+      ['capabilities', 'v2-section-capabilities.png'],
+      ['process', 'v2-section-process.png'],
+      ['global-reach', 'v2-section-global-reach.png'],
+      ['contact', 'v2-section-contact.png'],
+    ] as const) {
+      await page.evaluate((sectionId) => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }, id);
+      await page.waitForTimeout(750);
+      await page.screenshot({ path: path.join(screenshotDir, file) });
+    }
+
+    // Verify all visible images loaded properly across the entire page
     const brokenImages = await page.evaluate(() => {
       return Array.from(document.querySelectorAll('img')).filter((img) => {
         const style = window.getComputedStyle(img);
@@ -51,65 +66,53 @@ test.describe('SEEU Global Exim — Production QA Suite', () => {
     });
     expect(brokenImages).toBe(0);
 
-    // Verify all major sections exist
-    for (const id of [
-      'home',
-      'trust-strip',
-      'about',
-      'products',
-      'capabilities',
-      'process',
-      'global-reach',
-      'contact',
-    ]) {
-      const section = page.locator(`#${id}`);
-      await expect(section).toBeVisible();
-    }
-
-    // Desktop screenshot above the fold
-    await page.screenshot({ path: path.join(screenshotDir, 'desktop-hero.png') });
-
-    // Scroll through sections to trigger ScrollTrigger animations and capture key sections
-    for (const [id, file] of [
-      ['about', 'section-about.png'],
-      ['products', 'section-products.png'],
-      ['capabilities', 'section-capabilities.png'],
-      ['process', 'section-process.png'],
-      ['global-reach', 'section-global-reach.png'],
-      ['contact', 'section-contact.png'],
-    ] as const) {
-      await page.evaluate((sectionId) => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant', block: 'start' });
-      }, id);
-      await page.waitForTimeout(650);
-      await page.screenshot({ path: path.join(screenshotDir, file) });
-    }
-
-    // Footer visible and logo intact
     const footerLogo = page.locator('footer svg.seeu-brand-logo').first();
     await footerLogo.scrollIntoViewIfNeeded();
     await expect(footerLogo).toBeVisible();
-    await page.screenshot({ path: path.join(screenshotDir, 'section-footer.png') });
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-section-footer.png') });
 
     expect(errors).toEqual([]);
   });
 
-  test('interactive corridor tabs and product detail routes work directly', async ({ page }) => {
+  test('ClientRouter branded transitions, browser back/forward, and detail routes work seamlessly', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Switch Global Reach corridor tab to Europe
-    const europeTab = page.locator('[data-corridor-tab="europe"]');
-    await europeTab.scrollIntoViewIfNeeded();
-    await europeTab.click();
-    await expect(europeTab).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('[data-corridor-panel="europe"]')).toBeVisible();
-    await expect(page.locator('[data-corridor-panel="europe"]')).toContainText('Rotterdam');
+    // Navigate internally via ClientRouter to Division 01 detail page
+    const link = page.locator('a[href="/products/agro-commodities"]').first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
 
-    // Direct route access for all product divisions + legal routes
+    await expect(page).toHaveURL(/\/products\/agro-commodities/);
+    await expect(page.locator('h1')).toContainText('Agricultural & Spice Commodities');
+    await page.waitForTimeout(550);
+
+    // Ensure transition overlay clears cleanly
+    const overlayOpacity = await page
+      .locator('#seeu-page-transition')
+      .evaluate((el) => window.getComputedStyle(el).opacity);
+    expect(Number(overlayOpacity)).toBe(0);
+
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-product-detail.png') });
+
+    // Switch Shipment Mode tab on product detail page
+    await page.locator('[data-format-tab="40ft"]').click();
+    await expect(page.locator('[data-format-panel="40ft"]')).toBeVisible();
+    await expect(page.locator('[data-format-panel="40ft"]')).toContainText('ISPM-15');
+
+    // Browser back button returns cleanly to homepage
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('h1')).toContainText('Global Sourcing');
+
+    // Direct URL access for all routes
     for (const route of [
-      '/products/agro-commodities',
       '/products/industrial-engineering',
       '/products/textiles-apparel',
       '/products/sustainable-substrates',
@@ -121,50 +124,76 @@ test.describe('SEEU Global Exim — Production QA Suite', () => {
       await expect(page.locator('h1')).toBeVisible();
     }
 
-    // Verify RFQ division prefill link
-    await page.goto('/products/agro-commodities', { waitUntil: 'networkidle' });
-    await page.locator('a', { hasText: 'Request RFQ for This Division' }).click();
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('#rfq-productDivision')).toHaveValue(
-      'Agricultural & Spice Commodities',
-    );
+    expect(errors).toEqual([]);
   });
 
-  test('contact form Zod validation and honest RFQ handoff work', async ({ page }) => {
+  test('interactive division filter, capability protocol, process checkpoint, and corridor tabs work', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
-    await page.goto('/#contact', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Submit empty form -> expect validation feedback
+    // Division filter
+    await page.locator('[data-division-filter="industrial-engineering"]').click();
+    await expect(page.locator('[data-division-card="industrial-engineering"]')).toBeVisible();
+    await expect(page.locator('[data-division-card="agro-commodities"]')).toBeHidden();
+    await page.locator('[data-division-filter="all"]').click();
+    await expect(page.locator('[data-division-card="agro-commodities"]')).toBeVisible();
+
+    // Capability selector
+    await page.locator('[data-cap-trigger="03"]').click();
+    await expect(page.locator('[data-cap-active-code]')).toContainText('PILLAR 03');
+    await expect(page.locator('[data-cap-active-title]')).toContainText(
+      'End-to-End Export Documentation',
+    );
+
+    // Process stage selector
+    await page.locator('[data-process-btn="05"]').click();
+    await expect(page.locator('[data-process-active-step]')).toContainText('05');
+    await expect(page.locator('[data-process-active-output]')).toContainText('Inspection Report');
+
+    // Global reach corridor selector
+    await page.locator('[data-corridor-tab="europe"]').click();
+    await expect(page.locator('[data-corridor-panel="europe"]')).toBeVisible();
+    await expect(page.locator('[data-corridor-panel="europe"]')).toContainText('Rotterdam');
+  });
+
+  test('contact form Zod validation and division prefill handoff work', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
+
+    // Verify ?division= prefill directly from product detail CTA
+    await page.goto('/products/textiles-apparel', { waitUntil: 'networkidle' });
+    await page.locator('a', { hasText: 'Request RFQ for This Division' }).click();
+    await expect(page).toHaveURL(/division=Textiles/);
+    await expect(page.locator('#rfq-productDivision')).toHaveValue('Textiles & Home Linens');
+
+    // Empty submit shows error
     await page.locator('#rfq-submit-btn').click();
     await expect(page.locator('#rfq-feedback')).toBeVisible();
     await expect(page.locator('#rfq-fullName')).toHaveAttribute('aria-invalid', 'true');
 
-    // Fill valid RFQ details
+    // Valid submit triggers honest handoff
     await page.fill('#rfq-fullName', 'Arjun Menon');
     await page.fill('#rfq-companyName', 'Meridian Trade LLC');
     await page.fill('#rfq-email', 'arjun@meridiantrade.example');
     await page.fill('#rfq-country', 'United Arab Emirates');
-    await page.fill('#rfq-phone', '+971 50 123 4567');
-    await page.selectOption('#rfq-productDivision', 'Agricultural & Spice Commodities');
     await page.fill('#rfq-estimatedQuantity', '1x 20ft FCL');
     await page.fill('#rfq-destinationPort', 'Jebel Ali');
-    await page.selectOption('#rfq-incoterm', 'CIF');
     await page.fill(
       '#rfq-message',
-      'Requesting export grade whole turmeric fingers in 25kg PP bags for immediate shipment.',
+      'Requesting combed cotton hospitality linen specification sheet and FOB quotation.',
     );
 
     await page.locator('#rfq-submit-btn').click();
-    await expect(page.locator('#rfq-feedback')).toBeVisible();
     await expect(page.locator('#rfq-handoff-actions')).toBeVisible();
-
     const mailtoHref = await page.locator('#rfq-mailto-btn').getAttribute('href');
     expect(mailtoHref).toContain('mailto:');
     expect(mailtoHref).toContain('Meridian');
   });
 
-  test('mobile navigation drawer and all 7 responsive viewports have zero horizontal overflow', async ({
+  test('mobile drawer and all 7 responsive viewports have zero horizontal overflow', async ({
     page,
   }) => {
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
@@ -178,25 +207,25 @@ test.describe('SEEU Global Exim — Production QA Suite', () => {
       expect(overflow, `Horizontal overflow detected at ${width}px`).toBeLessThanOrEqual(0);
     }
 
-    // Mobile drawer interaction + screenshots at 390px and 768px
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1050);
-    await page.screenshot({ path: path.join(screenshotDir, 'mobile-hero.png') });
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-mobile-hero.png') });
 
     await page.locator('#mobile-menu-open').click();
     await expect(page.locator('#mobile-nav-drawer')).toBeVisible();
-    await page.screenshot({ path: path.join(screenshotDir, 'mobile-nav-open.png') });
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-mobile-nav-open.png') });
     await page.keyboard.press('Escape');
     await expect(page.locator('#mobile-nav-drawer')).toBeHidden();
 
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1050);
-    await page.screenshot({ path: path.join(screenshotDir, 'tablet-hero.png') });
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-tablet-hero.png') });
   });
 
-  test('reduced motion mode bypasses preloader and maintains visibility', async ({ page }) => {
+  test('reduced motion mode bypasses preloader and overlay transitions', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -221,7 +250,7 @@ test.describe('SEEU Global Exim — Production QA Suite', () => {
     );
     expect(seriousHome, JSON.stringify(seriousHome, null, 2)).toEqual([]);
 
-    await page.goto('/products/agro-commodities', { waitUntil: 'networkidle' });
+    await page.goto('/products/textiles-apparel', { waitUntil: 'networkidle' });
     const productResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();

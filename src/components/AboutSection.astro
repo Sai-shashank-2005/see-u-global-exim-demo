@@ -1,20 +1,19 @@
 ---
-import { Image } from 'astro:assets';
 import { Check, ArrowUpRight } from '@lucide/astro';
+import ImageReveal from './ui/ImageReveal.astro';
+import SectionHeading from './ui/SectionHeading.astro';
 import terminalImg from '@/assets/images/about-cargo-logistics.jpg';
+import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
 ---
 
 <section id="about" class="section-pad scroll-mt-24 bg-ivory-50">
   <div class="container-editorial">
     <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-5" data-reveal-about-text>
-        <p class="eyebrow-rule text-gold-600">About SEEU Global Exim</p>
-
-        <h2
-          class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900"
-        >
-          Built on supply-chain clarity, verified quality, and punctual dispatch.
-        </h2>
+        <SectionHeading
+          eyebrow="About SEEU Global Exim"
+          title="Built on supply-chain clarity, verified quality, and punctual dispatch."
+        />
 
         <p class="mt-6 text-base leading-relaxed text-slate-700">
           International procurement fails when buyers face opaque intermediaries, inconsistent
@@ -28,7 +27,7 @@ import terminalImg from '@/assets/images/about-cargo-logistics.jpg';
           chain before leaving port.
         </p>
 
-        <ul class="mt-7 space-y-3 border-t border-navy-900/10 pt-6 text-sm text-navy-900">
+        <ul class="mt-7 space-y-3.5 border-t border-navy-900/10 pt-6 text-sm text-navy-900">
           <li class="flex items-start gap-3">
             <Check class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
             <span>Direct mill, farm-gate &amp; precision manufacturer qualification</span>
@@ -46,7 +45,7 @@ import terminalImg from '@/assets/images/about-cargo-logistics.jpg';
         <div class="mt-8">
           <a
             href="#process"
-            class="inline-flex items-center gap-2 border-b border-navy-900 pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:border-gold-600 hover:text-gold-600"
+            class="link-editorial text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:text-gold-600"
           >
             <span>Inspect Our 8-Stage Export Workflow</span>
             <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
@@ -55,29 +54,33 @@ import terminalImg from '@/assets/images/about-cargo-logistics.jpg';
       </div>
 
       <div class="relative lg:col-span-7">
-        <div
-          data-reveal-curtain
-          class="relative overflow-hidden rounded-sm border border-navy-900/10 bg-navy-900 shadow-[0_24px_60px_-24px_rgba(0,21,46,0.28)]"
-        >
-          <Image
-            src={terminalImg}
-            alt="Intermodal shipping containers staged across an international maritime container terminal yard"
-            widths={[640, 1024, 1440]}
-            sizes="(max-width: 1024px) 100vw, 58vw"
-            format="webp"
-            quality={82}
-            loading="lazy"
-            class="aspect-[16/10] w-full object-cover"
-          />
-          <div
-            class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-navy-950/35 via-transparent to-transparent"
-            aria-hidden="true"
-          />
+        <div class="grid gap-5 sm:grid-cols-12 sm:items-end">
+          <div class="sm:col-span-8">
+            <ImageReveal
+              src={terminalImg}
+              alt="Intermodal shipping containers staged across an international maritime container terminal yard"
+              widths={[640, 1024, 1440]}
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              imgClass="aspect-[4/3] w-full object-cover"
+              class="rounded-sm border border-navy-900/10 shadow-[0_24px_60px_-24px_rgba(0,21,46,0.28)]"
+            />
+          </div>
+
+          <div class="hidden sm:col-span-4 sm:block" data-reveal-about-secondary>
+            <ImageReveal
+              src={warehouseImg}
+              alt="Export warehouse quality audit and palletized cargo staging"
+              widths={[480, 768]}
+              sizes="22vw"
+              imgClass="aspect-[3/4] w-full object-cover"
+              class="rounded-sm border border-navy-900/10 shadow-lg"
+            />
+          </div>
         </div>
 
         <div
           data-reveal-about-card
-          class="relative z-10 mt-4 border-l-2 border-gold-500 bg-navy-950 p-6 text-ivory-50 shadow-xl lg:-mt-16 lg:ml-8 lg:max-w-md"
+          class="relative z-10 mt-5 border-l-2 border-gold-500 bg-navy-950 p-6 text-ivory-50 shadow-xl lg:-mt-14 lg:ml-8 lg:max-w-lg"
         >
           <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
             Trade Governance Standard

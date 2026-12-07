@@ -1,34 +1,45 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight, ArrowDown, Compass } from '@lucide/astro';
+import { ArrowDown, ArrowUpRight, Compass } from '@lucide/astro';
+import PremiumButton from './ui/PremiumButton.astro';
 import heroPortImg from '@/assets/images/hero-container-port.jpg';
+import { productDivisions } from '@/data/products';
 ---
 
 <section
   id="home"
-  class="relative flex min-h-[min(90vh,860px)] items-center overflow-hidden bg-navy-950 text-ivory-50"
+  class="relative flex min-h-[min(92vh,880px)] items-center overflow-hidden bg-navy-950 text-ivory-50"
 >
   <div class="absolute inset-0 z-0 overflow-hidden" data-hero-media>
-    <Image
-      src={heroPortImg}
-      alt="Container cargo vessel berthed beneath illuminated gantry cranes at an international maritime port terminal at twilight"
-      widths={[768, 1280, 1920]}
-      sizes="100vw"
-      format="webp"
-      quality={82}
-      loading="eager"
-      fetchpriority="high"
-      class="h-full w-full object-cover object-center"
-    />
+    <div data-hero-parallax class="h-[110%] w-full -translate-y-[4%]">
+      <Image
+        src={heroPortImg}
+        alt="Container cargo vessel berthed beneath illuminated gantry cranes at an international maritime port terminal at twilight"
+        widths={[480, 768, 1280, 1920]}
+        sizes="100vw"
+        format="webp"
+        quality={78}
+        loading="eager"
+        decoding="sync"
+        fetchpriority="high"
+        class="h-full w-full object-cover object-center"
+      />
+    </div>
     <div
-      class="absolute inset-0 bg-[linear-gradient(100deg,rgba(0,21,46,0.94)_0%,rgba(0,21,46,0.82)_46%,rgba(0,21,46,0.44)_100%)]"
+      class="absolute inset-0 bg-[linear-gradient(102deg,rgba(0,21,46,0.95)_0%,rgba(0,21,46,0.82)_47%,rgba(0,21,46,0.42)_100%)]"
       aria-hidden="true"
     />
     <div
-      class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-navy-950/90 to-transparent"
+      class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-navy-950 via-navy-950/60 to-transparent"
       aria-hidden="true"
     />
   </div>
+
+  <!-- Subtle architectural frame marks -->
+  <div
+    class="pointer-events-none absolute inset-6 z-10 hidden border border-white/[0.06] lg:block"
+    aria-hidden="true"
+  />
 
   <div class="container-editorial relative z-10 py-20 lg:py-28">
     <div class="grid items-end gap-12 lg:grid-cols-12">
@@ -39,7 +50,7 @@ import heroPortImg from '@/assets/images/hero-container-port.jpg';
 
         <h1
           data-hero-title
-          class="font-display mt-5 text-[clamp(2.55rem,5.2vw,4.85rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ivory-50"
+          class="font-display mt-5 text-[clamp(2.55rem,5.2vw,4.95rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ivory-50"
         >
           <span class="block overflow-hidden pb-1.5 -mb-1.5">
             <span class="hero-line block">Global Sourcing.</span>
@@ -65,37 +76,30 @@ import heroPortImg from '@/assets/images/hero-container-port.jpg';
         </p>
 
         <div data-hero-actions class="mt-9 flex flex-wrap items-center gap-4">
-          <a
-            href="#contact"
-            class="inline-flex items-center gap-2.5 rounded-sm bg-gold-500 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-navy-950 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold-400"
-          >
-            <span>Request Export Quote</span>
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </a>
+          <PremiumButton href="#contact" variant="gold" size="lg" icon="arrow-right">
+            Request Export Quote
+          </PremiumButton>
 
-          <a
-            href="#products"
-            class="inline-flex items-center gap-2.5 rounded-sm border border-ivory-50/30 bg-navy-950/50 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-sm transition-all duration-200 hover:border-gold-400 hover:text-gold-300"
-          >
-            <span>Explore Trade Divisions</span>
-          </a>
+          <PremiumButton href="#products" variant="outline-light" size="lg" icon="none">
+            Explore Trade Divisions
+          </PremiumButton>
         </div>
       </div>
 
       <div class="lg:col-span-4">
         <aside
           data-hero-panel
-          class="border border-white/15 bg-navy-950/75 p-6 backdrop-blur-md"
+          class="border border-white/15 bg-navy-950/80 p-6 shadow-2xl backdrop-blur-md"
           aria-label="Operational Readiness Summary"
         >
-          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
             <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
               Trade Execution Desk
             </span>
             <Compass class="h-4 w-4 text-gold-400" aria-hidden="true" />
           </div>
 
-          <dl class="mt-4 space-y-3.5 text-sm">
+          <dl class="mt-4 space-y-3 text-sm">
             <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
               <dt class="text-ivory-100/70">Freight Modes</dt>
               <dd class="font-mono text-xs font-medium text-ivory-50">20ft / 40ft FCL · LCL · Air</dd>
@@ -104,11 +108,33 @@ import heroPortImg from '@/assets/images/hero-container-port.jpg';
               <dt class="text-ivory-100/70">Trade Terms</dt>
               <dd class="font-mono text-xs font-medium text-ivory-50">FOB · CIF · CFR · EXW</dd>
             </div>
-            <div class="flex items-baseline justify-between gap-4">
+            <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
               <dt class="text-ivory-100/70">Verification</dt>
               <dd class="font-mono text-xs font-medium text-gold-300">Pre-Shipment Batch QC</dd>
             </div>
           </dl>
+
+          <div class="mt-4 pt-1">
+            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-100/60">
+              Direct Division Dossiers
+            </p>
+            <div class="mt-2.5 grid grid-cols-2 gap-2">
+              {
+                productDivisions.map((div) => (
+                  <a
+                    href={`/products/${div.slug}`}
+                    class="group flex items-center justify-between border border-white/10 bg-white/[0.03] px-2.5 py-2 font-mono text-[10px] text-ivory-100/85 transition-colors hover:border-gold-400/60 hover:text-gold-300"
+                  >
+                    <span class="truncate">{div.index} · {div.title.split(' ')[0]}</span>
+                    <ArrowUpRight
+                      class="h-3 w-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))
+              }
+            </div>
+          </div>
         </aside>
       </div>
     </div>

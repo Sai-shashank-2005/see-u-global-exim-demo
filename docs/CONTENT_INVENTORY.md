@@ -44,9 +44,10 @@
 | File | Subject | Source & License | Usage |
 |---|---|---|---|
 | `hero-container-port.jpg` | Container ship at terminal crane dusk | Wikimedia Commons (`Containerschiff im Hamburger Hafen.jpg`, CC BY-SA 3.0) | Hero cinematic background (`1920x1302`, optimized WebP) |
-| `about-cargo-logistics.jpg` | Intermodal shipping container terminal | Wikimedia Commons (`Port Elizabeth, New Jersey - NOAA`, Public Domain) | About section editorial showcase (`1920x1280`, optimized WebP) |
+| `about-cargo-logistics.jpg` | Intermodal shipping container terminal | Wikimedia Commons (`Port Elizabeth, New Jersey - NOAA`, Public Domain) | About section primary showcase (`1920x1280`, optimized WebP) |
+| `about-warehouse-dispatch.jpg` | Export pallet warehouse inspection aisle | Pexels (`pexels-photo-4487383.jpeg`, Pexels License) | About section secondary spread (`1400x933`, optimized WebP) |
 | `product-agro-spices.jpg` | Ground spices in matte black spoons | Pexels (`pexels-photo-4198755.jpeg`, Pexels License) | Division 01 showcase & dossier (`1400x2100`, optimized WebP) |
 | `product-industrial-parts.jpg` | Precision CNC metal machining | Pexels (`pexels-photo-7480233.jpeg`, Pexels License) | Division 02 showcase & dossier (`1400x2100`, optimized WebP) |
-
-> Divisions 03 & 04 (`Textiles & Home Linens`, `Sustainable & Coco-Fiber Substrates`) intentionally use Midnight Navy and Warm Ivory architectural specification dossiers until verified company product photography is supplied.
+| `product-textiles-linen.jpg` | Stone-washed pure woven linen fabric | Pexels (`pexels-photo-6568638.jpeg`, Pexels License) | Division 03 showcase & dossier (`1400x2100`, optimized WebP) |
+| `product-eco-packaging.jpg` | Raw golden coconut coir fiber substrate | Wikimedia Commons (`Coir fibery.jpg`, CC BY-SA 3.0) | Division 04 showcase & dossier (`1024x768`, optimized WebP) |
 

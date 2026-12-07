@@ -1,0 +1,101 @@
+---
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'gold' | 'navy' | 'outline-light' | 'outline-dark';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: 'arrow-right' | 'arrow-up-right' | 'none';
+  magnetic?: boolean;
+  class?: string;
+  id?: string;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'gold',
+  size = 'md',
+  icon = 'arrow-right',
+  magnetic = true,
+  class: className = '',
+  id,
+  ariaLabel,
+} = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  gold: 'bg-gold-500 text-navy-950 border border-gold-500 hover:bg-gold-400 hover:border-gold-400 shadow-[0_12px_28px_-12px_rgba(181,154,112,0.55)]',
+  navy: 'bg-navy-900 text-ivory-50 border border-navy-900 hover:bg-navy-800 hover:border-navy-800 shadow-[0_12px_28px_-14px_rgba(0,21,46,0.45)]',
+  'outline-light':
+    'bg-navy-950/45 text-ivory-50 border border-ivory-50/35 backdrop-blur-sm hover:border-gold-400 hover:text-gold-300',
+  'outline-dark':
+    'bg-transparent text-navy-900 border border-navy-900/25 hover:border-navy-900 hover:bg-navy-900 hover:text-ivory-50',
+};
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'min-h-[40px] px-4 py-2 text-[11px] tracking-[0.14em]',
+  md: 'min-h-[46px] px-6 py-3 text-xs tracking-[0.15em]',
+  lg: 'min-h-[52px] px-7 py-3.5 text-xs tracking-[0.16em]',
+};
+
+const classes = [
+  'btn-premium group inline-flex items-center justify-center gap-2.5 rounded-sm font-semibold uppercase whitespace-nowrap',
+  variantClasses[variant],
+  sizeClasses[size],
+  className,
+];
+---
+
+{
+  href ? (
+    <a
+      id={id}
+      href={href}
+      aria-label={ariaLabel}
+      data-magnetic={magnetic ? 'true' : undefined}
+      class:list={classes}
+    >
+      <span>
+        <slot />
+      </span>
+      {icon === 'arrow-right' && (
+        <ArrowRight
+          class="h-4 w-4 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      )}
+      {icon === 'arrow-up-right' && (
+        <ArrowUpRight
+          class="h-4 w-4 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      )}
+    </a>
+  ) : (
+    <button
+      id={id}
+      type={type}
+      aria-label={ariaLabel}
+      data-magnetic={magnetic ? 'true' : undefined}
+      class:list={classes}
+    >
+      <span>
+        <slot />
+      </span>
+      {icon === 'arrow-right' && (
+        <ArrowRight
+          class="h-4 w-4 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      )}
+      {icon === 'arrow-up-right' && (
+        <ArrowUpRight
+          class="h-4 w-4 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      )}
+    </button>
+  )
+}
