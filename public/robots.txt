@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://seeuglobalexim.com/sitemap-index.xml

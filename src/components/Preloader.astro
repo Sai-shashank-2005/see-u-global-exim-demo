@@ -1,0 +1,33 @@
+---
+import BrandLogo from './BrandLogo.astro';
+---
+
+<div
+  id="seeu-preloader"
+  class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-navy-950 px-6 text-ivory-50"
+  aria-hidden="true"
+>
+  <div class="relative flex flex-col items-center">
+    <div data-preloader-logo class="w-[min(76vw,440px)]">
+      <BrandLogo variant="light-ink" class="h-auto w-full" decorative={true} />
+    </div>
+
+    <div class="mt-7 flex w-56 flex-col items-center gap-3">
+      <div class="h-px w-full overflow-hidden bg-white/15">
+        <div data-preloader-bar class="h-full w-full origin-left scale-x-0 bg-gold-400"></div>
+      </div>
+      <p
+        data-preloader-label
+        class="font-mono text-[11px] uppercase tracking-[0.26em] text-gold-300/90"
+      >
+        Global Trade Desk
+      </p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  html.seeu-skip-preloader #seeu-preloader {
+    display: none !important;
+  }
+</style>

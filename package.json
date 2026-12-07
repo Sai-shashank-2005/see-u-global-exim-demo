@@ -1,0 +1,45 @@
+{
+  "name": "seeu-global-exim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SEEU Global Exim — International Import & Export Corporate Website built with Astro, Tailwind CSS, GSAP, and strict TypeScript.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "astro check && tsc --noEmit",
+    "lint": "eslint .",
+    "test:e2e": "playwright test",
+    "qa": "pnpm typecheck && pnpm lint && pnpm build && pnpm test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "@fontsource/cormorant-garamond": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@tailwindcss/vite": "^4.1.4",
+    "astro": "^5.7.10",
+    "gsap": "^3.13.0",
+    "@lucide/astro": "^0.511.0",
+    "tailwindcss": "^4.1.4",
+    "zod": "^3.24.3"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "sharp"
+    ]
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.3",
+    "eslint": "^9.25.1",
+    "eslint-plugin-astro": "^1.3.1",
+    "lighthouse": "^12.6.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.1"
+  }
+}

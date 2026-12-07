@@ -1,0 +1,54 @@
+---
+import { processStages } from '@/data/process';
+---
+
+<section id="process" class="section-pad scroll-mt-24 bg-ivory-50">
+  <div class="container-editorial">
+    <div class="max-w-2xl">
+      <p class="eyebrow-rule text-gold-600">Operational Workflow</p>
+      <h2
+        class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900"
+      >
+        Eight disciplined stages from initial RFQ to destination release.
+      </h2>
+    </div>
+
+    <div class="relative mt-14" data-process-timeline>
+      <!-- Animated progress track on desktop -->
+      <div
+        class="absolute top-5 left-0 hidden h-px w-full bg-navy-900/15 lg:block"
+        aria-hidden="true"
+      >
+        <div
+          data-process-rail
+          class="h-full w-full origin-left scale-x-0 bg-gold-500"
+        ></div>
+      </div>
+
+      <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          processStages.map((stage) => (
+            <li
+              data-process-step
+              class="relative border border-navy-900/10 bg-white p-6 transition-all duration-300 hover:border-gold-500/70 hover:shadow-md"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-sm bg-navy-900 font-mono text-xs font-semibold text-gold-400">
+                  {stage.step}
+                </span>
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-gold-600">
+                  {stage.output}
+                </span>
+              </div>
+
+              <h3 class="font-display mt-5 text-xl font-semibold text-navy-900">
+                {stage.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-700">{stage.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>

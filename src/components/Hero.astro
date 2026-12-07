@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, ArrowDown, Compass } from '@lucide/astro';
+import heroPortImg from '@/assets/images/hero-container-port.jpg';
+---
+
+<section
+  id="home"
+  class="relative flex min-h-[min(90vh,860px)] items-center overflow-hidden bg-navy-950 text-ivory-50"
+>
+  <div class="absolute inset-0 z-0 overflow-hidden" data-hero-media>
+    <Image
+      src={heroPortImg}
+      alt="Container cargo vessel berthed beneath illuminated gantry cranes at an international maritime port terminal at twilight"
+      widths={[768, 1280, 1920]}
+      sizes="100vw"
+      format="webp"
+      quality={82}
+      loading="eager"
+      fetchpriority="high"
+      class="h-full w-full object-cover object-center"
+    />
+    <div
+      class="absolute inset-0 bg-[linear-gradient(100deg,rgba(0,21,46,0.94)_0%,rgba(0,21,46,0.82)_46%,rgba(0,21,46,0.44)_100%)]"
+      aria-hidden="true"
+    />
+    <div
+      class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-navy-950/90 to-transparent"
+      aria-hidden="true"
+    />
+  </div>
+
+  <div class="container-editorial relative z-10 py-20 lg:py-28">
+    <div class="grid items-end gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <p data-hero-eyebrow class="eyebrow-rule text-gold-400">
+          International Import &amp; Export House
+        </p>
+
+        <h1
+          data-hero-title
+          class="font-display mt-5 text-[clamp(2.55rem,5.2vw,4.85rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ivory-50"
+        >
+          <span class="block overflow-hidden pb-1.5 -mb-1.5">
+            <span class="hero-line block">Global Sourcing.</span>
+          </span>
+          <span class="block overflow-hidden pb-2 -mb-2">
+            <span class="hero-line block text-gold-300">Containerized Precision.</span>
+          </span>
+        </h1>
+
+        <div
+          data-hero-rule
+          class="mt-6 h-px w-24 origin-left bg-gold-500"
+          aria-hidden="true"
+        />
+
+        <p
+          data-hero-copy
+          class="mt-6 max-w-2xl text-base leading-relaxed text-ivory-100/85 sm:text-lg"
+        >
+          SEEU Global Exim bridges vetted origin producers and international buyers through
+          verified product grading, export documentation discipline, and dependable ocean and air
+          freight coordination.
+        </p>
+
+        <div data-hero-actions class="mt-9 flex flex-wrap items-center gap-4">
+          <a
+            href="#contact"
+            class="inline-flex items-center gap-2.5 rounded-sm bg-gold-500 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-navy-950 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold-400"
+          >
+            <span>Request Export Quote</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+
+          <a
+            href="#products"
+            class="inline-flex items-center gap-2.5 rounded-sm border border-ivory-50/30 bg-navy-950/50 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-sm transition-all duration-200 hover:border-gold-400 hover:text-gold-300"
+          >
+            <span>Explore Trade Divisions</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4">
+        <aside
+          data-hero-panel
+          class="border border-white/15 bg-navy-950/75 p-6 backdrop-blur-md"
+          aria-label="Operational Readiness Summary"
+        >
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
+              Trade Execution Desk
+            </span>
+            <Compass class="h-4 w-4 text-gold-400" aria-hidden="true" />
+          </div>
+
+          <dl class="mt-4 space-y-3.5 text-sm">
+            <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
+              <dt class="text-ivory-100/70">Freight Modes</dt>
+              <dd class="font-mono text-xs font-medium text-ivory-50">20ft / 40ft FCL · LCL · Air</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
+              <dt class="text-ivory-100/70">Trade Terms</dt>
+              <dd class="font-mono text-xs font-medium text-ivory-50">FOB · CIF · CFR · EXW</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-ivory-100/70">Verification</dt>
+              <dd class="font-mono text-xs font-medium text-gold-300">Pre-Shipment Batch QC</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <a
+    href="#trust-strip"
+    aria-label="Scroll to trade standards"
+    class="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/75 transition-colors hover:text-gold-400 md:inline-flex"
+  >
+    <span>Scroll</span>
+    <ArrowDown class="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
+  </a>
+</section>

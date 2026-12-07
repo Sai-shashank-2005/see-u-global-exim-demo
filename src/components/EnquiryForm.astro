@@ -1,0 +1,311 @@
+---
+import { Send, Mail, MessageSquare, Copy, CheckCircle2, AlertCircle } from '@lucide/astro';
+import { siteConfig } from '@/config/site';
+import { productDivisions } from '@/data/products';
+
+const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
+const defaultWhatsappUrl = cleanWhatsapp
+  ? `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
+      'Hello SEEU Global Exim Trade Desk, I would like to request an export quotation.',
+    )}`
+  : null;
+---
+
+<section id="contact" class="section-pad scroll-mt-24 bg-white">
+  <div class="container-editorial">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5" data-reveal-contact-info>
+        <p class="eyebrow-rule text-gold-600">International Buyer Enquiry</p>
+        <h2
+          class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900"
+        >
+          Request a tailored export quotation.
+        </h2>
+
+        <p class="mt-5 text-base leading-relaxed text-slate-700">
+          Share your target product division, approximate container load, and destination port.
+          Our trade desk responds with grading specifications, packaging options, and FOB/CIF
+          terms.
+        </p>
+
+        <div class="mt-8 space-y-5 border-t border-navy-900/10 pt-7">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
+              Trade Desk Email
+            </p>
+            <a
+              href={`mailto:${siteConfig.contact.email}`}
+              class="mt-1 inline-flex items-center gap-2 text-base font-semibold text-navy-900 hover:text-gold-600"
+            >
+              <Mail class="h-4 w-4 text-gold-600" aria-hidden="true" />
+              <span>{siteConfig.contact.email}</span>
+            </a>
+          </div>
+
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
+              Operating Hours
+            </p>
+            <p class="mt-1 text-sm text-slate-700">{siteConfig.tradeDeskHours}</p>
+          </div>
+
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
+              Registered Office
+            </p>
+            <p class="mt-1 text-sm text-slate-700">{siteConfig.contact.officeAddress}</p>
+          </div>
+
+          {
+            defaultWhatsappUrl ? (
+              <div class="pt-2">
+                <a
+                  href={defaultWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2.5 rounded-sm border border-navy-900 bg-navy-900 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-50 transition-colors hover:bg-navy-800"
+                >
+                  <MessageSquare class="h-4 w-4 text-gold-400" aria-hidden="true" />
+                  <span>Direct WhatsApp Trade Desk</span>
+                </a>
+              </div>
+            ) : (
+              <div class="border border-navy-900/15 bg-ivory-50 p-4 text-xs leading-relaxed text-slate-700">
+                <span class="font-mono uppercase tracking-[0.12em] text-navy-900">
+                  Trade Desk Protocol:
+                </span>{' '}
+                Quotations are issued with target HS classification, export packaging format, and
+                FOB / CIF / CFR terms upon RFQ validation.
+              </div>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="lg:col-span-7" data-reveal-contact-form>
+        <form
+          id="seeu-enquiry-form"
+          novalidate
+          data-endpoint={siteConfig.enquiry.endpoint ?? ''}
+          data-recipient={siteConfig.contact.email}
+          data-whatsapp={siteConfig.contact.whatsappNumber ?? ''}
+          class="border border-navy-900/15 bg-ivory-50 p-6 sm:p-9"
+        >
+          <!-- Honeypot field for bot filtering -->
+          <div class="hidden" aria-hidden="true">
+            <label for="rfq-website">Website</label>
+            <input id="rfq-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="rfq-fullName" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Full Name <span class="text-gold-600">*</span>
+              </label>
+              <input
+                id="rfq-fullName"
+                name="fullName"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder="e.g. Arjun Menon"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-companyName" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Company / Organization <span class="text-gold-600">*</span>
+              </label>
+              <input
+                id="rfq-companyName"
+                name="companyName"
+                type="text"
+                required
+                autocomplete="organization"
+                placeholder="e.g. Meridian Foods Trading LLC"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-email" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Business Email <span class="text-gold-600">*</span>
+              </label>
+              <input
+                id="rfq-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="procurement@company.com"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-country" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Destination Country <span class="text-gold-600">*</span>
+              </label>
+              <input
+                id="rfq-country"
+                name="country"
+                type="text"
+                required
+                autocomplete="country-name"
+                placeholder="e.g. United Arab Emirates"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-phone" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Phone / WhatsApp
+              </label>
+              <input
+                id="rfq-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                placeholder="+971 50 000 0000"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-productDivision" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Product / Trade Division <span class="text-gold-600">*</span>
+              </label>
+              <select
+                id="rfq-productDivision"
+                name="productDivision"
+                required
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 focus:border-navy-900 focus:outline-none"
+              >
+                <option value="">Select a trade division</option>
+                {
+                  productDivisions.map((div) => (
+                    <option value={div.title}>{div.title}</option>
+                  ))
+                }
+                <option value="Custom Multi-Product Sourcing">Custom Multi-Product Sourcing</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="rfq-estimatedQuantity" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Estimated Volume / Container <span class="text-gold-600">*</span>
+              </label>
+              <input
+                id="rfq-estimatedQuantity"
+                name="estimatedQuantity"
+                type="text"
+                required
+                placeholder="e.g. 1x 20ft FCL / 12 MT"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="rfq-destinationPort" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+                Destination Port / City <span class="text-gold-600">*</span>
+              </label>
+              <input
+                id="rfq-destinationPort"
+                name="destinationPort"
+                type="text"
+                required
+                placeholder="e.g. Port of Jebel Ali"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label for="rfq-incoterm" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+              Preferred Incoterms® 2020
+            </label>
+            <select
+              id="rfq-incoterm"
+              name="incoterm"
+              class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 focus:border-navy-900 focus:outline-none sm:w-1/2"
+            >
+              <option value="CIF">CIF (Cost, Insurance &amp; Freight)</option>
+              <option value="FOB">FOB (Free On Board)</option>
+              <option value="CFR">CFR (Cost and Freight)</option>
+              <option value="EXW">EXW (Ex Works)</option>
+              <option value="To Be Discussed">To Be Discussed</option>
+            </select>
+          </div>
+
+          <div class="mt-5">
+            <label for="rfq-message" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
+              Specifications, Grade &amp; Packaging Notes <span class="text-gold-600">*</span>
+            </label>
+            <textarea
+              id="rfq-message"
+              name="message"
+              rows={4}
+              required
+              placeholder="Include required grade, HS code if known, packaging format (e.g. 25kg PP bags / palletized), and target shipment window..."
+              class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div id="rfq-feedback" role="status" aria-live="polite" class="mt-5 hidden"></div>
+
+          <div
+            id="rfq-handoff-actions"
+            class="mt-4 hidden flex-wrap items-center gap-3 border border-navy-900/15 bg-white p-4"
+          >
+            <a
+              id="rfq-mailto-btn"
+              href="#"
+              class="inline-flex items-center gap-2 rounded-sm bg-navy-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-50 hover:bg-navy-800"
+            >
+              <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+              <span>Open Email Client with RFQ</span>
+            </a>
+
+            <button
+              id="rfq-copy-btn"
+              type="button"
+              class="inline-flex items-center gap-2 rounded-sm border border-navy-900/25 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 hover:border-navy-900"
+            >
+              <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy RFQ Brief</span>
+            </button>
+
+            <a
+              id="rfq-wa-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden items-center gap-2 rounded-sm bg-emerald-800 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-emerald-700"
+            >
+              <MessageSquare class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Send via WhatsApp</span>
+            </a>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center justify-between gap-4">
+            <p class="text-xs text-slate-500">
+              All fields marked <span class="text-gold-600">*</span> are required for Proforma preparation.
+            </p>
+            <button
+              id="rfq-submit-btn"
+              type="submit"
+              class="inline-flex items-center gap-2.5 rounded-sm bg-navy-900 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-50 transition-all duration-200 hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span>Submit Export Enquiry</span>
+              <Send class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+            </button>
+          </div>
+
+          <span class="hidden" data-icon-success><CheckCircle2 class="h-4 w-4" /></span>
+          <span class="hidden" data-icon-error><AlertCircle class="h-4 w-4" /></span>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

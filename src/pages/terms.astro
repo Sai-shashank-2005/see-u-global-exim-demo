@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+---
+
+<BaseLayout
+  title="Terms of Trade | SEEU Global Exim"
+  description="Standard international trade and quotation notice for SEEU Global Exim."
+  canonicalPath="/terms"
+>
+  <section class="section-pad bg-ivory-50">
+    <div class="container-editorial max-w-3xl">
+      <p class="eyebrow-rule text-gold-600">Commercial Framework</p>
+      <h1 class="font-display mt-4 text-4xl font-semibold text-navy-900 sm:text-5xl">
+        Terms of Trade
+      </h1>
+      <div class="mt-8 space-y-5 text-base leading-relaxed text-slate-700">
+        <p>
+          All product categories, packaging formats, and freight corridors presented on this website
+          are informational trade capabilities of {siteConfig.legalName}. Binding commercial
+          obligations arise exclusively upon execution of a countersigned Proforma Invoice or Sales
+          Contract.
+        </p>
+        <p>
+          International shipments are governed by the specific Incoterms® 2020 rule, inspection
+          protocol, payment instrument (Irrevocable L/C or TT), and HS classification confirmed in
+          the formal transaction agreement.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

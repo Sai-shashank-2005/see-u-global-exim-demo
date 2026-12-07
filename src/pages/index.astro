@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/Hero.astro';
+import TrustStrip from '@/components/TrustStrip.astro';
+import AboutSection from '@/components/AboutSection.astro';
+import ProductShowcase from '@/components/ProductShowcase.astro';
+import Capabilities from '@/components/Capabilities.astro';
+import ProcessTimeline from '@/components/ProcessTimeline.astro';
+import GlobalReach from '@/components/GlobalReach.astro';
+import EnquiryForm from '@/components/EnquiryForm.astro';
+---
+
+<BaseLayout
+  title="SEEU Global Exim | International Import & Export House"
+  description="SEEU Global Exim delivers precision origin sourcing, pre-shipment quality verification, export documentation, and containerized ocean and air freight solutions worldwide."
+  canonicalPath="/"
+  transparentHeader={true}
+  includePreloader={true}
+>
+  <Hero />
+  <TrustStrip />
+  <AboutSection />
+  <ProductShowcase />
+  <Capabilities />
+  <ProcessTimeline />
+  <GlobalReach />
+  <EnquiryForm />
+</BaseLayout>

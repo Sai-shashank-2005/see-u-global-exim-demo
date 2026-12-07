@@ -1,0 +1,64 @@
+---
+import { capabilities } from '@/data/capabilities';
+---
+
+<section id="capabilities" class="section-pad scroll-mt-24 bg-navy-grid text-ivory-50">
+  <div class="container-editorial">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-28" data-reveal-capabilities-lead>
+          <p class="eyebrow-rule text-gold-400">Why Choose SEEU</p>
+          <h2
+            class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ivory-50"
+          >
+            Built for international buyers who require certainty before dispatch.
+          </h2>
+          <p class="mt-5 text-base leading-relaxed text-ivory-100/80">
+            Cross-border trade rewards preparation. We align producer capability, batch testing,
+            packaging protection, and negotiable customs paperwork under one accountable desk.
+          </p>
+
+          <div class="mt-8 border border-white/10 bg-white/[0.03] p-6">
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
+              Procurement Commitment
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-ivory-100/85">
+              Zero unverified supplier substitution. Specifications locked prior to production
+              are matched at container stuffing.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-5 lg:col-span-7">
+        {
+          capabilities.map((cap) => (
+            <article
+              data-reveal-capability-item
+              class="group border border-white/10 bg-navy-900/55 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-gold-400/55 sm:p-8"
+            >
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <span class="font-mono text-sm font-medium tracking-[0.18em] text-gold-400">
+                  {cap.code}
+                </span>
+                <div class="flex-1">
+                  <h3 class="font-display text-2xl font-semibold text-ivory-50 transition-colors group-hover:text-gold-300">
+                    {cap.title}
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-ivory-100/80">{cap.summary}</p>
+                  <div class="mt-5 flex flex-wrap gap-2">
+                    {cap.deliverables.map((item) => (
+                      <span class="border border-white/15 bg-navy-950/60 px-3 py-1 font-mono text-[11px] text-gold-300">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

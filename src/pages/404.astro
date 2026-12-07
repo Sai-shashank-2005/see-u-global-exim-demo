@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found | SEEU Global Exim"
+  description="The requested trade page could not be located."
+  canonicalPath="/404"
+>
+  <section class="section-pad bg-ivory-50">
+    <div class="container-editorial max-w-2xl text-center">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-gold-600">404 — Route Not Found</p>
+      <h1 class="font-display mt-4 text-5xl font-semibold text-navy-900">
+        Destination unavailable.
+      </h1>
+      <p class="mt-4 text-base text-slate-700">
+        The requested page could not be found. Return to the SEEU Global Exim homepage or proceed
+        directly to our buyer enquiry desk.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a
+          href="/"
+          class="rounded-sm bg-navy-900 px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-ivory-50 hover:bg-navy-800"
+        >
+          Return Home
+        </a>
+        <a
+          href="/#contact"
+          class="rounded-sm border border-navy-900/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-navy-900 hover:border-navy-900"
+        >
+          Request Quote
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

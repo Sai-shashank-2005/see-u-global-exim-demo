@@ -1,0 +1,44 @@
+---
+import { Ship, ShieldCheck, FileCheck2, Globe } from '@lucide/astro';
+import { trustPillars } from '@/data/trust';
+
+const iconMap = {
+  ship: Ship,
+  'shield-check': ShieldCheck,
+  'file-check': FileCheck2,
+  globe: Globe,
+} as const;
+---
+
+<section
+  id="trust-strip"
+  class="scroll-mt-24 border-y border-navy-900/10 bg-ivory-100"
+  aria-label="Export Trade Governance & Readiness"
+>
+  <div class="container-editorial">
+    <div class="grid divide-y divide-navy-900/10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      {
+        trustPillars.map((pillar) => {
+          const Icon = iconMap[pillar.icon];
+          return (
+            <div
+              data-reveal-trust
+              class="flex items-start gap-4 px-2 py-6 sm:px-5 lg:py-7"
+            >
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-navy-900/15 bg-white text-navy-900">
+                <Icon class="h-5 w-5 text-gold-600" aria-hidden="true" />
+              </div>
+              <div>
+                <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-gold-600">
+                  {pillar.code}
+                </p>
+                <h2 class="mt-0.5 text-sm font-semibold text-navy-900">{pillar.label}</h2>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500">{pillar.detail}</p>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,133 @@
+---
+import { ArrowUpRight, Menu } from '@lucide/astro';
+import BrandLogo from './BrandLogo.astro';
+import { siteConfig } from '@/config/site';
+
+interface Props {
+  transparentOverHero?: boolean;
+}
+
+const { transparentOverHero = false } = Astro.props;
+---
+
+<header
+  id="site-header"
+  data-transparent={transparentOverHero ? 'true' : 'false'}
+  data-scrolled="false"
+  class:list={[
+    'sticky top-0 z-40 w-full transition-all duration-300',
+    transparentOverHero
+      ? 'border-b border-white/10 bg-navy-950/75 text-ivory-50 backdrop-blur-md'
+      : 'border-b border-navy-900/10 bg-ivory-50/95 text-navy-900 backdrop-blur-md',
+  ]}
+>
+  <div class="container-editorial flex h-18 items-center justify-between gap-4 lg:h-20">
+    <a
+      href="/"
+      class="group relative flex items-center py-1 focus-visible:outline-gold-500"
+      aria-label={`${siteConfig.brandName} — Home`}
+    >
+      <span class="logo-light-wrap transition-opacity duration-300">
+        <BrandLogo variant="light-ink" class="h-11 w-auto sm:h-12 lg:h-14" />
+      </span>
+      <span class="logo-dark-wrap absolute inset-y-1 left-0 flex items-center transition-opacity duration-300">
+        <BrandLogo variant="dark-ink" class="h-11 w-auto sm:h-12 lg:h-14" />
+      </span>
+    </a>
+
+    <nav aria-label="Primary Navigation" class="hidden items-center gap-7 lg:flex">
+      {
+        siteConfig.navigation.map((item) => (
+          <a
+            href={item.href}
+            data-nav-link={item.sectionId ?? ''}
+            class="nav-link relative py-1.5 text-sm font-medium tracking-wide transition-colors"
+          >
+            <span>{item.label}</span>
+            <span
+              class="nav-underline absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold-500 transition-transform duration-300"
+              aria-hidden="true"
+            />
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="/#contact"
+        class="nav-cta hidden items-center gap-2 rounded-sm px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-200 sm:inline-flex"
+      >
+        <span>Get a Quote</span>
+        <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+
+      <button
+        id="mobile-menu-open"
+        type="button"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-current/20 transition-colors hover:border-gold-500 lg:hidden"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <Menu class="h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Unscrolled transparent-over-hero uses light-ink logo; scrolled or solid uses dark-ink logo */
+  #site-header[data-transparent='true'][data-scrolled='false'] .logo-light-wrap {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #site-header[data-transparent='true'][data-scrolled='false'] .logo-dark-wrap {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #site-header[data-transparent='true'][data-scrolled='false'] .nav-cta {
+    background-color: #b59a70;
+    color: #00152e;
+  }
+  #site-header[data-transparent='true'][data-scrolled='false'] .nav-cta:hover {
+    background-color: #d2b48c;
+  }
+  #site-header[data-transparent='true'][data-scrolled='false'] .nav-link:hover {
+    color: #e4cfaf;
+  }
+
+  #site-header[data-transparent='false'],
+  #site-header[data-scrolled='true'] {
+    background-color: rgba(251, 249, 245, 0.96);
+    color: #002147;
+    border-bottom-color: rgba(0, 33, 71, 0.1);
+    box-shadow: 0 10px 30px -20px rgba(0, 21, 46, 0.22);
+  }
+
+  #site-header[data-transparent='false'] .logo-light-wrap,
+  #site-header[data-scrolled='true'] .logo-light-wrap {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #site-header[data-transparent='false'] .logo-dark-wrap,
+  #site-header[data-scrolled='true'] .logo-dark-wrap {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #site-header[data-transparent='false'] .nav-cta,
+  #site-header[data-scrolled='true'] .nav-cta {
+    background-color: #002147;
+    color: #fbf9f5;
+  }
+  #site-header[data-transparent='false'] .nav-cta:hover,
+  #site-header[data-scrolled='true'] .nav-cta:hover {
+    background-color: #0a2e5c;
+  }
+
+  .nav-link[data-active='true'] .nav-underline,
+  .nav-link:hover .nav-underline {
+    transform: scaleX(1);
+  }
+</style>
