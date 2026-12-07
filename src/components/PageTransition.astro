@@ -1,0 +1,32 @@
+---
+import BrandLogo from './BrandLogo.astro';
+---
+
+<div
+  id="seeu-page-transition"
+  transition:persist="seeu-page-transition"
+  class="pointer-events-none fixed inset-0 z-[65] flex flex-col items-center justify-center bg-navy-950 px-6 text-ivory-50 opacity-0"
+  style="transform: translateY(100%);"
+  aria-hidden="true"
+>
+  <div class="flex flex-col items-center">
+    <div data-transition-logo class="w-[min(64vw,320px)]">
+      <BrandLogo variant="light-ink" class="h-auto w-full" decorative={true} />
+    </div>
+
+    <div class="mt-6 flex w-48 flex-col items-center gap-2.5">
+      <div class="h-px w-full overflow-hidden bg-white/15">
+        <div
+          data-transition-bar
+          class="h-full w-full origin-left scale-x-0 bg-gold-400"
+        ></div>
+      </div>
+      <p
+        data-transition-label
+        class="font-mono text-[10px] uppercase tracking-[0.26em] text-gold-300/90"
+      >
+        SEEU Global Exim
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
@@ -12,6 +13,7 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@/styles/global.css';
 
 import Preloader from '@/components/Preloader.astro';
+import PageTransition from '@/components/PageTransition.astro';
 import ScrollProgress from '@/components/ScrollProgress.astro';
 import ContactBar from '@/components/ContactBar.astro';
 import Navbar from '@/components/Navbar.astro';
@@ -73,6 +75,8 @@ const orgSchema: Record<string, unknown> = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
+    <ClientRouter fallback="swap" />
+
     <!-- Prevent preloader re-flash on repeat session loads or reduced motion -->
     <script is:inline>
       (function () {
@@ -105,6 +109,7 @@ const orgSchema: Record<string, unknown> = {
     </a>
 
     {includePreloader && <Preloader />}
+    <PageTransition />
     <ScrollProgress />
     <ContactBar />
     <Navbar transparentOverHero={transparentHeader} />
@@ -118,7 +123,7 @@ const orgSchema: Record<string, unknown> = {
     <BackToTop />
 
     <script>
-      import '@/scripts/motion';
+      import '@/scripts/motion/index';
     </script>
   </body>
 </html>

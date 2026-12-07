@@ -16,7 +16,7 @@
   --color-ivory-200: #e8e0d2;
 
   --color-slate-700: #2e3a4b;
-  --color-slate-500: #5b6778;
+  --color-slate-500: #4c5868;
 
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -27,8 +27,10 @@
   --container-max: 1360px;
   --container-narrow: 920px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --section-space: clamp(4.5rem, 7vw, 7.25rem);
+  --section-space: clamp(4.75rem, 7.5vw, 7.75rem);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-editorial: 0 24px 60px -24px rgba(0, 21, 46, 0.22);
+  --border-hairline: 1px solid rgba(0, 33, 71, 0.11);
 }
 
 html {
@@ -50,7 +52,16 @@ body {
   overflow-x: clip;
 }
 
-/* Custom focus treatment for WCAG 2.2 AA keyboard visibility */
+/* WCAG 2.2 Focus Not Obscured (2.4.11) + Visible Focus (2.4.7) */
+:target {
+  scroll-margin-top: 6rem;
+}
+
+:focus {
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 4rem;
+}
+
 :focus-visible {
   outline: 2px solid #b59a70;
   outline-offset: 3px;
@@ -91,17 +102,87 @@ body {
   opacity: 0.75;
 }
 
-/* Subtle architectural grid background for navy technical surfaces */
+/* Architectural grid surface for Midnight Navy chapters */
 .bg-navy-grid {
   background-color: #00152e;
   background-image:
-    radial-gradient(circle at 80% 20%, rgba(181, 154, 112, 0.12), transparent 55%),
+    radial-gradient(circle at 82% 18%, rgba(181, 154, 112, 0.14), transparent 52%),
     linear-gradient(to right, rgba(251, 249, 245, 0.035) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(251, 249, 245, 0.035) 1px, transparent 1px);
   background-size: auto, 64px 64px, 64px 64px;
 }
 
-/* Safe GSAP progressive enhancement: never hide content permanently if JS is disabled */
+/* Micro-interaction: premium button sheen & arrow track */
+.btn-premium {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms var(--ease-editorial),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 260ms var(--ease-editorial);
+}
+
+.btn-premium::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.18) 48%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 600ms var(--ease-editorial);
+  pointer-events: none;
+}
+
+.btn-premium:hover::after {
+  transform: translateX(120%);
+}
+
+.btn-premium:active {
+  transform: scale(0.985);
+}
+
+/* Micro-interaction: editorial link underline */
+.link-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.link-editorial::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition:
+    transform 320ms var(--ease-editorial),
+    opacity 240ms ease;
+}
+
+.link-editorial:hover::after,
+.link-editorial:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Prevent Astro default root crossfade flicker during custom GSAP transition curtain */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.01ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -113,5 +194,9 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .btn-premium::after {
+    display: none;
   }
 }

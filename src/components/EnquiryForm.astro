@@ -1,5 +1,7 @@
 ---
-import { Send, Mail, MessageSquare, Copy, CheckCircle2, AlertCircle } from '@lucide/astro';
+import { Mail, MessageSquare, Copy } from '@lucide/astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import PremiumButton from './ui/PremiumButton.astro';
 import { siteConfig } from '@/config/site';
 import { productDivisions } from '@/data/products';
 
@@ -15,18 +17,11 @@ const defaultWhatsappUrl = cleanWhatsapp
   <div class="container-editorial">
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-5" data-reveal-contact-info>
-        <p class="eyebrow-rule text-gold-600">International Buyer Enquiry</p>
-        <h2
-          class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900"
-        >
-          Request a tailored export quotation.
-        </h2>
-
-        <p class="mt-5 text-base leading-relaxed text-slate-700">
-          Share your target product division, approximate container load, and destination port.
-          Our trade desk responds with grading specifications, packaging options, and FOB/CIF
-          terms.
-        </p>
+        <SectionHeading
+          eyebrow="International Buyer Enquiry"
+          title="Request a tailored export quotation."
+          description="Share your target product division, approximate container load, and destination port. Our trade desk responds with grading specifications, packaging options, and FOB/CIF terms."
+        />
 
         <div class="mt-8 space-y-5 border-t border-navy-900/10 pt-7">
           <div>
@@ -35,7 +30,7 @@ const defaultWhatsappUrl = cleanWhatsapp
             </p>
             <a
               href={`mailto:${siteConfig.contact.email}`}
-              class="mt-1 inline-flex items-center gap-2 text-base font-semibold text-navy-900 hover:text-gold-600"
+              class="link-editorial mt-1 text-base font-semibold text-navy-900 hover:text-gold-600"
             >
               <Mail class="h-4 w-4 text-gold-600" aria-hidden="true" />
               <span>{siteConfig.contact.email}</span>
@@ -63,7 +58,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                   href={defaultWhatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2.5 rounded-sm border border-navy-900 bg-navy-900 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-50 transition-colors hover:bg-navy-800"
+                  class="btn-premium inline-flex min-h-[46px] items-center gap-2.5 rounded-sm border border-navy-900 bg-navy-900 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-50 hover:bg-navy-800"
                 >
                   <MessageSquare class="h-4 w-4 text-gold-400" aria-hidden="true" />
                   <span>Direct WhatsApp Trade Desk</span>
@@ -89,9 +84,8 @@ const defaultWhatsappUrl = cleanWhatsapp
           data-endpoint={siteConfig.enquiry.endpoint ?? ''}
           data-recipient={siteConfig.contact.email}
           data-whatsapp={siteConfig.contact.whatsappNumber ?? ''}
-          class="border border-navy-900/15 bg-ivory-50 p-6 sm:p-9"
+          class="border border-navy-900/15 bg-ivory-50 p-6 shadow-[0_24px_50px_-32px_rgba(0,21,46,0.2)] sm:p-9"
         >
-          <!-- Honeypot field for bot filtering -->
           <div class="hidden" aria-hidden="true">
             <label for="rfq-website">Website</label>
             <input id="rfq-website" name="website" type="text" tabindex="-1" autocomplete="off" />
@@ -109,7 +103,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 required
                 autocomplete="name"
                 placeholder="e.g. Arjun Menon"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
@@ -124,7 +118,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 required
                 autocomplete="organization"
                 placeholder="e.g. Meridian Foods Trading LLC"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
@@ -139,7 +133,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 required
                 autocomplete="email"
                 placeholder="procurement@company.com"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
@@ -154,7 +148,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 required
                 autocomplete="country-name"
                 placeholder="e.g. United Arab Emirates"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
@@ -168,7 +162,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="tel"
                 autocomplete="tel"
                 placeholder="+971 50 000 0000"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
@@ -180,7 +174,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 id="rfq-productDivision"
                 name="productDivision"
                 required
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors focus:border-navy-900 focus:outline-none"
               >
                 <option value="">Select a trade division</option>
                 {
@@ -202,7 +196,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="text"
                 required
                 placeholder="e.g. 1x 20ft FCL / 12 MT"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
@@ -216,7 +210,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="text"
                 required
                 placeholder="e.g. Port of Jebel Ali"
-                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
           </div>
@@ -228,7 +222,7 @@ const defaultWhatsappUrl = cleanWhatsapp
             <select
               id="rfq-incoterm"
               name="incoterm"
-              class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 focus:border-navy-900 focus:outline-none sm:w-1/2"
+              class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors focus:border-navy-900 focus:outline-none sm:w-1/2"
             >
               <option value="CIF">CIF (Cost, Insurance &amp; Freight)</option>
               <option value="FOB">FOB (Free On Board)</option>
@@ -248,7 +242,7 @@ const defaultWhatsappUrl = cleanWhatsapp
               rows={4}
               required
               placeholder="Include required grade, HS code if known, packaging format (e.g. 25kg PP bags / palletized), and target shipment window..."
-              class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
+              class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
             ></textarea>
           </div>
 
@@ -261,7 +255,7 @@ const defaultWhatsappUrl = cleanWhatsapp
             <a
               id="rfq-mailto-btn"
               href="#"
-              class="inline-flex items-center gap-2 rounded-sm bg-navy-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-50 hover:bg-navy-800"
+              class="btn-premium inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-navy-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-50 hover:bg-navy-800"
             >
               <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
               <span>Open Email Client with RFQ</span>
@@ -270,7 +264,7 @@ const defaultWhatsappUrl = cleanWhatsapp
             <button
               id="rfq-copy-btn"
               type="button"
-              class="inline-flex items-center gap-2 rounded-sm border border-navy-900/25 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 hover:border-navy-900"
+              class="inline-flex min-h-[42px] items-center gap-2 rounded-sm border border-navy-900/25 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-navy-900"
             >
               <Copy class="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copy RFQ Brief</span>
@@ -281,7 +275,7 @@ const defaultWhatsappUrl = cleanWhatsapp
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="hidden items-center gap-2 rounded-sm bg-emerald-800 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-emerald-700"
+              class="hidden min-h-[42px] items-center gap-2 rounded-sm bg-emerald-800 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-emerald-700"
             >
               <MessageSquare class="h-3.5 w-3.5" aria-hidden="true" />
               <span>Send via WhatsApp</span>
@@ -292,18 +286,10 @@ const defaultWhatsappUrl = cleanWhatsapp
             <p class="text-xs text-slate-500">
               All fields marked <span class="text-gold-600">*</span> are required for Proforma preparation.
             </p>
-            <button
-              id="rfq-submit-btn"
-              type="submit"
-              class="inline-flex items-center gap-2.5 rounded-sm bg-navy-900 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-50 transition-all duration-200 hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span>Submit Export Enquiry</span>
-              <Send class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-            </button>
+            <PremiumButton id="rfq-submit-btn" type="submit" variant="navy" size="lg" icon="arrow-right">
+              Submit Export Enquiry
+            </PremiumButton>
           </div>
-
-          <span class="hidden" data-icon-success><CheckCircle2 class="h-4 w-4" /></span>
-          <span class="hidden" data-icon-error><AlertCircle class="h-4 w-4" /></span>
         </form>
       </div>
     </div>

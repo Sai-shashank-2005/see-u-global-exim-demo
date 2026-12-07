@@ -1,0 +1,48 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  imgClass?: string;
+  transitionName?: string;
+  curtain?: boolean;
+}
+
+const {
+  src,
+  alt,
+  widths = [480, 768, 1280],
+  sizes = '(max-width: 1024px) 100vw, 50vw',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  class: className = '',
+  imgClass = 'w-full object-cover',
+  transitionName,
+  curtain = true,
+} = Astro.props;
+---
+
+<div
+  data-reveal-curtain={curtain ? 'true' : undefined}
+  {...(transitionName ? { 'transition:name': transitionName } : {})}
+  class:list={['relative overflow-hidden bg-navy-950', className]}
+>
+  <Image
+    src={src}
+    alt={alt}
+    widths={widths}
+    sizes={sizes}
+    format="webp"
+    quality={78}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    class={imgClass}
+  />
+</div>

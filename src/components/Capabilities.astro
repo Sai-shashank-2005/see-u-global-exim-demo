@@ -1,5 +1,9 @@
 ---
+import { CheckCircle2 } from '@lucide/astro';
+import SectionHeading from './ui/SectionHeading.astro';
 import { capabilities } from '@/data/capabilities';
+
+const initialCap = capabilities[0]!;
 ---
 
 <section id="capabilities" class="section-pad scroll-mt-24 bg-navy-grid text-ivory-50">
@@ -7,35 +11,68 @@ import { capabilities } from '@/data/capabilities';
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-5">
         <div class="lg:sticky lg:top-28" data-reveal-capabilities-lead>
-          <p class="eyebrow-rule text-gold-400">Why Choose SEEU</p>
-          <h2
-            class="font-display mt-4 text-[clamp(2rem,3.4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ivory-50"
-          >
-            Built for international buyers who require certainty before dispatch.
-          </h2>
-          <p class="mt-5 text-base leading-relaxed text-ivory-100/80">
-            Cross-border trade rewards preparation. We align producer capability, batch testing,
-            packaging protection, and negotiable customs paperwork under one accountable desk.
-          </p>
+          <SectionHeading
+            eyebrow="Why Choose SEEU"
+            title="Built for international buyers who require certainty before dispatch."
+            description="Cross-border trade rewards preparation. Select any execution pillar to inspect how SEEU aligns origin quality, compliance paperwork, and carrier timing."
+            theme="dark"
+          />
 
-          <div class="mt-8 border border-white/10 bg-white/[0.03] p-6">
-            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
-              Procurement Commitment
-            </p>
-            <p class="mt-2 text-sm leading-relaxed text-ivory-100/85">
-              Zero unverified supplier substitution. Specifications locked prior to production
-              are matched at container stuffing.
-            </p>
+          <!-- Live Interactive Capability Focus Panel -->
+          <div
+            class="mt-8 border border-gold-400/25 bg-navy-950/85 p-6 backdrop-blur-sm"
+            aria-live="polite"
+          >
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
+                Active Execution Protocol
+              </span>
+              <span
+                data-cap-active-code
+                class="font-mono text-xs font-semibold text-gold-300"
+              >
+                PILLAR {initialCap.code}
+              </span>
+            </div>
+
+            <h3
+              data-cap-active-title
+              class="font-display mt-4 text-2xl font-semibold text-ivory-50"
+            >
+              {initialCap.title}
+            </h3>
+
+            <ul data-cap-active-deliverables class="mt-4 space-y-2.5 text-xs text-ivory-100/85">
+              {
+                initialCap.deliverables.map((item) => (
+                  <li class="flex items-center gap-2.5">
+                    <CheckCircle2 class="h-3.5 w-3.5 shrink-0 text-gold-400" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))
+              }
+            </ul>
           </div>
         </div>
       </div>
 
-      <div class="space-y-5 lg:col-span-7">
+      <div class="space-y-4 lg:col-span-7" role="tablist" aria-label="SEEU Execution Capabilities">
         {
-          capabilities.map((cap) => (
-            <article
+          capabilities.map((cap, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
               data-reveal-capability-item
-              class="group border border-white/10 bg-navy-900/55 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-gold-400/55 sm:p-8"
+              data-cap-trigger={cap.code}
+              data-cap-title={cap.title}
+              data-cap-deliverables={JSON.stringify(cap.deliverables)}
+              class:list={[
+                'cap-trigger group block w-full border p-6 text-left backdrop-blur-sm transition-all duration-300 sm:p-7',
+                idx === 0
+                  ? 'border-gold-400/75 bg-navy-900/85 shadow-[0_18px_40px_-22px_rgba(210,180,140,0.28)]'
+                  : 'border-white/10 bg-navy-900/45 hover:border-gold-400/45 hover:bg-navy-900/70',
+              ]}
             >
               <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <span class="font-mono text-sm font-medium tracking-[0.18em] text-gold-400">
@@ -55,7 +92,7 @@ import { capabilities } from '@/data/capabilities';
                   </div>
                 </div>
               </div>
-            </article>
+            </button>
           ))
         }
       </div>

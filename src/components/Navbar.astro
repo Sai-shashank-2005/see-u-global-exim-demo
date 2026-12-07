@@ -1,6 +1,7 @@
 ---
-import { ArrowUpRight, Menu } from '@lucide/astro';
+import { Menu } from '@lucide/astro';
 import BrandLogo from './BrandLogo.astro';
+import PremiumButton from './ui/PremiumButton.astro';
 import { siteConfig } from '@/config/site';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const { transparentOverHero = false } = Astro.props;
+const currentPath = Astro.url.pathname;
 ---
 
 <header
@@ -37,30 +39,40 @@ const { transparentOverHero = false } = Astro.props;
 
     <nav aria-label="Primary Navigation" class="hidden items-center gap-7 lg:flex">
       {
-        siteConfig.navigation.map((item) => (
-          <a
-            href={item.href}
-            data-nav-link={item.sectionId ?? ''}
-            class="nav-link relative py-1.5 text-sm font-medium tracking-wide transition-colors"
-          >
-            <span>{item.label}</span>
-            <span
-              class="nav-underline absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold-500 transition-transform duration-300"
-              aria-hidden="true"
-            />
-          </a>
-        ))
+        siteConfig.navigation.map((item) => {
+          const isProductsActive =
+            item.sectionId === 'products' && currentPath.startsWith('/products/');
+          return (
+            <a
+              href={item.href}
+              data-nav-link={item.sectionId ?? ''}
+              data-active={isProductsActive ? 'true' : 'false'}
+              aria-current={isProductsActive ? 'page' : undefined}
+              class="nav-link relative py-1.5 text-sm font-medium tracking-wide transition-colors"
+            >
+              <span>{item.label}</span>
+              <span
+                class="nav-underline absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold-500 transition-transform duration-300"
+                aria-hidden="true"
+              />
+            </a>
+          );
+        })
       }
     </nav>
 
     <div class="flex items-center gap-3">
-      <a
-        href="/#contact"
-        class="nav-cta hidden items-center gap-2 rounded-sm px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-200 sm:inline-flex"
-      >
-        <span>Get a Quote</span>
-        <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
-      </a>
+      <div class="hidden sm:block">
+        <PremiumButton
+          href="/#contact"
+          variant="gold"
+          size="sm"
+          icon="arrow-up-right"
+          class="nav-cta-btn"
+        >
+          Get a Quote
+        </PremiumButton>
+      </div>
 
       <button
         id="mobile-menu-open"
@@ -77,7 +89,6 @@ const { transparentOverHero = false } = Astro.props;
 </header>
 
 <style>
-  /* Unscrolled transparent-over-hero uses light-ink logo; scrolled or solid uses dark-ink logo */
   #site-header[data-transparent='true'][data-scrolled='false'] .logo-light-wrap {
     opacity: 1;
     pointer-events: auto;
@@ -85,13 +96,6 @@ const { transparentOverHero = false } = Astro.props;
   #site-header[data-transparent='true'][data-scrolled='false'] .logo-dark-wrap {
     opacity: 0;
     pointer-events: none;
-  }
-  #site-header[data-transparent='true'][data-scrolled='false'] .nav-cta {
-    background-color: #b59a70;
-    color: #00152e;
-  }
-  #site-header[data-transparent='true'][data-scrolled='false'] .nav-cta:hover {
-    background-color: #d2b48c;
   }
   #site-header[data-transparent='true'][data-scrolled='false'] .nav-link:hover {
     color: #e4cfaf;
@@ -116,14 +120,16 @@ const { transparentOverHero = false } = Astro.props;
     pointer-events: auto;
   }
 
-  #site-header[data-transparent='false'] .nav-cta,
-  #site-header[data-scrolled='true'] .nav-cta {
+  #site-header[data-transparent='false'] .nav-cta-btn,
+  #site-header[data-scrolled='true'] .nav-cta-btn {
     background-color: #002147;
+    border-color: #002147;
     color: #fbf9f5;
   }
-  #site-header[data-transparent='false'] .nav-cta:hover,
-  #site-header[data-scrolled='true'] .nav-cta:hover {
+  #site-header[data-transparent='false'] .nav-cta-btn:hover,
+  #site-header[data-scrolled='true'] .nav-cta-btn:hover {
     background-color: #0a2e5c;
+    border-color: #0a2e5c;
   }
 
   .nav-link[data-active='true'] .nav-underline,

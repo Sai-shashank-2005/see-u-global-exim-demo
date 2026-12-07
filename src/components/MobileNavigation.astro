@@ -1,5 +1,5 @@
 ---
-import { X, ArrowUpRight, Mail, Phone } from '@lucide/astro';
+import { X, Mail, Phone } from '@lucide/astro';
 import BrandLogo from './BrandLogo.astro';
 import { siteConfig } from '@/config/site';
 ---
@@ -13,12 +13,12 @@ import { siteConfig } from '@/config/site';
 >
   <div
     id="mobile-nav-backdrop"
-    class="absolute inset-0 bg-navy-950/75 backdrop-blur-sm transition-opacity"
+    class="absolute inset-0 bg-navy-950/80 opacity-0 backdrop-blur-sm transition-opacity duration-300"
   ></div>
 
   <div
     id="mobile-nav-panel"
-    class="relative ml-auto flex h-full w-full max-w-sm flex-col justify-between bg-navy-950 px-6 py-6 text-ivory-50 shadow-2xl"
+    class="relative ml-auto flex h-full w-full max-w-sm translate-x-full flex-col justify-between bg-navy-950 px-6 py-6 text-ivory-50 shadow-2xl transition-transform duration-300 ease-out"
   >
     <div>
       <div class="flex items-center justify-between border-b border-white/10 pb-5">
@@ -74,10 +74,9 @@ import { siteConfig } from '@/config/site';
       <a
         href="/#contact"
         data-mobile-nav-link
-        class="flex w-full items-center justify-center gap-2 rounded-sm bg-gold-500 px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-navy-950 transition-colors hover:bg-gold-400"
+        class="btn-premium group flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-sm bg-gold-500 px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-navy-950 hover:bg-gold-400"
       >
         <span>Request Export Quote</span>
-        <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
       </a>
     </div>
   </div>
