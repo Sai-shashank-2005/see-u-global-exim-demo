@@ -22,9 +22,9 @@ test.describe('SEEU Global Exim V2 — Full QA & Visual Verification Suite', () 
     const response = await page.goto('/', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
 
-    await page.waitForTimeout(140);
+    await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(screenshotDir, 'v2-preloader.png') });
-    await expect(page.locator('#seeu-preloader')).toBeHidden({ timeout: 3000 });
+    await expect(page.locator('#seeu-preloader')).toBeHidden({ timeout: 4000 });
 
     // Hero visible and hero image loaded
     const heroImg = page.locator('#home img').first();
@@ -257,12 +257,12 @@ test.describe('SEEU Global Exim V2 — Full QA & Visual Verification Suite', () 
     const preloader = page.locator('#seeu-preloader');
     await expect(preloader).toBeVisible();
 
-    // Still present mid-sequence during the ~0.98s reveal + brand hold (not instant snap)
-    await page.waitForTimeout(350);
+    // Still present mid-sequence during the ~1.80s reveal + brand hold (not instant snap)
+    await page.waitForTimeout(750);
     await expect(preloader).toBeVisible();
 
     // Completes cleanly well inside failsafe/E2E bounds
-    await expect(preloader).toBeHidden({ timeout: 3000 });
+    await expect(preloader).toBeHidden({ timeout: 4000 });
     await expect(preloader).toHaveCSS('pointer-events', 'none');
     await expect(page.locator('html')).toHaveClass(/seeu-skip-preloader/);
 
@@ -271,7 +271,7 @@ test.describe('SEEU Global Exim V2 — Full QA & Visual Verification Suite', () 
 
     // Hero reveals cleanly
     await expect(page.locator('#home h1')).toBeVisible();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1000);
     const h1Opacity = await page.locator('#home h1').evaluate((el) => window.getComputedStyle(el).opacity);
     expect(Number(h1Opacity)).toBe(1);
 
@@ -504,7 +504,7 @@ test.describe('SEEU Global Exim V2 — Full QA & Visual Verification Suite', () 
       expect(logoBox!.x).toBeGreaterThanOrEqual(0);
       expect(logoBox!.x + logoBox!.width).toBeLessThanOrEqual(vp.width);
 
-      await expect(preloader).toBeHidden({ timeout: 3000 });
+      await expect(preloader).toBeHidden({ timeout: 4000 });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
