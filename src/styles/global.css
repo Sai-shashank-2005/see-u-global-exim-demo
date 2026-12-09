@@ -177,9 +177,10 @@ body {
   opacity: 1;
 }
 
-/* Prevent Astro default root crossfade flicker during custom GSAP transition curtain */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Prevent Astro default root & named element crossfade/top-layer ghosting during custom GSAP transition curtain */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
   animation-duration: 0.01ms;
 }
 

@@ -99,7 +99,17 @@ export function initNavigation(): void {
 
   if (!openBtn || !drawer) return;
 
+  let closeTimer: number | null = null;
+
+  const clearCloseTimer = () => {
+    if (closeTimer !== null) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+  };
+
   const openDrawer = () => {
+    clearCloseTimer();
     drawer.classList.remove('hidden');
     openBtn.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
@@ -111,13 +121,19 @@ export function initNavigation(): void {
   };
 
   const closeDrawer = (restoreFocus = true) => {
+    clearCloseTimer();
     backdrop?.classList.add('opacity-0');
     panel?.classList.add('translate-x-full');
     openBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
-    window.setTimeout(() => {
+    if (prefersReducedMotion()) {
       drawer.classList.add('hidden');
-    }, prefersReducedMotion() ? 0 : 260);
+    } else {
+      closeTimer = window.setTimeout(() => {
+        closeTimer = null;
+        drawer.classList.add('hidden');
+      }, 260);
+    }
     if (restoreFocus) openBtn.focus();
   };
 
@@ -130,6 +146,7 @@ export function initNavigation(): void {
   const onBackdropClick = () => closeDrawer(true);
   const onCloseClick = () => closeDrawer(true);
   const onLinkClick = () => {
+    clearCloseTimer();
     drawer.classList.add('hidden');
     backdrop?.classList.add('opacity-0');
     panel?.classList.add('translate-x-full');
@@ -144,6 +161,7 @@ export function initNavigation(): void {
   document.addEventListener('keydown', onKeyDown);
 
   drawerCleanup = () => {
+    clearCloseTimer();
     document.body.style.overflow = '';
     openBtn.removeEventListener('click', openDrawer);
     closeBtn?.removeEventListener('click', onCloseClick);

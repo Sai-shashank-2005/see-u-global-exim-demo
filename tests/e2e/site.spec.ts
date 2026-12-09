@@ -232,6 +232,285 @@ test.describe('SEEU Global Exim V2 — Full QA & Visual Verification Suite', () 
 
     await expect(page.locator('#seeu-preloader')).toBeHidden();
     await expect(page.locator('h1')).toBeVisible();
+    const h1Opacity = await page.locator('h1').evaluate((el) => window.getComputedStyle(el).opacity);
+    expect(Number(h1Opacity)).toBe(1);
+
+    // Internal navigation also bypasses the transition curtain
+    await page.locator('a[href="/products/agro-commodities"]').first().click();
+    await expect(page).toHaveURL(/\/products\/agro-commodities/);
+    await expect(page.locator('#seeu-page-transition')).toHaveCSS('opacity', '0');
+    await expect(page.locator('#seeu-page-transition')).toHaveCSS('pointer-events', 'none');
+  });
+
+  test('initial preloader uses relaxed cinematic pacing, completes cleanly, and skips on reload', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const preloader = page.locator('#seeu-preloader');
+    await expect(preloader).toBeVisible();
+
+    // Still present mid-sequence during the ~0.98s reveal + brand hold (not instant snap)
+    await page.waitForTimeout(350);
+    await expect(preloader).toBeVisible();
+
+    // Completes cleanly well inside failsafe/E2E bounds
+    await expect(preloader).toBeHidden({ timeout: 3000 });
+    await expect(preloader).toHaveCSS('pointer-events', 'none');
+    await expect(page.locator('html')).toHaveClass(/seeu-skip-preloader/);
+
+    const seenFlag = await page.evaluate(() => sessionStorage.getItem('seeu_intro_seen'));
+    expect(seenFlag).toBe('1');
+
+    // Hero reveals cleanly
+    await expect(page.locator('#home h1')).toBeVisible();
+    await page.waitForTimeout(900);
+    const h1Opacity = await page.locator('#home h1').evaluate((el) => window.getComputedStyle(el).opacity);
+    expect(Number(h1Opacity)).toBe(1);
+
+    // Reloading in the same session skips the preloader immediately
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(preloader).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('rapid consecutive navigation and back/forward history never wedge transition overlay', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    // Rapid consecutive navigation: click first division, then immediately navigate via header/another link mid-flight
+    const firstDivision = page.locator('a[href="/products/agro-commodities"]').first();
+    await firstDivision.scrollIntoViewIfNeeded();
+    await firstDivision.click();
+    await page.waitForTimeout(90);
+
+    // Trigger another internal navigation before the first transition finishes
+    await page.evaluate(() => {
+      const link = document.querySelector<HTMLAnchorElement>('a[href="/privacy"]');
+      link?.click();
+    });
+
+    await expect(page).toHaveURL(/\/privacy/, { timeout: 5000 });
+    await page.waitForTimeout(600);
+
+    const overlay = page.locator('#seeu-page-transition');
+    await expect(overlay).toHaveCSS('opacity', '0');
+    await expect(overlay).toHaveCSS('pointer-events', 'none');
+    await expect(page.locator('h1')).toBeVisible();
+
+    // Navigate forward again then exercise rapid back/forward
+    await page.locator('a[href="/terms"]').first().click();
+    await expect(page).toHaveURL(/\/terms/);
+    await page.waitForTimeout(500);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/privacy/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/privacy/);
+
+    await page.waitForTimeout(550);
+    await expect(overlay).toHaveCSS('opacity', '0');
+    await expect(overlay).toHaveCSS('pointer-events', 'none');
+    const bodyOverflow = await page.evaluate(() => document.body.style.overflow);
+    expect(bodyOverflow).not.toBe('hidden');
+    expect(errors).toEqual([]);
+  });
+
+  test('hash, mailto, tel, external, and download links bypass page transition overlay cleanly', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const overlay = page.locator('#seeu-page-transition');
+
+    // Track whether the transition overlay ever becomes visible during non-route links
+    await page.evaluate(() => {
+      (window as unknown as { __overlayActivated?: boolean }).__overlayActivated = false;
+      const el = document.getElementById('seeu-page-transition');
+      if (!el) return;
+      const obs = new MutationObserver(() => {
+        if (window.getComputedStyle(el).opacity !== '0') {
+          (window as unknown as { __overlayActivated?: boolean }).__overlayActivated = true;
+        }
+      });
+      obs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+    });
+
+    // 1. Same-page hash link
+    await page.locator('a[href="#products"]').first().click();
+    await page.waitForTimeout(250);
+    await expect(page).toHaveURL(/#products$/);
+    await expect(overlay).toHaveCSS('opacity', '0');
+
+    // 2. mailto: and tel: links (prevent OS protocol handler launch while letting Astro router inspect)
+    await page.evaluate(() => {
+      const tel = document.createElement('a');
+      tel.id = 'qa-test-tel';
+      tel.href = 'tel:+910000000000';
+      tel.textContent = 'Call Desk';
+      document.body.appendChild(tel);
+
+      for (const selector of ['a[href^="mailto:"]', '#qa-test-tel']) {
+        const el = document.querySelector<HTMLAnchorElement>(selector);
+        el?.addEventListener('click', (e) => e.preventDefault());
+      }
+    });
+    await page.locator('a[href^="mailto:"]').first().click();
+    await page.locator('#qa-test-tel').click();
+    await page.waitForTimeout(150);
+
+    // 3. External target="_blank" link
+    await page.route('https://example.com/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>External</h1>' }),
+    );
+    await page.evaluate(() => {
+      const ext = document.createElement('a');
+      ext.id = 'qa-test-external';
+      ext.href = 'https://example.com/trade-portal';
+      ext.target = '_blank';
+      ext.rel = 'noopener noreferrer';
+      ext.textContent = 'External';
+      document.body.appendChild(ext);
+    });
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.locator('#qa-test-external').click(),
+    ]);
+    await popup.close();
+
+    // 4. Download link
+    await page.evaluate(() => {
+      const dl = document.createElement('a');
+      dl.id = 'qa-test-download';
+      dl.href = '/favicon.svg';
+      dl.setAttribute('download', 'seeu-logo.svg');
+      dl.textContent = 'Download';
+      document.body.appendChild(dl);
+    });
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#qa-test-download').click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('seeu-logo.svg');
+
+    const activated = await page.evaluate(
+      () => (window as unknown as { __overlayActivated?: boolean }).__overlayActivated,
+    );
+    expect(activated).toBe(false);
+    await expect(overlay).toHaveCSS('opacity', '0');
+    await expect(overlay).toHaveCSS('pointer-events', 'none');
+
+    // 5. Cross-page hash navigation from subpage back to /#contact clears overlay cleanly
+    await page.locator('a[href="/products/agro-commodities"]').first().click();
+    await expect(page).toHaveURL(/\/products\/agro-commodities/);
+    await page.waitForTimeout(500);
+    await page.locator('a[href="/#contact"]').first().click();
+    await expect(page).toHaveURL(/\/#contact/);
+    await page.waitForTimeout(550);
+    await expect(overlay).toHaveCSS('opacity', '0');
+    await expect(overlay).toHaveCSS('pointer-events', 'none');
+    expect(errors).toEqual([]);
+  });
+
+  test('repeated ClientRouter swaps do not duplicate listeners or break mobile drawer and controls', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    // Perform 4 internal swaps
+    await page.locator('a[href="/products/agro-commodities"]').first().click();
+    await expect(page).toHaveURL(/\/products\/agro-commodities/);
+    await page.waitForTimeout(450);
+
+    await page.locator('a[href="/"]').first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(450);
+
+    await page.locator('a[href="/products/textiles-apparel"]').first().click();
+    await expect(page).toHaveURL(/\/products\/textiles-apparel/);
+    await page.waitForTimeout(450);
+
+    await page.locator('a[href="/"]').first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(450);
+
+    // Mobile drawer rapid open -> close -> open must not leave drawer hidden via stale timer
+    const openBtn = page.locator('#mobile-menu-open');
+    const closeBtn = page.locator('#mobile-menu-close');
+    const drawer = page.locator('#mobile-nav-drawer');
+
+    await openBtn.click();
+    await expect(drawer).toBeVisible();
+    await closeBtn.click();
+    await page.waitForTimeout(60);
+    await openBtn.click();
+    await page.waitForTimeout(320);
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+
+    // Interactive division filter still toggles cleanly after multiple swaps
+    await page.locator('[data-division-filter="industrial-engineering"]').click();
+    await expect(page.locator('[data-division-card="industrial-engineering"]')).toBeVisible();
+    await expect(page.locator('[data-division-card="agro-commodities"]')).toBeHidden();
+    await page.locator('[data-division-filter="all"]').click();
+    await expect(page.locator('[data-division-card="agro-commodities"]')).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test('mobile preloader renders centered without overflow and completes cleanly at 390x844 and 360x800', async ({
+    page,
+  }) => {
+    for (const vp of [
+      { width: 390, height: 844 },
+      { width: 360, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      const preloader = page.locator('#seeu-preloader');
+      await expect(preloader).toBeVisible();
+
+      const logoBox = await page.locator('[data-preloader-logo]').boundingBox();
+      expect(logoBox).not.toBeNull();
+      expect(logoBox!.x).toBeGreaterThanOrEqual(0);
+      expect(logoBox!.x + logoBox!.width).toBeLessThanOrEqual(vp.width);
+
+      await expect(preloader).toBeHidden({ timeout: 3000 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      await page.evaluate(() => sessionStorage.clear());
+    }
   });
 
   test('accessibility audit (axe-core WCAG 2.2 AA) passes with zero serious/critical issues', async ({

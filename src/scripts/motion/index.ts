@@ -1,5 +1,5 @@
 import { ScrollTrigger } from './tokens';
-import { runInitialPreloader } from './preloader';
+import { runInitialPreloader, cleanupPreloader } from './preloader';
 import {
   wrapClientRouterPreparation,
   revealDestinationFromOverlay,
@@ -32,7 +32,10 @@ function ensurePreloaderSynced(): void {
 
   if (!isFirstBoot || seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('seeu-skip-preloader');
-    if (preloader) preloader.style.display = 'none';
+    if (preloader) {
+      preloader.style.pointerEvents = 'none';
+      preloader.style.display = 'none';
+    }
   }
 }
 
@@ -50,12 +53,13 @@ function mountPageFeatures(): void {
     });
   } else {
     revealDestinationFromOverlay();
-    playHeroEntrance(0.12);
+    playHeroEntrance(0.1);
     ScrollTrigger.refresh();
   }
 }
 
 function unmountPageFeatures(): void {
+  cleanupPreloader();
   cleanupNavigation();
   cleanupMicroInteractions();
   cleanupSectionAnimations();

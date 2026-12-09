@@ -40,6 +40,7 @@ export function initMicroInteractions(): void {
     cleanupHandlers.push(() => {
       el.removeEventListener('mousemove', onMove);
       el.removeEventListener('mouseleave', onLeave);
+      gsap.killTweensOf(el);
       gsap.set(el, { clearProps: 'x,y' });
     });
   });

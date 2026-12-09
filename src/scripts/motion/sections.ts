@@ -1,20 +1,32 @@
 import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './tokens';
 
 let mm: gsap.MatchMedia | null = null;
+let heroTl: gsap.core.Timeline | null = null;
 
 export function playHeroEntrance(delay = 0): void {
+  heroTl?.kill();
+  heroTl = null;
+
   if (prefersReducedMotion() || !document.getElementById('home')) return;
 
-  const tl = gsap.timeline({
+  heroTl = gsap.timeline({
     delay,
     defaults: { ease: MOTION_TOKENS.easeOut },
+    onComplete: () => {
+      heroTl = null;
+    },
   });
 
-  tl.from('[data-hero-media] picture, [data-hero-media] img', {
-    scale: 1.06,
-    duration: 1.25,
-    ease: 'power2.out',
-  }, 0)
+  heroTl
+    .from(
+      '[data-hero-media] picture, [data-hero-media] img',
+      {
+        scale: 1.06,
+        duration: 1.25,
+        ease: 'power2.out',
+      },
+      0,
+    )
     .from('[data-hero-eyebrow]', { y: 14, autoAlpha: 0, duration: 0.55 }, 0.04)
     .from('.hero-line', { yPercent: 105, duration: 0.8, stagger: 0.11 }, 0.1)
     .from('[data-hero-rule]', { scaleX: 0, duration: 0.6 }, 0.3)
@@ -34,8 +46,10 @@ export function initSectionAnimations(): void {
     {
       isDesktop: MOTION_TOKENS.queries.desktop,
       isMobile: MOTION_TOKENS.queries.mobile,
+      reduceMotion: MOTION_TOKENS.queries.reduceMotion,
     },
     (context) => {
+      if (context.conditions?.reduceMotion) return;
       const isDesktop = context.conditions?.isDesktop ?? false;
       const shift = isDesktop ? 26 : 16;
 
@@ -235,7 +249,6 @@ export function initSectionAnimations(): void {
           duration: 0.55,
           stagger: 0.08,
           ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
         });
       }
     },
@@ -243,6 +256,8 @@ export function initSectionAnimations(): void {
 }
 
 export function cleanupSectionAnimations(): void {
+  heroTl?.kill();
+  heroTl = null;
   mm?.revert();
   mm = null;
   ScrollTrigger.getAll().forEach((trigger) => trigger.kill());

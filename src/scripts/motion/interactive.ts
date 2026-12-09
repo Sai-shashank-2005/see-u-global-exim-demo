@@ -31,12 +31,21 @@ function initDivisionFilter(): void {
       gsap.fromTo(
         visibleCards,
         { y: 12, autoAlpha: 0.5 },
-        { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.06, ease: MOTION_TOKENS.easeOut },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.35,
+          stagger: 0.06,
+          ease: MOTION_TOKENS.easeOut,
+          overwrite: 'auto',
+        },
       );
     }
   };
 
   buttons.forEach((btn) => {
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
     btn.addEventListener('click', () => {
       const filter = btn.dataset.divisionFilter ?? 'all';
       setActiveFilter(filter);
@@ -86,6 +95,8 @@ function initCapabilityTabs(): void {
   };
 
   triggers.forEach((btn) => {
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
     btn.addEventListener('click', () => selectCap(btn));
   });
 }
@@ -130,7 +141,11 @@ function initProcessSelector(): void {
     outputEl.textContent = `Deliverable: ${output}`;
   };
 
-  btns.forEach((btn) => btn.addEventListener('click', () => selectStage(btn)));
+  btns.forEach((btn) => {
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => selectStage(btn));
+  });
 }
 
 function initCorridorTabs(): void {
@@ -174,6 +189,8 @@ function initCorridorTabs(): void {
   };
 
   tabs.forEach((tab) => {
+    if (tab.dataset.bound === 'true') return;
+    tab.dataset.bound = 'true';
     tab.addEventListener('click', () => {
       const id = tab.dataset.corridorTab;
       if (id) selectCorridor(id);
@@ -181,6 +198,8 @@ function initCorridorTabs(): void {
   });
 
   arcs.forEach((arcGroup) => {
+    if (arcGroup.dataset.bound === 'true') return;
+    arcGroup.dataset.bound = 'true';
     arcGroup.addEventListener('click', () => {
       const id = arcGroup.dataset.corridorArc;
       if (id) selectCorridor(id);
@@ -194,6 +213,8 @@ function initDetailFormatTabs(): void {
   if (!tabs.length) return;
 
   tabs.forEach((tab) => {
+    if (tab.dataset.bound === 'true') return;
+    tab.dataset.bound = 'true';
     tab.addEventListener('click', () => {
       const id = tab.dataset.formatTab;
       tabs.forEach((t) => {
@@ -238,6 +259,7 @@ function initEnquiryForm(): void {
   const submitBtn = document.getElementById('rfq-submit-btn') as HTMLButtonElement | null;
 
   let latestBrief = '';
+  let copyResetTimer: number | null = null;
 
   const clearFieldErrors = () => {
     form.querySelectorAll('[data-field-error]').forEach((el) => el.remove());
@@ -267,7 +289,11 @@ function initEnquiryForm(): void {
       await navigator.clipboard.writeText(latestBrief);
       const label = copyBtn.querySelector('span');
       if (label) label.textContent = 'Copied RFQ Brief';
-      window.setTimeout(() => {
+      if (copyResetTimer !== null) {
+        window.clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = window.setTimeout(() => {
+        copyResetTimer = null;
         if (label) label.textContent = 'Copy RFQ Brief';
       }, 2200);
     } catch {

@@ -4,10 +4,29 @@ interface TransitionBeforePreparationEvent extends Event {
   from: URL;
   to: URL;
   loader: () => Promise<void>;
+  signal?: AbortSignal;
 }
 
-let activeTransitionOut: gsap.core.Timeline | null = null;
+const COVER_FAILSAFE_MS = 1400;
+const REVEAL_FAILSAFE_MS = 1200;
+
+let activeTransitionTl: gsap.core.Timeline | null = null;
 let safetyTimer: number | null = null;
+let resolvePendingCover: (() => void) | null = null;
+let transitionToken = 0;
+
+function clearSafetyTimer(): void {
+  if (safetyTimer !== null) {
+    window.clearTimeout(safetyTimer);
+    safetyTimer = null;
+  }
+}
+
+function settlePendingCover(): void {
+  const resolve = resolvePendingCover;
+  resolvePendingCover = null;
+  resolve?.();
+}
 
 function getOverlayParts() {
   const overlay = document.getElementById('seeu-page-transition');
@@ -29,51 +48,68 @@ function getRouteLabel(pathname: string): string {
 }
 
 export function resetTransitionOverlay(): void {
-  if (safetyTimer) {
-    window.clearTimeout(safetyTimer);
-    safetyTimer = null;
-  }
-  activeTransitionOut?.kill();
-  activeTransitionOut = null;
+  transitionToken += 1;
+  clearSafetyTimer();
+  activeTransitionTl?.kill();
+  activeTransitionTl = null;
+  settlePendingCover();
 
-  const { overlay, bar } = getOverlayParts();
+  const { overlay, bar, logo } = getOverlayParts();
   if (!overlay) return;
   gsap.set(overlay, { yPercent: 100, autoAlpha: 0, pointerEvents: 'none' });
   if (bar) gsap.set(bar, { scaleX: 0 });
+  if (logo) gsap.set(logo, { y: 0, autoAlpha: 1 });
 }
 
 export function playTransitionCover(targetUrl: URL): Promise<void> {
   const { overlay, bar, label, logo } = getOverlayParts();
-  if (!overlay || prefersReducedMotion()) return Promise.resolve();
+  if (!overlay || prefersReducedMotion()) {
+    settlePendingCover();
+    return Promise.resolve();
+  }
 
   if (label) {
     label.textContent = getRouteLabel(targetUrl.pathname);
   }
 
-  activeTransitionOut?.kill();
-  if (safetyTimer) window.clearTimeout(safetyTimer);
+  transitionToken += 1;
+  const myToken = transitionToken;
+  clearSafetyTimer();
+  activeTransitionTl?.kill();
+  activeTransitionTl = null;
+  settlePendingCover();
 
-  // Guarantee the overlay can never get stuck on slow/aborted transitions
+  // Guarantee the overlay can never get stuck if preparation fails or stalls before reveal
   safetyTimer = window.setTimeout(() => {
-    resetTransitionOverlay();
-  }, 1400);
+    if (transitionToken === myToken) {
+      resetTransitionOverlay();
+    }
+  }, COVER_FAILSAFE_MS);
 
   return new Promise((resolve) => {
+    resolvePendingCover = resolve;
+
     const tl = gsap.timeline({
-      onComplete: () => resolve(),
+      onComplete: () => {
+        if (transitionToken === myToken) {
+          clearSafetyTimer();
+          activeTransitionTl = null;
+        }
+        settlePendingCover();
+      },
     });
 
-    activeTransitionOut = tl;
+    activeTransitionTl = tl;
     tl.set(overlay, { yPercent: 100, autoAlpha: 1, pointerEvents: 'auto' })
       .set(bar, { scaleX: 0 })
-      .to(overlay, { yPercent: 0, duration: 0.28, ease: MOTION_TOKENS.easeInOut })
+      .to(overlay, { yPercent: 0, duration: 0.24, ease: MOTION_TOKENS.easeInOut })
       .fromTo(
         logo,
-        { y: 12, autoAlpha: 0.5 },
-        { y: 0, autoAlpha: 1, duration: 0.22, ease: MOTION_TOKENS.easeOut },
-        '<0.08',
+        { y: 10, autoAlpha: 0.5 },
+        { y: 0, autoAlpha: 1, duration: 0.18, ease: MOTION_TOKENS.easeOut },
+        '<0.06',
       )
-      .to(bar, { scaleX: 0.85, duration: 0.22, ease: 'power2.out' }, '<0.04');
+      .to(bar, { scaleX: 0.85, duration: 0.18, ease: 'power2.out' }, '<0.04');
   });
 }
 
@@ -86,25 +122,43 @@ export function revealDestinationFromOverlay(): void {
     return;
   }
 
-  const isCovering = gsap.getProperty(overlay, 'yPercent') !== 100 && window.getComputedStyle(overlay).opacity !== '0';
+  const isCovering =
+    gsap.getProperty(overlay, 'yPercent') !== 100 &&
+    window.getComputedStyle(overlay).opacity !== '0';
   if (!isCovering) {
     resetTransitionOverlay();
     return;
   }
 
+  transitionToken += 1;
+  const myToken = transitionToken;
+  clearSafetyTimer();
+  activeTransitionTl?.kill();
+  activeTransitionTl = null;
+  settlePendingCover();
+
+  safetyTimer = window.setTimeout(() => {
+    if (transitionToken === myToken) {
+      resetTransitionOverlay();
+    }
+  }, REVEAL_FAILSAFE_MS);
+
   const tl = gsap.timeline({
     onComplete: () => {
-      resetTransitionOverlay();
+      if (transitionToken === myToken) {
+        resetTransitionOverlay();
+      }
     },
   });
 
+  activeTransitionTl = tl;
   if (bar) {
-    tl.to(bar, { scaleX: 1, duration: 0.14, ease: 'power2.out' }, 0);
+    tl.to(bar, { scaleX: 1, duration: 0.12, ease: 'power2.out' }, 0);
   }
-  tl.to(
+  tl.set(overlay, { pointerEvents: 'none' }, 0.06).to(
     overlay,
-    { yPercent: -100, duration: 0.38, ease: MOTION_TOKENS.easeInOut },
-    0.08,
+    { yPercent: -100, duration: 0.34, ease: MOTION_TOKENS.easeInOut },
+    0.06,
   );
 }
 
@@ -117,12 +171,39 @@ export function shouldInterceptRoute(from: URL, to: URL): boolean {
 
 export function wrapClientRouterPreparation(event: Event): void {
   const prepEvent = event as TransitionBeforePreparationEvent;
-  if (!shouldInterceptRoute(prepEvent.from, prepEvent.to) || prefersReducedMotion()) {
+  if (
+    prepEvent.defaultPrevented ||
+    !shouldInterceptRoute(prepEvent.from, prepEvent.to) ||
+    prefersReducedMotion()
+  ) {
     return;
   }
 
   const originalLoader = prepEvent.loader;
   prepEvent.loader = async () => {
-    await Promise.all([originalLoader(), playTransitionCover(prepEvent.to)]);
+    const coverPromise = playTransitionCover(prepEvent.to);
+    const tokenAtStart = transitionToken;
+
+    const onAbort = () => {
+      if (transitionToken === tokenAtStart) {
+        resetTransitionOverlay();
+      }
+    };
+
+    prepEvent.signal?.addEventListener('abort', onAbort, { once: true });
+
+    try {
+      await Promise.all([originalLoader(), coverPromise]);
+    } catch (error) {
+      if (transitionToken === tokenAtStart) {
+        resetTransitionOverlay();
+      }
+      throw error;
+    } finally {
+      prepEvent.signal?.removeEventListener('abort', onAbort);
+      if (prepEvent.defaultPrevented && transitionToken === tokenAtStart) {
+        resetTransitionOverlay();
+      }
+    }
   };
 }
