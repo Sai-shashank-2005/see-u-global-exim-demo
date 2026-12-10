@@ -11,7 +11,7 @@ import { productDivisions } from '@/data/products';
   class="relative flex min-h-[min(92vh,880px)] items-center overflow-hidden bg-navy-950 text-ivory-50"
 >
   <div class="absolute inset-0 z-0 overflow-hidden" data-hero-media>
-    <div data-hero-parallax class="h-[110%] w-full -translate-y-[4%]">
+    <div data-hero-parallax class="h-[116%] w-full -translate-y-[8%]">
       <Image
         src={heroPortImg}
         alt="Container cargo vessel berthed beneath illuminated gantry cranes at an international maritime port terminal at twilight"
@@ -20,7 +20,7 @@ import { productDivisions } from '@/data/products';
         format="webp"
         quality={78}
         loading="eager"
-        decoding="sync"
+        decoding="async"
         fetchpriority="high"
         class="h-full w-full object-cover object-center"
       />
@@ -89,7 +89,7 @@ import { productDivisions } from '@/data/products';
       <div class="lg:col-span-4">
         <aside
           data-hero-panel
-          class="border border-white/15 bg-navy-950/80 p-6 shadow-2xl backdrop-blur-md"
+          class="border border-white/15 bg-navy-950/92 p-6 shadow-2xl"
           aria-label="Operational Readiness Summary"
         >
           <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
@@ -143,9 +143,12 @@ import { productDivisions } from '@/data/products';
   <a
     href="#trust-strip"
     aria-label="Scroll to trade standards"
-    class="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/75 transition-colors hover:text-gold-400 md:inline-flex"
+    class="group absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/75 transition-colors hover:text-gold-400 md:inline-flex"
   >
     <span>Scroll</span>
-    <ArrowDown class="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
+    <ArrowDown
+      class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
+      aria-hidden="true"
+    />
   </a>
 </section>

@@ -91,7 +91,6 @@ const productSchema: Record<string, unknown> = {
         <div class="lg:col-span-7" data-detail-hero>
           <p class="eyebrow-rule text-gold-400">Export Division {division.index}</p>
           <h1
-            transition:name={`division-title-${division.slug}`}
             class="font-display mt-4 text-[clamp(2.25rem,4.2vw,3.85rem)] font-semibold leading-[1.06] text-ivory-50"
           >
             {division.title}
@@ -123,17 +122,19 @@ const productSchema: Record<string, unknown> = {
         <div class="lg:col-span-5">
           <div
             class="overflow-hidden border border-white/15 bg-navy-900 shadow-2xl"
-            transition:name={`division-media-${division.slug}`}
           >
             <Image
               src={photo}
               alt={division.imageAlt}
-              widths={[480, 768, 1024]}
+              width={960}
+              height={720}
+              widths={[480, 768, 960]}
               sizes="(max-width: 1024px) 100vw, 40vw"
+              fit="cover"
               format="webp"
               quality={80}
               loading="eager"
-              decoding="sync"
+              decoding="async"
               fetchpriority="high"
               class="aspect-[4/3] w-full object-cover"
             />
@@ -281,7 +282,7 @@ const productSchema: Record<string, unknown> = {
             otherDivisions.map((other) => (
               <a
                 href={`/products/${other.slug}`}
-                class="group flex items-center justify-between border border-navy-900/10 bg-white p-5 transition-all hover:border-gold-500"
+                class="group flex items-center justify-between border border-navy-900/10 bg-white p-5 transition-[transform,border-color,background-color] duration-200 hover:border-gold-500"
               >
                 <div>
                   <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-600">

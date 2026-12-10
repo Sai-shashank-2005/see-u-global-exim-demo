@@ -13,6 +13,7 @@ const REVEAL_FAILSAFE_MS = 1200;
 let activeTransitionTl: gsap.core.Timeline | null = null;
 let safetyTimer: number | null = null;
 let resolvePendingCover: (() => void) | null = null;
+let pendingRevealCallback: (() => void) | null = null;
 let transitionToken = 0;
 
 function clearSafetyTimer(): void {
@@ -26,6 +27,12 @@ function settlePendingCover(): void {
   const resolve = resolvePendingCover;
   resolvePendingCover = null;
   resolve?.();
+}
+
+function flushPendingReveal(): void {
+  const cb = pendingRevealCallback;
+  pendingRevealCallback = null;
+  cb?.();
 }
 
 function getOverlayParts() {
@@ -53,6 +60,7 @@ export function resetTransitionOverlay(): void {
   activeTransitionTl?.kill();
   activeTransitionTl = null;
   settlePendingCover();
+  flushPendingReveal();
 
   const { overlay, bar, logo } = getOverlayParts();
   if (!overlay) return;
@@ -72,11 +80,20 @@ export function playTransitionCover(targetUrl: URL): Promise<void> {
     label.textContent = getRouteLabel(targetUrl.pathname);
   }
 
+  const currentY = Number(gsap.getProperty(overlay, 'yPercent'));
+  const currentOpacity = Number(window.getComputedStyle(overlay).opacity);
+  const isMidFlight =
+    Number.isFinite(currentY) &&
+    currentOpacity > 0.05 &&
+    currentY > -95 &&
+    currentY < 95;
+
   transitionToken += 1;
   const myToken = transitionToken;
   clearSafetyTimer();
   activeTransitionTl?.kill();
   activeTransitionTl = null;
+  pendingRevealCallback = null;
   settlePendingCover();
 
   // Guarantee the overlay can never get stuck if preparation fails or stalls before reveal
@@ -100,30 +117,47 @@ export function playTransitionCover(targetUrl: URL): Promise<void> {
     });
 
     activeTransitionTl = tl;
-    tl.set(overlay, { yPercent: 100, autoAlpha: 1, pointerEvents: 'auto' })
-      .set(bar, { scaleX: 0 })
-      .to(overlay, { yPercent: 0, duration: 0.24, ease: MOTION_TOKENS.easeInOut })
-      .fromTo(
-        logo,
-        { y: 10, autoAlpha: 0.5 },
-        { y: 0, autoAlpha: 1, duration: 0.18, ease: MOTION_TOKENS.easeOut },
-        '<0.06',
-      )
-      .to(bar, { scaleX: 0.85, duration: 0.18, ease: 'power2.out' }, '<0.04');
+
+    if (isMidFlight) {
+      const coverDuration = Math.max(0.1, 0.24 * (Math.abs(currentY) / 100));
+      tl.set(overlay, { autoAlpha: 1, pointerEvents: 'auto' })
+        .to(overlay, { yPercent: 0, duration: coverDuration, ease: MOTION_TOKENS.easeInOut })
+        .to(logo, { y: 0, autoAlpha: 1, duration: 0.14, ease: MOTION_TOKENS.easeOut }, '<0.02')
+        .to(bar, { scaleX: 0.85, duration: 0.16, ease: 'power2.out' }, '<');
+    } else {
+      tl.set(overlay, { yPercent: 100, autoAlpha: 1, pointerEvents: 'auto' })
+        .set(bar, { scaleX: 0 })
+        .to(overlay, { yPercent: 0, duration: 0.24, ease: MOTION_TOKENS.easeInOut })
+        .fromTo(
+          logo,
+          { y: 10, autoAlpha: 0.5 },
+          { y: 0, autoAlpha: 1, duration: 0.18, ease: MOTION_TOKENS.easeOut },
+          '<0.06',
+        )
+        .to(bar, { scaleX: 0.85, duration: 0.18, ease: 'power2.out' }, '<0.04');
+    }
   });
 }
 
-export function revealDestinationFromOverlay(): void {
+export function revealDestinationFromOverlay(onContentReveal?: () => void): void {
   const { overlay, bar } = getOverlayParts();
-  if (!overlay) return;
+  pendingRevealCallback = onContentReveal ?? null;
+
+  if (!overlay) {
+    flushPendingReveal();
+    return;
+  }
 
   if (prefersReducedMotion()) {
     resetTransitionOverlay();
     return;
   }
 
+  const currentY = Number(gsap.getProperty(overlay, 'yPercent'));
   const isCovering =
-    gsap.getProperty(overlay, 'yPercent') !== 100 &&
+    Number.isFinite(currentY) &&
+    currentY < 95 &&
+    currentY > -95 &&
     window.getComputedStyle(overlay).opacity !== '0';
   if (!isCovering) {
     resetTransitionOverlay();
@@ -155,17 +189,19 @@ export function revealDestinationFromOverlay(): void {
   if (bar) {
     tl.to(bar, { scaleX: 1, duration: 0.12, ease: 'power2.out' }, 0);
   }
-  tl.set(overlay, { pointerEvents: 'none' }, 0.06).to(
-    overlay,
-    { yPercent: -100, duration: 0.34, ease: MOTION_TOKENS.easeInOut },
-    0.06,
-  );
+  tl.set(overlay, { pointerEvents: 'none' }, 0.06)
+    .to(
+      overlay,
+      { yPercent: -100, duration: 0.34, ease: MOTION_TOKENS.easeInOut },
+      0.06,
+    )
+    .call(() => flushPendingReveal(), [], 0.14);
 }
 
 export function shouldInterceptRoute(from: URL, to: URL): boolean {
   if (from.origin !== to.origin) return false;
-  // Same-page hash navigation scrolls cleanly without curtain wipe
-  if (from.pathname === to.pathname && to.hash) return false;
+  // Same-page hash navigation without query change scrolls cleanly without curtain wipe
+  if (from.pathname === to.pathname && from.search === to.search && to.hash) return false;
   return from.pathname !== to.pathname || from.search !== to.search;
 }
 

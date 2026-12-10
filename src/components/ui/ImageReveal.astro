@@ -24,14 +24,13 @@ const {
   fetchpriority = 'auto',
   class: className = '',
   imgClass = 'w-full object-cover',
-  transitionName,
+  transitionName: _transitionName,
   curtain = true,
 } = Astro.props;
 ---
 
 <div
   data-reveal-curtain={curtain ? 'true' : undefined}
-  {...(transitionName ? { 'transition:name': transitionName } : {})}
   class:list={['relative overflow-hidden bg-navy-950', className]}
 >
   <Image
@@ -42,7 +41,17 @@ const {
     format="webp"
     quality={78}
     loading={loading}
+    decoding="async"
     fetchpriority={fetchpriority}
     class={imgClass}
   />
+  {
+    curtain && (
+      <span
+        data-reveal-curtain-overlay
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-10 origin-right bg-navy-950 will-change-transform"
+      />
+    )
+  }
 </div>

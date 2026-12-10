@@ -1,4 +1,4 @@
-import { ScrollTrigger } from './tokens';
+import { ScrollTrigger, prefersReducedMotion } from './tokens';
 import { runInitialPreloader, cleanupPreloader } from './preloader';
 import {
   wrapClientRouterPreparation,
@@ -8,10 +8,12 @@ import { initNavigation, cleanupNavigation, syncScrollChrome } from './navigatio
 import { initMicroInteractions, cleanupMicroInteractions } from './microinteractions';
 import {
   playHeroEntrance,
+  playDetailHeroEntrance,
   initSectionAnimations,
   cleanupSectionAnimations,
+  hasScrollTriggerTargets,
 } from './sections';
-import { initInteractiveModules } from './interactive';
+import { initInteractiveModules, cleanupInteractiveModules } from './interactive';
 
 declare global {
   interface Window {
@@ -21,7 +23,10 @@ declare global {
 
 let isFirstBoot = true;
 
-function ensurePreloaderSynced(): void {
+function ensurePreloaderSynced(isInitialBoot = false): void {
+  const root = document.documentElement;
+  root.classList.add('seeu-js');
+
   const preloader = document.getElementById('seeu-preloader');
   let seen = false;
   try {
@@ -30,8 +35,15 @@ function ensurePreloaderSynced(): void {
     seen = false;
   }
 
-  if (!isFirstBoot || seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('seeu-skip-preloader');
+  const reduced = prefersReducedMotion();
+  if (reduced) {
+    root.classList.add('seeu-reduced-motion');
+  } else {
+    root.classList.remove('seeu-reduced-motion');
+  }
+
+  if (!isInitialBoot || seen || reduced) {
+    root.classList.add('seeu-skip-preloader', 'seeu-preloader-ready');
     if (preloader) {
       preloader.style.pointerEvents = 'none';
       preloader.style.display = 'none';
@@ -40,40 +52,67 @@ function ensurePreloaderSynced(): void {
 }
 
 function mountPageFeatures(): void {
-  ensurePreloaderSynced();
-  initNavigation();
-  initInteractiveModules();
-  initMicroInteractions();
-  initSectionAnimations();
-
-  if (isFirstBoot) {
+  const wasFirstBoot = isFirstBoot;
+  try {
     isFirstBoot = false;
-    runInitialPreloader((heroDelay) => {
-      playHeroEntrance(heroDelay);
-    });
-  } else {
-    revealDestinationFromOverlay();
-    playHeroEntrance(0.1);
-    ScrollTrigger.refresh();
+    document.documentElement.classList.remove('seeu-swapping');
+    ensurePreloaderSynced(wasFirstBoot);
+    initNavigation();
+    initInteractiveModules();
+    initMicroInteractions();
+    const hasTriggers = initSectionAnimations();
+
+    if (wasFirstBoot) {
+      runInitialPreloader((heroDelay) => {
+        playHeroEntrance(heroDelay);
+        playDetailHeroEntrance(heroDelay);
+      });
+    } else {
+      revealDestinationFromOverlay(() => {
+        playHeroEntrance(0);
+        playDetailHeroEntrance(0);
+      });
+      if (hasTriggers) {
+        window.requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+        });
+      }
+    }
+  } finally {
+    isFirstBoot = false;
+    document.documentElement.classList.remove('seeu-swapping');
   }
 }
 
 function unmountPageFeatures(): void {
   cleanupPreloader();
   cleanupNavigation();
+  cleanupInteractiveModules();
   cleanupMicroInteractions();
   cleanupSectionAnimations();
+  document.documentElement.classList.remove('seeu-hero-ready', 'seeu-detail-ready');
+}
+
+function handleBeforeSwap(): void {
+  document.documentElement.classList.add('seeu-swapping');
+  unmountPageFeatures();
 }
 
 if (!window.__seeuLifecycleBound) {
   window.__seeuLifecycleBound = true;
 
   document.addEventListener('astro:before-preparation', wrapClientRouterPreparation);
-  document.addEventListener('astro:before-swap', unmountPageFeatures);
+  document.addEventListener('astro:before-swap', handleBeforeSwap);
   document.addEventListener('astro:after-swap', () => {
-    ensurePreloaderSynced();
-    syncScrollChrome();
+    ensurePreloaderSynced(false);
+    window.requestAnimationFrame(() => {
+      syncScrollChrome();
+    });
   });
   document.addEventListener('astro:page-load', mountPageFeatures);
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+  window.addEventListener('load', () => {
+    if (hasScrollTriggerTargets()) {
+      ScrollTrigger.refresh();
+    }
+  });
 }

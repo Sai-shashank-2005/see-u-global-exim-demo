@@ -1,5 +1,7 @@
 import { enquirySchema, submitEnquiry, type EnquiryPayload } from '@/lib/enquiry';
-import { gsap, MOTION_TOKENS, prefersReducedMotion } from './tokens';
+import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './tokens';
+
+const interactiveCleanups: Array<() => void> = [];
 
 function initDivisionFilter(): void {
   const buttons = Array.from(
@@ -7,6 +9,8 @@ function initDivisionFilter(): void {
   );
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-division-card]'));
   if (!buttons.length || !cards.length) return;
+
+  let refreshRafId: number | null = null;
 
   const setActiveFilter = (filter: string) => {
     buttons.forEach((btn) => {
@@ -38,19 +42,56 @@ function initDivisionFilter(): void {
           stagger: 0.06,
           ease: MOTION_TOKENS.easeOut,
           overwrite: 'auto',
+          clearProps: 'transform,opacity,visibility',
         },
       );
+    } else if (visibleCards.length) {
+      gsap.set(visibleCards, { clearProps: 'transform,opacity,visibility' });
     }
+
+    if (refreshRafId !== null) {
+      window.cancelAnimationFrame(refreshRafId);
+    }
+    refreshRafId = window.requestAnimationFrame(() => {
+      refreshRafId = null;
+      ScrollTrigger.refresh();
+    });
   };
 
+  const listeners: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
   buttons.forEach((btn) => {
     if (btn.dataset.bound === 'true') return;
     btn.dataset.bound = 'true';
-    btn.addEventListener('click', () => {
+    const handler = () => {
       const filter = btn.dataset.divisionFilter ?? 'all';
       setActiveFilter(filter);
+    };
+    btn.addEventListener('click', handler);
+    listeners.push({ btn, handler });
+  });
+
+  interactiveCleanups.push(() => {
+    if (refreshRafId !== null) {
+      window.cancelAnimationFrame(refreshRafId);
+      refreshRafId = null;
+    }
+    gsap.killTweensOf(cards);
+    listeners.forEach(({ btn, handler }) => {
+      btn.removeEventListener('click', handler);
+      delete btn.dataset.bound;
     });
   });
+}
+
+function parseDeliverables(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string');
+  } catch {
+    return [];
+  }
 }
 
 function initCapabilityTabs(): void {
@@ -75,7 +116,7 @@ function initCapabilityTabs(): void {
 
     const code = btn.dataset.capTrigger ?? '01';
     const title = btn.dataset.capTitle ?? '';
-    const deliverables = JSON.parse(btn.dataset.capDeliverables ?? '[]') as string[];
+    const deliverables = parseDeliverables(btn.dataset.capDeliverables);
 
     codeEl.textContent = `PILLAR ${code}`;
     titleEl.textContent = title;
@@ -94,10 +135,20 @@ function initCapabilityTabs(): void {
     });
   };
 
+  const listeners: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
   triggers.forEach((btn) => {
     if (btn.dataset.bound === 'true') return;
     btn.dataset.bound = 'true';
-    btn.addEventListener('click', () => selectCap(btn));
+    const handler = () => selectCap(btn);
+    btn.addEventListener('click', handler);
+    listeners.push({ btn, handler });
+  });
+
+  interactiveCleanups.push(() => {
+    listeners.forEach(({ btn, handler }) => {
+      btn.removeEventListener('click', handler);
+      delete btn.dataset.bound;
+    });
   });
 }
 
@@ -141,10 +192,20 @@ function initProcessSelector(): void {
     outputEl.textContent = `Deliverable: ${output}`;
   };
 
+  const listeners: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
   btns.forEach((btn) => {
     if (btn.dataset.bound === 'true') return;
     btn.dataset.bound = 'true';
-    btn.addEventListener('click', () => selectStage(btn));
+    const handler = () => selectStage(btn);
+    btn.addEventListener('click', handler);
+    listeners.push({ btn, handler });
+  });
+
+  interactiveCleanups.push(() => {
+    listeners.forEach(({ btn, handler }) => {
+      btn.removeEventListener('click', handler);
+      delete btn.dataset.bound;
+    });
   });
 }
 
@@ -188,21 +249,38 @@ function initCorridorTabs(): void {
     });
   };
 
+  const tabListeners: Array<{ el: HTMLButtonElement; handler: () => void }> = [];
   tabs.forEach((tab) => {
     if (tab.dataset.bound === 'true') return;
     tab.dataset.bound = 'true';
-    tab.addEventListener('click', () => {
+    const handler = () => {
       const id = tab.dataset.corridorTab;
       if (id) selectCorridor(id);
-    });
+    };
+    tab.addEventListener('click', handler);
+    tabListeners.push({ el: tab, handler });
   });
 
+  const arcListeners: Array<{ el: SVGGElement; handler: () => void }> = [];
   arcs.forEach((arcGroup) => {
     if (arcGroup.dataset.bound === 'true') return;
     arcGroup.dataset.bound = 'true';
-    arcGroup.addEventListener('click', () => {
+    const handler = () => {
       const id = arcGroup.dataset.corridorArc;
       if (id) selectCorridor(id);
+    };
+    arcGroup.addEventListener('click', handler);
+    arcListeners.push({ el: arcGroup, handler });
+  });
+
+  interactiveCleanups.push(() => {
+    tabListeners.forEach(({ el, handler }) => {
+      el.removeEventListener('click', handler);
+      delete el.dataset.bound;
+    });
+    arcListeners.forEach(({ el, handler }) => {
+      el.removeEventListener('click', handler);
+      delete el.dataset.bound;
     });
   });
 }
@@ -212,10 +290,11 @@ function initDetailFormatTabs(): void {
   const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-format-panel]'));
   if (!tabs.length) return;
 
+  const listeners: Array<{ tab: HTMLButtonElement; handler: () => void }> = [];
   tabs.forEach((tab) => {
     if (tab.dataset.bound === 'true') return;
     tab.dataset.bound = 'true';
-    tab.addEventListener('click', () => {
+    const handler = () => {
       const id = tab.dataset.formatTab;
       tabs.forEach((t) => {
         const active = t.dataset.formatTab === id;
@@ -232,6 +311,15 @@ function initDetailFormatTabs(): void {
         p.classList.toggle('hidden', !active);
         p.classList.toggle('block', active);
       });
+    };
+    tab.addEventListener('click', handler);
+    listeners.push({ tab, handler });
+  });
+
+  interactiveCleanups.push(() => {
+    listeners.forEach(({ tab, handler }) => {
+      tab.removeEventListener('click', handler);
+      delete tab.dataset.bound;
     });
   });
 }
@@ -260,12 +348,15 @@ function initEnquiryForm(): void {
 
   let latestBrief = '';
   let copyResetTimer: number | null = null;
+  let activeSubmitController: AbortController | null = null;
+  let isSubmitting = false;
 
   const clearFieldErrors = () => {
     form.querySelectorAll('[data-field-error]').forEach((el) => el.remove());
     form.querySelectorAll('input, select, textarea').forEach((input) => {
       input.classList.remove('border-red-700');
       input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
     });
   };
 
@@ -283,26 +374,44 @@ function initEnquiryForm(): void {
     feedback.textContent = text;
   };
 
-  copyBtn?.addEventListener('click', async () => {
+  const setSubmittingState = (submitting: boolean) => {
+    isSubmitting = submitting;
+    if (!submitBtn) return;
+    submitBtn.disabled = submitting;
+    if (submitting) {
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+    } else {
+      submitBtn.removeAttribute('aria-busy');
+      submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+    }
+  };
+
+  const onCopyClick = async () => {
     if (!latestBrief) return;
     try {
       await navigator.clipboard.writeText(latestBrief);
-      const label = copyBtn.querySelector('span');
+      if (!form.isConnected) return;
+      const label = copyBtn?.querySelector('span');
       if (label) label.textContent = 'Copied RFQ Brief';
       if (copyResetTimer !== null) {
         window.clearTimeout(copyResetTimer);
       }
       copyResetTimer = window.setTimeout(() => {
         copyResetTimer = null;
-        if (label) label.textContent = 'Copy RFQ Brief';
+        if (label?.isConnected) label.textContent = 'Copy RFQ Brief';
       }, 2200);
     } catch {
-      showFeedback('info', 'Clipboard permission unavailable; use the email client button above.');
+      if (form.isConnected) {
+        showFeedback('info', 'Clipboard permission unavailable; use the email client button above.');
+      }
     }
-  });
+  };
 
-  form.addEventListener('submit', async (event) => {
+  const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     clearFieldErrors();
     handoffBox?.classList.add('hidden');
     handoffBox?.classList.remove('flex');
@@ -325,14 +434,21 @@ function initEnquiryForm(): void {
     const parsed = enquirySchema.safeParse(payload);
     if (!parsed.success) {
       let firstInvalid: HTMLElement | null = null;
+      const handledFields = new Set<string>();
       for (const issue of parsed.error.issues) {
         const fieldName = String(issue.path[0] ?? '');
+        if (!fieldName || handledFields.has(fieldName)) continue;
+        handledFields.add(fieldName);
+
         const fieldEl = form.elements.namedItem(fieldName) as HTMLElement | null;
         if (fieldEl) {
           if (!firstInvalid) firstInvalid = fieldEl;
+          const errorId = `rfq-error-${fieldName}`;
           fieldEl.classList.add('border-red-700');
           fieldEl.setAttribute('aria-invalid', 'true');
+          fieldEl.setAttribute('aria-describedby', errorId);
           const msgEl = document.createElement('p');
+          msgEl.id = errorId;
           msgEl.setAttribute('data-field-error', fieldName);
           msgEl.className = 'mt-1 text-xs font-medium text-red-700';
           msgEl.textContent = issue.message;
@@ -347,46 +463,85 @@ function initEnquiryForm(): void {
       return;
     }
 
-    if (submitBtn) submitBtn.disabled = true;
+    activeSubmitController?.abort();
+    const controller = new AbortController();
+    activeSubmitController = controller;
+    setSubmittingState(true);
 
-    const result = await submitEnquiry(parsed.data, {
-      endpoint: form.dataset.endpoint || null,
-      recipientEmail: form.dataset.recipient || 'trade@seeuglobalexim.com',
-      whatsappNumber: form.dataset.whatsapp || null,
-    });
+    try {
+      const result = await submitEnquiry(parsed.data, {
+        endpoint: form.dataset.endpoint || null,
+        recipientEmail: form.dataset.recipient || 'trade@seeuglobalexim.com',
+        whatsappNumber: form.dataset.whatsapp || null,
+        signal: controller.signal,
+      });
 
-    if (submitBtn) submitBtn.disabled = false;
+      if (controller.signal.aborted || !form.isConnected) return;
 
-    if (result.status === 'delivered') {
-      showFeedback('success', `${result.message} Reference ID: ${result.referenceId}`);
-      form.reset();
-      return;
-    }
-
-    if (result.status === 'handoff_required') {
-      latestBrief = result.formattedBrief;
-      showFeedback('info', result.message);
-      if (mailtoBtn) mailtoBtn.href = result.mailtoHref;
-      if (waBtn) {
-        if (result.whatsappHref) {
-          waBtn.href = result.whatsappHref;
-          waBtn.classList.remove('hidden');
-          waBtn.classList.add('inline-flex');
-        } else {
-          waBtn.classList.add('hidden');
-          waBtn.classList.remove('inline-flex');
-        }
+      if (result.status === 'delivered') {
+        showFeedback('success', `${result.message} Reference ID: ${result.referenceId}`);
+        form.reset();
+        return;
       }
-      handoffBox?.classList.remove('hidden');
-      handoffBox?.classList.add('flex');
-      return;
-    }
 
-    showFeedback('error', result.message);
+      if (result.status === 'handoff_required') {
+        latestBrief = result.formattedBrief;
+        showFeedback('info', result.message);
+        if (mailtoBtn) mailtoBtn.href = result.mailtoHref;
+        if (waBtn) {
+          if (result.whatsappHref) {
+            waBtn.href = result.whatsappHref;
+            waBtn.classList.remove('hidden');
+            waBtn.classList.add('inline-flex');
+          } else {
+            waBtn.classList.add('hidden');
+            waBtn.classList.remove('inline-flex');
+          }
+        }
+        handoffBox?.classList.remove('hidden');
+        handoffBox?.classList.add('flex');
+        return;
+      }
+
+      showFeedback('error', result.message);
+    } finally {
+      if (activeSubmitController === controller) {
+        activeSubmitController = null;
+      }
+      if (form.isConnected) {
+        setSubmittingState(false);
+      } else {
+        isSubmitting = false;
+      }
+    }
+  };
+
+  copyBtn?.addEventListener('click', onCopyClick);
+  form.addEventListener('submit', onSubmit);
+
+  interactiveCleanups.push(() => {
+    if (copyResetTimer !== null) {
+      window.clearTimeout(copyResetTimer);
+      copyResetTimer = null;
+    }
+    activeSubmitController?.abort();
+    activeSubmitController = null;
+    isSubmitting = false;
+    copyBtn?.removeEventListener('click', onCopyClick);
+    form.removeEventListener('submit', onSubmit);
+    delete form.dataset.bound;
   });
 }
 
+export function cleanupInteractiveModules(): void {
+  while (interactiveCleanups.length) {
+    const fn = interactiveCleanups.pop();
+    fn?.();
+  }
+}
+
 export function initInteractiveModules(): void {
+  cleanupInteractiveModules();
   initDivisionFilter();
   initCapabilityTabs();
   initProcessSelector();

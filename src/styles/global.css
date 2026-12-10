@@ -34,11 +34,16 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: #fbf9f5;
   color: #002147;
   font-family: var(--font-sans);
   overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.seeu-reduced-motion):not(.seeu-swapping) {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -177,11 +182,52 @@ body {
   opacity: 1;
 }
 
-/* Prevent Astro default root & named element crossfade/top-layer ghosting during custom GSAP transition curtain */
+/* Pre-paint FOUC suppression until GSAP motion initializes (safe fallback if JS fails or reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-eyebrow],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) .hero-line,
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-line],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-rule],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-copy],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-subtitle],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-actions],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-panel] {
+    opacity: 0;
+  }
+
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-detail-ready) [data-detail-hero] > * {
+    opacity: 0;
+  }
+
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo] [data-logo-part],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-label],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-wordmark,
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-tagline,
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-rule,
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-sub {
+    opacity: 0;
+  }
+}
+
+html.seeu-skip-preloader #seeu-preloader {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+html:not(.seeu-js) [data-reveal-curtain-overlay],
+html.seeu-reduced-motion [data-reveal-curtain-overlay],
+html.seeu-motion-fallback [data-reveal-curtain-overlay] {
+  display: none !important;
+}
+
+/* Suppress Astro native View Transition top-layer snapshots over custom GSAP curtain */
+::view-transition,
 ::view-transition-group(*),
+::view-transition-image-pair(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 0.01ms;
+  animation: none !important;
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -197,7 +243,8 @@ body {
     transition-duration: 0.01ms !important;
   }
 
-  .btn-premium::after {
-    display: none;
+  .btn-premium::after,
+  [data-reveal-curtain-overlay] {
+    display: none !important;
   }
 }

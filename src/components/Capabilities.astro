@@ -20,7 +20,7 @@ const initialCap = capabilities[0]!;
 
           <!-- Live Interactive Capability Focus Panel -->
           <div
-            class="mt-8 border border-gold-400/25 bg-navy-950/85 p-6 backdrop-blur-sm"
+            class="mt-8 border border-gold-400/25 bg-navy-950/95 p-6"
             aria-live="polite"
           >
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -68,10 +68,10 @@ const initialCap = capabilities[0]!;
               data-cap-title={cap.title}
               data-cap-deliverables={JSON.stringify(cap.deliverables)}
               class:list={[
-                'cap-trigger group block w-full border p-6 text-left backdrop-blur-sm transition-all duration-300 sm:p-7',
+                'cap-trigger group block w-full border p-6 text-left transition-[background-color,border-color,box-shadow] duration-300 sm:p-7',
                 idx === 0
-                  ? 'border-gold-400/75 bg-navy-900/85 shadow-[0_18px_40px_-22px_rgba(210,180,140,0.28)]'
-                  : 'border-white/10 bg-navy-900/45 hover:border-gold-400/45 hover:bg-navy-900/70',
+                  ? 'border-gold-400/75 bg-navy-900/90 shadow-[0_18px_40px_-22px_rgba(210,180,140,0.28)]'
+                  : 'border-white/10 bg-navy-900/65 hover:border-gold-400/45 hover:bg-navy-900/85',
               ]}
             >
               <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

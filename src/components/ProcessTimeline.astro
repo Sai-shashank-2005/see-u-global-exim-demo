@@ -44,7 +44,7 @@ const initialStage = processStages[0]!;
                 data-process-output={stage.output}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
                 class:list={[
-                  'process-step-btn relative flex h-full w-full flex-col justify-between border p-6 text-left transition-all duration-300',
+                  'process-step-btn relative flex h-full w-full flex-col justify-between border p-6 text-left transition-[background-color,border-color,box-shadow] duration-300',
                   idx === 0
                     ? 'border-navy-900 bg-white shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]'
                     : 'border-navy-900/10 bg-white/80 hover:border-gold-500 hover:bg-white',

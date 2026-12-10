@@ -25,6 +25,9 @@ export const MOTION_TOKENS = {
 } as const;
 
 export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
   return window.matchMedia(MOTION_TOKENS.queries.reduceMotion).matches;
 }
 

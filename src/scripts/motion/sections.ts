@@ -1,47 +1,384 @@
 import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './tokens';
 
 let mm: gsap.MatchMedia | null = null;
-let heroTl: gsap.core.Timeline | null = null;
+let heroMm: gsap.MatchMedia | null = null;
+let detailMm: gsap.MatchMedia | null = null;
 
-export function playHeroEntrance(delay = 0): void {
-  heroTl?.kill();
-  heroTl = null;
+const SCROLL_TARGET_SELECTOR = [
+  '[data-hero-parallax]',
+  '[data-reveal-trust]',
+  '[data-reveal-curtain]',
+  '[data-reveal-about-text]',
+  '[data-reveal-about-card]',
+  '[data-reveal-product]',
+  '[data-reveal-capability-item]',
+  '[data-process-timeline]',
+  '[data-reveal-map]',
+  '[data-reveal-contact-form]',
+].join(', ');
 
-  if (prefersReducedMotion() || !document.getElementById('home')) return;
-
-  heroTl = gsap.timeline({
-    delay,
-    defaults: { ease: MOTION_TOKENS.easeOut },
-    onComplete: () => {
-      heroTl = null;
-    },
-  });
-
-  heroTl
-    .from(
-      '[data-hero-media] picture, [data-hero-media] img',
-      {
-        scale: 1.06,
-        duration: 1.25,
-        ease: 'power2.out',
-      },
-      0,
-    )
-    .from('[data-hero-eyebrow]', { y: 14, autoAlpha: 0, duration: 0.55 }, 0.04)
-    .from('.hero-line', { yPercent: 105, duration: 0.8, stagger: 0.11 }, 0.1)
-    .from('[data-hero-rule]', { scaleX: 0, duration: 0.6 }, 0.3)
-    .from('[data-hero-copy]', { y: 16, autoAlpha: 0, duration: 0.65 }, 0.34)
-    .from('[data-hero-actions]', { y: 14, autoAlpha: 0, duration: 0.6 }, 0.42)
-    .from('[data-hero-panel]', { x: 20, autoAlpha: 0, duration: 0.7 }, 0.38);
+export function hasScrollTriggerTargets(): boolean {
+  return document.querySelector(SCROLL_TARGET_SELECTOR) !== null;
 }
 
-export function initSectionAnimations(): void {
-  cleanupSectionAnimations();
+export function playHeroEntrance(delay = 0): void {
+  heroMm?.revert();
+  heroMm = null;
 
-  if (prefersReducedMotion()) return;
+  if (!document.getElementById('home')) return;
+
+  if (prefersReducedMotion()) {
+    document.documentElement.classList.add('seeu-reduced-motion', 'seeu-hero-ready');
+    return;
+  }
+
+  heroMm = gsap.matchMedia();
+  heroMm.add(
+    {
+      animate: '(prefers-reduced-motion: no-preference)',
+      reduceMotion: MOTION_TOKENS.queries.reduceMotion,
+    },
+    (context) => {
+      if (context.conditions?.reduceMotion) {
+        document.documentElement.classList.add('seeu-reduced-motion', 'seeu-hero-ready');
+        return;
+      }
+
+      const tl = gsap.timeline({
+        delay,
+        defaults: { ease: MOTION_TOKENS.easeOut },
+      });
+
+      tl.fromTo(
+        '[data-hero-media] img',
+        { scale: 1.06 },
+        { scale: 1, duration: 1.25, ease: 'power2.out', clearProps: 'transform' },
+        0,
+      )
+        .fromTo(
+          '[data-hero-eyebrow]',
+          { y: 14, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.55,
+            immediateRender: true,
+            clearProps: 'opacity,visibility,transform',
+          },
+          0.04,
+        )
+        .fromTo(
+          '.hero-line',
+          { yPercent: 105, autoAlpha: 0 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: 0.8,
+            stagger: 0.11,
+            immediateRender: true,
+            clearProps: 'opacity,visibility,transform',
+          },
+          0.1,
+        )
+        .fromTo(
+          '[data-hero-rule]',
+          { scaleX: 0, autoAlpha: 0 },
+          {
+            scaleX: 1,
+            autoAlpha: 1,
+            duration: 0.6,
+            immediateRender: true,
+            clearProps: 'opacity,visibility,transform',
+          },
+          0.3,
+        )
+        .fromTo(
+          '[data-hero-copy]',
+          { y: 16, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.65,
+            immediateRender: true,
+            clearProps: 'opacity,visibility,transform',
+          },
+          0.34,
+        )
+        .fromTo(
+          '[data-hero-actions]',
+          { y: 14, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+            immediateRender: true,
+            clearProps: 'opacity,visibility,transform',
+          },
+          0.42,
+        )
+        .fromTo(
+          '[data-hero-panel]',
+          { x: 20, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.7,
+            immediateRender: true,
+            clearProps: 'opacity,visibility,transform',
+          },
+          0.38,
+        );
+
+      document.documentElement.classList.add('seeu-hero-ready');
+    },
+  );
+}
+
+export function playDetailHeroEntrance(delay = 0): void {
+  detailMm?.revert();
+  detailMm = null;
+
+  if (!document.querySelector('[data-detail-hero]')) return;
+
+  if (prefersReducedMotion()) {
+    document.documentElement.classList.add('seeu-reduced-motion', 'seeu-detail-ready');
+    return;
+  }
+
+  detailMm = gsap.matchMedia();
+  detailMm.add(
+    {
+      animate: '(prefers-reduced-motion: no-preference)',
+      reduceMotion: MOTION_TOKENS.queries.reduceMotion,
+    },
+    (context) => {
+      if (context.conditions?.reduceMotion) {
+        document.documentElement.classList.add('seeu-reduced-motion', 'seeu-detail-ready');
+        return;
+      }
+
+      gsap.fromTo(
+        '[data-detail-hero] > *',
+        { y: 16, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          delay,
+          duration: 0.5,
+          stagger: 0.07,
+          ease: MOTION_TOKENS.easeOut,
+          immediateRender: true,
+          clearProps: 'opacity,visibility,transform',
+        },
+      );
+
+      document.documentElement.classList.add('seeu-detail-ready');
+    },
+  );
+}
+
+function cleanupScrollTriggersOnly(): void {
+  mm?.revert();
+  mm = null;
+  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+}
+
+export function initSectionAnimations(): boolean {
+  cleanupScrollTriggersOnly();
+
+  if (prefersReducedMotion()) {
+    document.documentElement.classList.add('seeu-reduced-motion');
+    return false;
+  }
+
+  if (!hasScrollTriggerTargets()) {
+    return false;
+  }
 
   mm = gsap.matchMedia();
 
+  // Non-breakpoint scroll reveals (never re-trigger on 1024px resize)
+  mm.add(
+    {
+      animate: '(prefers-reduced-motion: no-preference)',
+      reduceMotion: MOTION_TOKENS.queries.reduceMotion,
+    },
+    (context) => {
+      if (context.conditions?.reduceMotion) return;
+
+      // Trust strip sequential reveal
+      if (document.querySelector('[data-reveal-trust]')) {
+        gsap.fromTo(
+          '[data-reveal-trust]',
+          { y: 16, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#trust-strip',
+              start: 'top 88%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      // GPU-composited curtain reveals (skip hidden elements such as mobile-hidden images)
+      gsap.utils.toArray<HTMLElement>('[data-reveal-curtain]').forEach((curtain) => {
+        if (curtain.offsetParent === null) return;
+        const overlay = curtain.querySelector<HTMLElement>('[data-reveal-curtain-overlay]');
+        const img = curtain.querySelector<HTMLElement>('img');
+
+        if (overlay) {
+          const curtainTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: curtain,
+              start: 'top 84%',
+              once: true,
+            },
+          });
+
+          curtainTl.fromTo(
+            overlay,
+            { scaleX: 1 },
+            {
+              scaleX: 0,
+              transformOrigin: 'right center',
+              duration: MOTION_TOKENS.duration.curtain,
+              ease: MOTION_TOKENS.easeInOut,
+              immediateRender: true,
+              onComplete: () => {
+                overlay.style.display = 'none';
+              },
+            },
+            0,
+          );
+
+          if (img) {
+            curtainTl.fromTo(
+              img,
+              { scale: 1.06 },
+              {
+                scale: 1,
+                duration: MOTION_TOKENS.duration.curtain,
+                ease: MOTION_TOKENS.easeOut,
+                immediateRender: true,
+                clearProps: 'transform',
+              },
+              0,
+            );
+          }
+        } else {
+          gsap.fromTo(
+            curtain,
+            { y: 16, opacity: 0.15 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: MOTION_TOKENS.duration.reveal,
+              ease: MOTION_TOKENS.easeOut,
+              immediateRender: true,
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: curtain,
+                start: 'top 84%',
+                once: true,
+              },
+            },
+          );
+        }
+      });
+
+      // Products showcase staggered cards
+      if (document.querySelector('[data-reveal-product]')) {
+        gsap.fromTo(
+          '[data-reveal-product]',
+          { y: 20, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#products',
+              start: 'top 82%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      // Process timeline progress rail & step reveal
+      if (document.querySelector('[data-process-timeline]')) {
+        if (document.querySelector('[data-process-rail]')) {
+          gsap.fromTo(
+            '[data-process-rail]',
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '[data-process-timeline]',
+                start: 'top 76%',
+                end: 'bottom 58%',
+                scrub: true,
+              },
+            },
+          );
+        }
+
+        gsap.fromTo(
+          '[data-process-step]',
+          { y: 18, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.06,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '[data-process-timeline]',
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      // Global reach map reveal
+      if (document.querySelector('[data-reveal-map]')) {
+        gsap.fromTo(
+          '[data-reveal-map]',
+          { y: 20, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#global-reach',
+              start: 'top 82%',
+              once: true,
+            },
+          },
+        );
+      }
+    },
+  );
+
+  // Responsive breakpoint scroll animations
   mm.add(
     {
       isDesktop: MOTION_TOKENS.queries.desktop,
@@ -51,7 +388,7 @@ export function initSectionAnimations(): void {
     (context) => {
       if (context.conditions?.reduceMotion) return;
       const isDesktop = context.conditions?.isDesktop ?? false;
-      const shift = isDesktop ? 26 : 16;
+      const shift = isDesktop ? 24 : 16;
 
       // Hero subtle scroll parallax (desktop only for clean mobile performance)
       if (isDesktop && document.querySelector('[data-hero-parallax]')) {
@@ -67,198 +404,131 @@ export function initSectionAnimations(): void {
         });
       }
 
-      // Trust strip sequential reveal
-      if (document.querySelector('[data-reveal-trust]')) {
-        gsap.from('[data-reveal-trust]', {
-          y: 18,
-          autoAlpha: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#trust-strip',
-            start: 'top 88%',
-            once: true,
-          },
-        });
-      }
-
-      // Reusable clip-path image curtain reveals
-      gsap.utils.toArray<HTMLElement>('[data-reveal-curtain]').forEach((curtain) => {
-        gsap.from(curtain, {
-          clipPath: 'inset(0 100% 0 0)',
-          duration: MOTION_TOKENS.duration.curtain,
-          ease: MOTION_TOKENS.easeInOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: curtain,
-            start: 'top 84%',
-            once: true,
-          },
-        });
-      });
-
       // About text & governance plaque
       if (document.querySelector('[data-reveal-about-text]')) {
-        gsap.from('[data-reveal-about-text] > *', {
-          y: shift,
-          autoAlpha: 0,
-          duration: 0.6,
-          stagger: 0.07,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#about',
-            start: 'top 82%',
-            once: true,
+        gsap.fromTo(
+          '[data-reveal-about-text] > *',
+          { y: shift, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#about',
+              start: 'top 82%',
+              once: true,
+            },
           },
-        });
+        );
 
-        gsap.from('[data-reveal-about-card]', {
-          y: shift,
-          autoAlpha: 0,
-          duration: 0.65,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#about',
-            start: 'top 68%',
-            once: true,
+        gsap.fromTo(
+          '[data-reveal-about-card]',
+          { y: shift, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#about',
+              start: 'top 68%',
+              once: true,
+            },
           },
-        });
-      }
-
-      // Products showcase staggered cards
-      if (document.querySelector('[data-reveal-product]')) {
-        gsap.from('[data-reveal-product]', {
-          y: shift,
-          autoAlpha: 0,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#products',
-            start: 'top 82%',
-            once: true,
-          },
-        });
+        );
       }
 
       // Capabilities layered slide-in
       if (document.querySelector('[data-reveal-capability-item]')) {
-        gsap.from('[data-reveal-capability-item]', {
-          x: isDesktop ? 24 : 0,
-          y: isDesktop ? 0 : 18,
-          autoAlpha: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#capabilities',
-            start: 'top 80%',
-            once: true,
+        gsap.fromTo(
+          '[data-reveal-capability-item]',
+          {
+            x: isDesktop ? 22 : 0,
+            y: isDesktop ? 0 : 16,
+            opacity: 0.15,
           },
-        });
-      }
-
-      // Process timeline progress rail & step reveal
-      if (document.querySelector('[data-process-timeline]')) {
-        if (document.querySelector('[data-process-rail]')) {
-          gsap.to('[data-process-rail]', {
-            scaleX: 1,
-            ease: 'none',
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
             scrollTrigger: {
-              trigger: '[data-process-timeline]',
-              start: 'top 76%',
-              end: 'bottom 58%',
-              scrub: true,
+              trigger: '#capabilities',
+              start: 'top 80%',
+              once: true,
             },
-          });
-        }
-
-        gsap.from('[data-process-step]', {
-          y: 20,
-          autoAlpha: 0,
-          duration: 0.5,
-          stagger: 0.06,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '[data-process-timeline]',
-            start: 'top 84%',
-            once: true,
           },
-        });
-      }
-
-      // Global reach map reveal
-      if (document.querySelector('[data-reveal-map]')) {
-        gsap.from('[data-reveal-map]', {
-          y: 22,
-          autoAlpha: 0,
-          duration: 0.7,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#global-reach',
-            start: 'top 82%',
-            once: true,
-          },
-        });
+        );
       }
 
       // Contact split reveal
       if (document.querySelector('[data-reveal-contact-form]')) {
-        gsap.from('[data-reveal-contact-info]', {
-          x: isDesktop ? -18 : 0,
-          y: isDesktop ? 0 : 18,
-          autoAlpha: 0,
-          duration: 0.65,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#contact',
-            start: 'top 84%',
-            once: true,
+        gsap.fromTo(
+          '[data-reveal-contact-info]',
+          {
+            x: isDesktop ? -16 : 0,
+            y: isDesktop ? 0 : 16,
+            opacity: 0.15,
           },
-        });
-
-        gsap.from('[data-reveal-contact-form]', {
-          x: isDesktop ? 18 : 0,
-          y: isDesktop ? 0 : 18,
-          autoAlpha: 0,
-          duration: 0.65,
-          ease: MOTION_TOKENS.easeOut,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: '#contact',
-            start: 'top 84%',
-            once: true,
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#contact',
+              start: 'top 84%',
+              once: true,
+            },
           },
-        });
-      }
+        );
 
-      // Product detail hero entrance
-      if (document.querySelector('[data-detail-hero]')) {
-        gsap.from('[data-detail-hero] > *', {
-          y: 16,
-          autoAlpha: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: MOTION_TOKENS.easeOut,
-        });
+        gsap.fromTo(
+          '[data-reveal-contact-form]',
+          {
+            x: isDesktop ? 16 : 0,
+            y: isDesktop ? 0 : 16,
+            opacity: 0.15,
+          },
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#contact',
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
       }
     },
   );
+
+  return true;
 }
 
 export function cleanupSectionAnimations(): void {
-  heroTl?.kill();
-  heroTl = null;
-  mm?.revert();
-  mm = null;
-  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+  heroMm?.revert();
+  heroMm = null;
+  detailMm?.revert();
+  detailMm = null;
+  cleanupScrollTriggersOnly();
 }

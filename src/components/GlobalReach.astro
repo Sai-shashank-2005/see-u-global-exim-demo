@@ -80,14 +80,14 @@ import { tradeCorridors, originHub } from '@/data/globalReach';
                       stroke={idx === 0 ? '#D2B48C' : 'rgba(210,180,140,0.38)'}
                       stroke-width={idx === 0 ? '0.7' : '0.38'}
                       stroke-dasharray="1.5 1"
-                      class="corridor-arc transition-all duration-300"
+                      class="corridor-arc transition-[stroke,opacity] duration-300"
                     />
                     <circle
                       cx={corridor.coords.x}
                       cy={cy}
                       r={idx === 0 ? '2' : '1.4'}
                       fill={idx === 0 ? '#D2B48C' : '#FBF9F5'}
-                      class="corridor-node cursor-pointer transition-all duration-300"
+                      class="corridor-node cursor-pointer transition-[fill,opacity] duration-300"
                     />
                   </g>
                 );
@@ -129,7 +129,7 @@ import { tradeCorridors, originHub } from '@/data/globalReach';
                 aria-selected={idx === 0 ? 'true' : 'false'}
                 data-corridor-tab={corridor.id}
                 class:list={[
-                  'corridor-tab group flex w-full items-center justify-between border px-5 py-4 text-left transition-all duration-200',
+                  'corridor-tab group flex w-full items-center justify-between border px-5 py-4 text-left transition-[background-color,border-color,color] duration-200',
                   idx === 0
                     ? 'border-navy-900 bg-navy-900 text-ivory-50'
                     : 'border-navy-900/15 bg-white text-navy-900 hover:border-gold-600',

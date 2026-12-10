@@ -78,12 +78,16 @@ export function formatEnquiryBrief(data: EnquiryPayload): string {
   ].join('\n');
 }
 
+const DEFAULT_ENQUIRY_TIMEOUT_MS = 12000;
+
 export async function submitEnquiry(
   payload: EnquiryPayload,
   options: {
     endpoint: string | null;
     recipientEmail: string;
     whatsappNumber: string | null;
+    signal?: AbortSignal | undefined;
+    timeoutMs?: number | undefined;
   },
 ): Promise<EnquirySubmitResult> {
   const parsed = enquirySchema.safeParse(payload);
@@ -98,6 +102,25 @@ export async function submitEnquiry(
   const brief = formatEnquiryBrief(data);
 
   if (options.endpoint) {
+    if (options.signal?.aborted) {
+      return {
+        status: 'error',
+        message: 'Enquiry submission was cancelled.',
+      };
+    }
+
+    const controller = new AbortController();
+    const timeoutMs = options.timeoutMs ?? DEFAULT_ENQUIRY_TIMEOUT_MS;
+    let timedOut = false;
+
+    const timeoutId = globalThis.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+
+    const onCallerAbort = () => controller.abort();
+    options.signal?.addEventListener('abort', onCallerAbort, { once: true });
+
     try {
       const response = await fetch(options.endpoint, {
         method: 'POST',
@@ -109,6 +132,7 @@ export async function submitEnquiry(
           ...data,
           submittedAt: new Date().toISOString(),
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -125,10 +149,27 @@ export async function submitEnquiry(
         message: 'Your export enquiry has been transmitted to the SEEU Global Exim trade desk.',
       };
     } catch {
+      if (timedOut) {
+        return {
+          status: 'error',
+          message:
+            'Request timed out while contacting the enquiry endpoint. Please retry or use direct email handoff.',
+        };
+      }
+      if (options.signal?.aborted) {
+        return {
+          status: 'error',
+          message: 'Enquiry submission was cancelled.',
+        };
+      }
       return {
         status: 'error',
-        message: 'Network error while reaching the configured enquiry endpoint. Please verify connectivity or use direct email handoff.',
+        message:
+          'Network error while reaching the configured enquiry endpoint. Please verify connectivity or use direct email handoff.',
       };
+    } finally {
+      globalThis.clearTimeout(timeoutId);
+      options.signal?.removeEventListener('abort', onCallerAbort);
     }
   }
 
