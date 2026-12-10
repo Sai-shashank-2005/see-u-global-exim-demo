@@ -9,8 +9,9 @@ const siteUrl = process.env.PUBLIC_SITE_URL || 'https://seeuglobalexim.com';
 const require = createRequire(import.meta.url);
 
 /**
- * Fallback for strict pnpm layouts (e.g. pnpm 11+ ignoring `.npmrc` `public-hoist-pattern`)
- * where Astro's bundled `dist/chunks/sharp_*.mjs` cannot resolve `sharp` from the project root.
+ * Always resolve `sharp` from Astro's dependency tree to a concrete `file://` URL during SSR builds.
+ * Relying on bare `import("sharp")` fails under strict pnpm layouts, and checking `require.resolve('sharp')`
+ * first is unsafe because pnpm v9 sets `NODE_PATH` (which CJS `require.resolve` uses, while Node ESM ignores).
  */
 function resolvePnpmSharp() {
   return {
@@ -19,14 +20,14 @@ function resolvePnpmSharp() {
     enforce: 'pre',
     resolveId(source, _importer, options) {
       if (source !== 'sharp' || !options?.ssr) return null;
+      const astroPkg = require.resolve('astro/package.json');
+      let sharpEntry;
       try {
-        require.resolve('sharp');
-        return null;
+        sharpEntry = createRequire(astroPkg).resolve('sharp');
       } catch {
-        const astroPkg = require.resolve('astro/package.json');
-        const sharpEntry = createRequire(astroPkg).resolve('sharp');
-        return { id: pathToFileURL(sharpEntry).href, external: true };
+        sharpEntry = require.resolve('sharp');
       }
+      return { id: pathToFileURL(sharpEntry).href, external: true };
     },
   };
 }
