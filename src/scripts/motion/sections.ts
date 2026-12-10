@@ -210,15 +210,14 @@ export function initSectionAnimations(): boolean {
       if (document.querySelector('[data-reveal-trust]')) {
         gsap.fromTo(
           '[data-reveal-trust]',
-          { y: 16, opacity: 0.15 },
+          { y: 16 },
           {
             y: 0,
-            opacity: 1,
             duration: 0.55,
             stagger: 0.08,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#trust-strip',
               start: 'top 88%',
@@ -276,14 +275,13 @@ export function initSectionAnimations(): boolean {
         } else {
           gsap.fromTo(
             curtain,
-            { y: 16, opacity: 0.15 },
+            { y: 16 },
             {
               y: 0,
-              opacity: 1,
               duration: MOTION_TOKENS.duration.reveal,
               ease: MOTION_TOKENS.easeOut,
               immediateRender: true,
-              clearProps: 'transform,opacity',
+              clearProps: 'transform',
               scrollTrigger: {
                 trigger: curtain,
                 start: 'top 84%',
@@ -298,15 +296,14 @@ export function initSectionAnimations(): boolean {
       if (document.querySelector('[data-reveal-product]')) {
         gsap.fromTo(
           '[data-reveal-product]',
-          { y: 20, opacity: 0.15 },
+          { y: 20 },
           {
             y: 0,
-            opacity: 1,
             duration: 0.65,
             stagger: 0.1,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#products',
               start: 'top 82%',
@@ -337,15 +334,14 @@ export function initSectionAnimations(): boolean {
 
         gsap.fromTo(
           '[data-process-step]',
-          { y: 18, opacity: 0.15 },
+          { y: 18 },
           {
             y: 0,
-            opacity: 1,
             duration: 0.5,
             stagger: 0.06,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '[data-process-timeline]',
               start: 'top 84%',
@@ -359,14 +355,13 @@ export function initSectionAnimations(): boolean {
       if (document.querySelector('[data-reveal-map]')) {
         gsap.fromTo(
           '[data-reveal-map]',
-          { y: 20, opacity: 0.15 },
+          { y: 20 },
           {
             y: 0,
-            opacity: 1,
             duration: 0.7,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#global-reach',
               start: 'top 82%',
@@ -408,15 +403,14 @@ export function initSectionAnimations(): boolean {
       if (document.querySelector('[data-reveal-about-text]')) {
         gsap.fromTo(
           '[data-reveal-about-text] > *',
-          { y: shift, opacity: 0.15 },
+          { y: shift },
           {
             y: 0,
-            opacity: 1,
             duration: 0.6,
             stagger: 0.07,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#about',
               start: 'top 82%',
@@ -427,14 +421,13 @@ export function initSectionAnimations(): boolean {
 
         gsap.fromTo(
           '[data-reveal-about-card]',
-          { y: shift, opacity: 0.15 },
+          { y: shift },
           {
             y: 0,
-            opacity: 1,
             duration: 0.65,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#about',
               start: 'top 68%',
@@ -451,17 +444,15 @@ export function initSectionAnimations(): boolean {
           {
             x: isDesktop ? 22 : 0,
             y: isDesktop ? 0 : 16,
-            opacity: 0.15,
           },
           {
             x: 0,
             y: 0,
-            opacity: 1,
             duration: 0.6,
             stagger: 0.08,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#capabilities',
               start: 'top 80%',
@@ -478,16 +469,14 @@ export function initSectionAnimations(): boolean {
           {
             x: isDesktop ? -16 : 0,
             y: isDesktop ? 0 : 16,
-            opacity: 0.15,
           },
           {
             x: 0,
             y: 0,
-            opacity: 1,
             duration: 0.65,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#contact',
               start: 'top 84%',
@@ -501,16 +490,14 @@ export function initSectionAnimations(): boolean {
           {
             x: isDesktop ? 16 : 0,
             y: isDesktop ? 0 : 16,
-            opacity: 0.15,
           },
           {
             x: 0,
             y: 0,
-            opacity: 1,
             duration: 0.65,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: '#contact',
               start: 'top 84%',
