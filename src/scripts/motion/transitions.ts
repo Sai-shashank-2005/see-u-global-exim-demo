@@ -45,9 +45,12 @@ function getOverlayParts() {
 
 function getRouteLabel(pathname: string): string {
   if (pathname === '/') return 'SEEU Global Exim · Home';
+  if (pathname === '/products' || pathname === '/products/') {
+    return 'SEEU Global Exim · Product Catalogue';
+  }
   if (pathname.startsWith('/products/')) {
     const slug = pathname.replace('/products/', '').replace(/\/$/, '');
-    return `Division · ${slug.replace(/-/g, ' ')}`;
+    return `Product · ${slug.replace(/-/g, ' ')}`;
   }
   if (pathname.includes('privacy')) return 'Governance · Privacy Policy';
   if (pathname.includes('terms')) return 'Commercial · Terms of Trade';

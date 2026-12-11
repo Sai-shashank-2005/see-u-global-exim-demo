@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { enquirySchema, formatEnquiryBrief, submitEnquiry } from '../../src/lib/enquiry.ts';
+import {
+  CUSTOM_MULTI_PRODUCT_OPTION,
+  enquiryProductGroups,
+  enquirySchema,
+  formatEnquiryBrief,
+  resolveEnquiryProductValue,
+  submitEnquiry,
+} from '../../src/lib/enquiry.ts';
 
 const validPayload = {
   fullName: 'Arjun Menon',
@@ -41,7 +48,20 @@ test('submitEnquiry returns honest handoff_required when endpoint is unconfigure
   });
   assert.equal(res.status, 'handoff_required');
   if (res.status === 'handoff_required') {
-    assert.ok(res.mailtoHref.startsWith('mailto:trade@seeuglobalexim.com?'));
+    assert.ok(res.mailtoHref?.startsWith('mailto:trade@seeuglobalexim.com?'));
+    assert.equal(res.whatsappHref, null);
+  }
+});
+
+test('submitEnquiry omits mailtoHref when recipientEmail is unconfigured', async () => {
+  const res = await submitEnquiry(validPayload, {
+    endpoint: null,
+    recipientEmail: null,
+    whatsappNumber: null,
+  });
+  assert.equal(res.status, 'handoff_required');
+  if (res.status === 'handoff_required') {
+    assert.equal(res.mailtoHref, null);
     assert.equal(res.whatsappHref, null);
   }
 });
@@ -56,4 +76,23 @@ test('submitEnquiry generates WhatsApp handoff link when verified number is conf
   if (res.status === 'handoff_required') {
     assert.ok(res.whatsappHref?.startsWith('https://wa.me/919876543210?text='));
   }
+});
+
+test('enquiryProductGroups covers all 7 categories and 27 supplied products', () => {
+  assert.equal(enquiryProductGroups.length, 7);
+  const totalItems = enquiryProductGroups.reduce((sum, group) => sum + group.items.length, 0);
+  assert.equal(totalItems, 27);
+});
+
+test('resolveEnquiryProductValue resolves product slugs, category slugs, names, and custom option', () => {
+  assert.equal(resolveEnquiryProductValue('basmati-rice'), 'Basmati Rice');
+  assert.equal(resolveEnquiryProductValue('MORINGA-DRUMSTICK'), 'Moringa (Drumstick)');
+  assert.equal(resolveEnquiryProductValue('rice-and-pulses'), 'Rice and Pulses');
+  assert.equal(resolveEnquiryProductValue('Spices'), 'Spices');
+  assert.equal(
+    resolveEnquiryProductValue('custom multi-product enquiry'),
+    CUSTOM_MULTI_PRODUCT_OPTION,
+  );
+  assert.equal(resolveEnquiryProductValue('   '), null);
+  assert.equal(resolveEnquiryProductValue(null), null);
 });

@@ -1,131 +1,156 @@
 ---
-import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { ArrowLeft, ArrowUpRight, Check, Package, ShieldCheck, Container } from '@lucide/astro';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  ClipboardList,
+  Info,
+  ShieldCheck,
+} from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PremiumButton from '@/components/ui/PremiumButton.astro';
-import { productDivisions, type ProductDivision, type ProductImageKey } from '@/data/products';
-import agroImg from '@/assets/images/product-agro-spices.jpg';
-import industrialImg from '@/assets/images/product-industrial-parts.jpg';
-import textilesImg from '@/assets/images/product-textiles-linen.jpg';
-import ecoImg from '@/assets/images/product-eco-packaging.jpg';
+import {
+  products,
+  getRelatedProducts,
+  type Product,
+} from '@/data/products';
+import { getProductImage } from '@/lib/productImages';
 import { siteConfig } from '@/config/site';
 
 export function getStaticPaths() {
-  return productDivisions.map((division) => ({
-    params: { slug: division.slug },
-    props: { division },
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
   }));
 }
 
 interface Props {
-  division: ProductDivision;
+  product: Product;
 }
 
-const { division } = Astro.props;
+const { product } = Astro.props;
 
-const photoMap: Record<ProductImageKey, ImageMetadata> = {
-  agro: agroImg,
-  industrial: industrialImg,
-  textiles: textilesImg,
-  packaging: ecoImg,
-};
+const photo = getProductImage(product.slug);
+const relatedProducts = getRelatedProducts(product.slug, 4);
+const isRepresentativeCultivarPhoto =
+  product.slug === 'jeera-samba-rice' || product.slug === 'ir64-rice';
 
-const photo = photoMap[division.imageKey];
-const otherDivisions = productDivisions.filter((d) => d.slug !== division.slug);
-
-const containerFormats = [
-  {
-    id: '20ft',
-    label: '20ft Dry FCL',
-    summary: 'Ideal for dense cargo or initial full-container market entry with port-to-port sealing.',
-    docs: 'Commercial Invoice · Packing List · Bill of Lading · COO · Batch QC Report',
-  },
-  {
-    id: '40ft',
-    label: '40ft High-Cube FCL',
-    summary: 'Optimized cubic utilization for palletized bulk contracts and seasonal replenishment.',
-    docs: 'Commercial Invoice · Packing List · Bill of Lading · Pallet Fumigation (ISPM-15)',
-  },
-  {
-    id: 'lcl-air',
-    label: 'LCL / Air Express',
-    summary: 'Consolidated ocean LCL or express air freight suited for urgent OEM spares or trial orders.',
-    docs: 'Air Waybill / House B/L · Commercial Invoice · Export Packing List',
-  },
-] as const;
+const productUrl = new URL(`/products/${product.slug}`, siteConfig.siteUrl).toString();
+const productsIndexUrl = new URL('/products', siteConfig.siteUrl).toString();
+const categoryUrl = new URL(`/products?category=${product.categorySlug}`, siteConfig.siteUrl).toString();
 
 const productSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: division.title,
-  description: division.description,
-  provider: {
-    '@type': 'Organization',
-    name: siteConfig.legalName,
-    url: siteConfig.siteUrl,
-  },
-  serviceType: 'International Export & Sourcing Division',
+  '@graph': [
+    {
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      category: product.categoryLabel,
+      image: new URL(photo.src, siteConfig.siteUrl).toString(),
+      url: productUrl,
+      brand: {
+        '@type': 'Brand',
+        name: siteConfig.legalName,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: new URL('/', siteConfig.siteUrl).toString(),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Products',
+          item: productsIndexUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: product.categoryLabel,
+          item: categoryUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 4,
+          name: product.name,
+          item: productUrl,
+        },
+      ],
+    },
+  ],
 };
 ---
 
 <BaseLayout
-  title={`${division.title} | SEEU Global Exim`}
-  description={division.summary}
-  canonicalPath={`/products/${division.slug}`}
+  title={product.seoTitle}
+  description={product.seoDescription}
+  canonicalPath={`/products/${product.slug}`}
   transparentHeader={false}
   includePreloader={false}
+  ogImage={photo.src}
   schema={productSchema}
 >
   <section class="border-b border-navy-900/10 bg-navy-950 py-14 text-ivory-50 lg:py-20">
     <div class="container-editorial">
-      <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ivory-100/70">
+      <nav
+        aria-label="Breadcrumb"
+        class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ivory-100/70"
+      >
         <a href="/" class="hover:text-gold-400">Home</a>
         <span aria-hidden="true">/</span>
-        <a href="/#products" class="hover:text-gold-400">Trade Divisions</a>
+        <a href="/products" class="hover:text-gold-400">Products</a>
         <span aria-hidden="true">/</span>
-        <span class="text-gold-400">Division {division.index}</span>
+        <a href={`/products?category=${product.categorySlug}`} class="hover:text-gold-400">
+          {product.categoryLabel}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span class="text-gold-400">{product.name}</span>
       </nav>
 
       <div class="grid items-center gap-10 lg:grid-cols-12">
         <div class="lg:col-span-7" data-detail-hero>
-          <p class="eyebrow-rule text-gold-400">Export Division {division.index}</p>
+          <p class="eyebrow-rule text-gold-400">{product.categoryLabel}</p>
           <h1
             class="font-display mt-4 text-[clamp(2.25rem,4.2vw,3.85rem)] font-semibold leading-[1.06] text-ivory-50"
           >
-            {division.title}
+            {product.name}
           </h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/80 sm:text-lg">
-            {division.description}
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/85 sm:text-lg">
+            {product.summary}
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
             <PremiumButton
-              href={`/?division=${encodeURIComponent(division.title)}#contact`}
+              href={`/?product=${encodeURIComponent(product.slug)}#contact`}
               variant="gold"
               size="lg"
               icon="arrow-up-right"
             >
-              Request RFQ for This Division
+              Enquire About This Product
             </PremiumButton>
 
             <a
-              href="/#products"
+              href={`/products?category=${product.categorySlug}`}
               class="btn-premium inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-white/25 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-ivory-50 hover:border-gold-400 hover:text-gold-300"
             >
               <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-              <span>All Divisions</span>
+              <span>All {product.categoryLabel}</span>
             </a>
           </div>
         </div>
 
         <div class="lg:col-span-5">
-          <div
-            class="overflow-hidden border border-white/15 bg-navy-900 shadow-2xl"
-          >
+          <div class="overflow-hidden border border-white/15 bg-navy-900 shadow-2xl">
             <Image
               src={photo}
-              alt={division.imageAlt}
+              alt={product.imageAlt}
               width={960}
               height={720}
               widths={[480, 768, 960]}
@@ -139,6 +164,14 @@ const productSchema: Record<string, unknown> = {
               class="aspect-[4/3] w-full object-cover"
             />
           </div>
+          {
+            isRepresentativeCultivarPhoto && (
+              <p class="mt-2.5 font-mono text-[11px] leading-relaxed text-ivory-100/70">
+                Representative rice photography shown; exact cultivar specification and milling
+                grade are confirmed upon enquiry.
+              </p>
+            )
+          }
         </div>
       </div>
     </div>
@@ -147,14 +180,53 @@ const productSchema: Record<string, unknown> = {
   <section class="section-pad bg-ivory-50">
     <div class="container-editorial">
       <div class="grid gap-12 lg:grid-cols-12">
-        <div class="space-y-10 lg:col-span-7">
+        <div class="space-y-9 lg:col-span-7">
+          {
+            product.botanicalNote && (
+              <div
+                class="flex items-start gap-3.5 border-l-2 border-gold-500 bg-white p-5 shadow-xs"
+                role="note"
+              >
+                <Info class="mt-0.5 h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-gold-600">
+                    Classification &amp; Trade Note
+                  </p>
+                  <p class="mt-1 text-sm leading-relaxed text-navy-900">{product.botanicalNote}</p>
+                </div>
+              </div>
+            )
+          }
+
           <div>
             <h2 class="font-display text-3xl font-semibold text-navy-900">
-              Procurement &amp; Quality Highlights
+              Trade Overview
             </h2>
-            <ul class="mt-5 space-y-3.5 border-t border-navy-900/10 pt-5">
+            <p class="mt-4 border-t border-navy-900/10 pt-5 text-base leading-relaxed text-slate-700">
+              {product.description}
+            </p>
+          </div>
+
+          <div class="border border-navy-900/15 bg-white p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-4">
+              <div class="flex items-center gap-2.5">
+                <ClipboardList class="h-5 w-5 text-gold-600" aria-hidden="true" />
+                <h2 class="font-display text-2xl font-semibold text-navy-900">
+                  What to Include in Your Enquiry
+                </h2>
+              </div>
+              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-600">
+                RFQ Checklist
+              </span>
+            </div>
+
+            <p class="mt-4 text-sm font-medium text-navy-900">
+              {product.enquiryGuidance.leadNote}
+            </p>
+
+            <ul class="mt-5 space-y-3.5">
               {
-                division.highlights.map((item) => (
+                product.enquiryGuidance.specifyInEnquiry.map((item) => (
                   <li class="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
                     <Check class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
                     <span>{item}</span>
@@ -163,144 +235,122 @@ const productSchema: Record<string, unknown> = {
               }
             </ul>
           </div>
-
-          <div>
-            <h2 class="font-display text-3xl font-semibold text-navy-900">
-              Export Packaging Configurations
-            </h2>
-            <ul class="mt-5 grid gap-4 border-t border-navy-900/10 pt-5 sm:grid-cols-2">
-              {
-                division.packagingOptions.map((pack) => (
-                  <li class="flex items-start gap-3 border border-navy-900/10 bg-white p-4 text-sm text-navy-900">
-                    <Package class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-                    <span>{pack}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-
-          <!-- Interactive Freight & Container Format Switcher -->
-          <div class="border border-navy-900/15 bg-white p-6 sm:p-7">
-            <div class="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-4">
-              <div class="flex items-center gap-2.5">
-                <Container class="h-4 w-4 text-gold-600" aria-hidden="true" />
-                <h2 class="font-display text-2xl font-semibold text-navy-900">
-                  Shipment Mode &amp; Load Options
-                </h2>
-              </div>
-              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-600">
-                Select Mode
-              </span>
-            </div>
-
-            <div class="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Container Load Formats">
-              {
-                containerFormats.map((fmt, idx) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === 0 ? 'true' : 'false'}
-                    data-format-tab={fmt.id}
-                    class:list={[
-                      'format-tab min-h-[38px] rounded-sm border px-3.5 py-2 font-mono text-xs transition-colors',
-                      idx === 0
-                        ? 'border-navy-900 bg-navy-900 text-ivory-50'
-                        : 'border-navy-900/15 bg-ivory-50 text-navy-900 hover:border-gold-600',
-                    ]}
-                  >
-                    {fmt.label}
-                  </button>
-                ))
-              }
-            </div>
-
-            <div class="mt-5" aria-live="polite">
-              {
-                containerFormats.map((fmt, idx) => (
-                  <div
-                    data-format-panel={fmt.id}
-                    class:list={[idx === 0 ? 'block' : 'hidden']}
-                  >
-                    <p class="text-sm leading-relaxed text-slate-700">{fmt.summary}</p>
-                    <p class="mt-3 font-mono text-xs text-navy-900">
-                      <span class="text-gold-600">Documents:</span> {fmt.docs}
-                    </p>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
         </div>
 
         <aside class="lg:col-span-5">
           <div class="border border-navy-900/15 bg-white p-7 shadow-sm">
             <div class="flex items-center justify-between border-b border-navy-900/10 pb-4">
               <h2 class="font-display text-2xl font-semibold text-navy-900">
-                Trade Parameters
+                Quotation Alignment
               </h2>
               <ShieldCheck class="h-5 w-5 text-gold-600" aria-hidden="true" />
             </div>
 
             <dl class="mt-5 space-y-4">
-              {
-                division.specifications.map((spec) => (
-                  <div class="border-b border-navy-900/10 pb-3.5">
-                    <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                      {spec.label}
-                    </dt>
-                    <dd class="mt-1 text-sm font-semibold text-navy-900">{spec.value}</dd>
-                  </div>
-                ))
-              }
+              <div class="border-b border-navy-900/10 pb-3.5">
+                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                  Product Category
+                </dt>
+                <dd class="mt-1 text-sm font-semibold text-navy-900">{product.categoryLabel}</dd>
+              </div>
+              <div class="border-b border-navy-900/10 pb-3.5">
+                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                  Trade Item
+                </dt>
+                <dd class="mt-1 text-sm font-semibold text-navy-900">{product.name}</dd>
+              </div>
+              <div class="border-b border-navy-900/10 pb-3.5">
+                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                  Specs, Packing &amp; Terms
+                </dt>
+                <dd class="mt-1 text-sm font-semibold text-navy-900">
+                  Confirmed directly per buyer quotation
+                </dd>
+              </div>
             </dl>
 
             <p class="mt-5 bg-ivory-100 p-4 text-xs leading-relaxed text-slate-700">
-              {division.verificationNote}
+              {product.enquiryGuidance.commercialNote}
             </p>
 
             <PremiumButton
-              href={`/?division=${encodeURIComponent(division.title)}#contact`}
+              href={`/?product=${encodeURIComponent(product.slug)}#contact`}
               variant="navy"
               size="lg"
               icon="arrow-up-right"
               class="mt-6 w-full"
             >
-              Proceed to Buyer Enquiry
+              Enquire About This Product
             </PremiumButton>
+
+            <a
+              href="/products"
+              class="mt-4 block text-center font-mono text-xs uppercase tracking-[0.14em] text-slate-500 transition-colors hover:text-navy-900"
+            >
+              Browse All {products.length} Products &rarr;
+            </a>
           </div>
         </aside>
       </div>
 
-      <!-- Cross-Division Navigation -->
-      <div class="mt-16 border-t border-navy-900/10 pt-10">
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-600">
-          Explore Other Divisions
-        </p>
-        <div class="mt-5 grid gap-5 sm:grid-cols-3">
-          {
-            otherDivisions.map((other) => (
+      <!-- Related Products -->
+      {
+        relatedProducts.length > 0 && (
+          <div class="mt-16 border-t border-navy-900/10 pt-10">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-600">
+                Related Agricultural &amp; Food Products
+              </p>
               <a
-                href={`/products/${other.slug}`}
-                class="group flex items-center justify-between border border-navy-900/10 bg-white p-5 transition-[transform,border-color,background-color] duration-200 hover:border-gold-500"
+                href="/products"
+                class="link-editorial font-mono text-xs uppercase tracking-[0.14em] text-navy-900 hover:text-gold-600"
               >
-                <div>
-                  <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-600">
-                    Division {other.index}
-                  </span>
-                  <h3 class="font-display mt-1 text-xl font-semibold text-navy-900 group-hover:text-gold-600">
-                    {other.title}
-                  </h3>
-                </div>
-                <ArrowUpRight
-                  class="h-4 w-4 shrink-0 text-navy-900 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
+                <span>View Full Catalogue</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            ))
-          }
-        </div>
-      </div>
+            </div>
+
+            <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {
+                relatedProducts.map((other) => (
+                  <a
+                    href={`/products/${other.slug}`}
+                    class="group flex flex-col justify-between border border-navy-900/10 bg-white transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-gold-500"
+                  >
+                    <div class="overflow-hidden bg-navy-950">
+                      <Image
+                        src={getProductImage(other.slug)}
+                        alt={other.imageAlt}
+                        widths={[320, 480]}
+                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 300px"
+                        format="webp"
+                        quality={76}
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div class="flex items-center justify-between gap-3 p-4">
+                      <div>
+                        <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-gold-600">
+                          {other.categoryLabel}
+                        </span>
+                        <h3 class="font-display mt-0.5 text-xl font-semibold text-navy-900 group-hover:text-gold-600">
+                          {other.name}
+                        </h3>
+                      </div>
+                      <ArrowUpRight
+                        class="h-4 w-4 shrink-0 text-navy-900 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        )
+      }
     </div>
   </section>
 </BaseLayout>

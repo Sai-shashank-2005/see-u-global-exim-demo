@@ -1,8 +1,8 @@
 ---
-import { Mail, Phone, MapPin, ArrowUpRight } from '@lucide/astro';
+import { Mail, Phone, MapPin, ArrowUpRight, Clock } from '@lucide/astro';
 import BrandLogo from './BrandLogo.astro';
 import { siteConfig } from '@/config/site';
-import { productDivisions } from '@/data/products';
+import { productCategories, products } from '@/data/products';
 
 const year = new Date().getFullYear();
 ---
@@ -15,8 +15,8 @@ const year = new Date().getFullYear();
           <BrandLogo variant="light-ink" class="h-12 w-auto" />
         </a>
         <p class="mt-5 max-w-sm text-sm leading-relaxed text-ivory-100/75">
-          {siteConfig.tagline}. Quality-verified origin procurement, disciplined export
-          documentation, and multimodal ocean and air freight coordination.
+          {siteConfig.tagline}. Supplying B2B enquiries across Fruits, Onions, Vegetables, Spices,
+          Coconut, Rice and Pulses, and Eggs.
         </p>
       </div>
 
@@ -43,17 +43,26 @@ const year = new Date().getFullYear();
 
         <div>
           <h3 class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-gold-400">
-            Trade Divisions
+            Product Categories
           </h3>
           <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a
+                href="/products"
+                class="link-editorial font-medium text-gold-300 transition-colors hover:text-gold-400"
+              >
+                <span>All Products ({products.length})</span>
+                <ArrowUpRight class="h-3 w-3 opacity-75" aria-hidden="true" />
+              </a>
+            </li>
             {
-              productDivisions.map((div) => (
+              productCategories.map((cat) => (
                 <li>
                   <a
-                    href={`/products/${div.slug}`}
+                    href={`/products?category=${cat.slug}`}
                     class="link-editorial text-ivory-100/80 transition-colors hover:text-gold-300"
                   >
-                    <span>{div.title}</span>
+                    <span>{cat.title}</span>
                     <ArrowUpRight class="h-3 w-3 opacity-60" aria-hidden="true" />
                   </a>
                 </li>
@@ -69,9 +78,17 @@ const year = new Date().getFullYear();
           <ul class="mt-4 space-y-3 text-sm text-ivory-100/80">
             <li class="flex items-start gap-2.5">
               <Mail class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
-              <a href={`mailto:${siteConfig.contact.email}`} class="hover:text-gold-300">
-                {siteConfig.contact.email}
-              </a>
+              {
+                siteConfig.contact.email ? (
+                  <a href={`mailto:${siteConfig.contact.email}`} class="hover:text-gold-300">
+                    {siteConfig.contact.email}
+                  </a>
+                ) : (
+                  <a href="/#contact" class="hover:text-gold-300">
+                    Enquiry Desk Open Online (Use RFQ Form)
+                  </a>
+                )
+              }
             </li>
             {
               siteConfig.contact.phone && (
@@ -86,9 +103,22 @@ const year = new Date().getFullYear();
                 </li>
               )
             }
+            {
+              siteConfig.tradeDeskHours && (
+                <li class="flex items-start gap-2.5">
+                  <Clock class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+                  <span>{siteConfig.tradeDeskHours}</span>
+                </li>
+              )
+            }
             <li class="flex items-start gap-2.5">
               <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
-              <span>{siteConfig.contact.officeAddress}</span>
+              <span>
+                {
+                  siteConfig.contact.officeAddress ??
+                    'Registered export office details pending final confirmation'
+                }
+              </span>
             </li>
           </ul>
         </div>
@@ -96,13 +126,24 @@ const year = new Date().getFullYear();
     </div>
 
     <div
-      class="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-ivory-100/60 sm:flex-row sm:items-center"
+      class="mt-14 space-y-4 border-t border-white/10 pt-8 text-xs text-ivory-100/60"
     >
-      <p>&copy; {year} {siteConfig.legalName}. All rights reserved.</p>
-      <div class="flex flex-wrap items-center gap-6">
-        <a href="/privacy" class="hover:text-gold-300">Privacy Policy</a>
-        <a href="/terms" class="hover:text-gold-300">Terms of Trade</a>
+      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <p>&copy; {year} {siteConfig.legalName}. All rights reserved.</p>
+        <div class="flex flex-wrap items-center gap-6">
+          <a href="/products" class="hover:text-gold-300">Product Catalogue</a>
+          <a href="/privacy" class="hover:text-gold-300">Privacy Policy</a>
+          <a href="/terms" class="hover:text-gold-300">Terms of Trade</a>
+        </div>
       </div>
+
+      <p class="text-[11px] leading-relaxed text-ivory-100/50">
+        Photography credits: Selected agricultural photos sourced from Wikimedia Commons under
+        Creative Commons &amp; Free Art Licenses — Christian Haugen (CC BY 2.0); Mangosapiens,
+        daSupremo, HungryKya, Yogabrata Chakraborty (CC BY-SA 4.0); Simon A. Eugster, Frank C.
+        M&uuml;ller, Thamizhpparithi Maari, Sanjay Acharya, Luigi Chiesa (CC BY-SA 3.0); Prathyush
+        Thomas (GFDL / FAL).
+      </p>
     </div>
   </div>
 </footer>

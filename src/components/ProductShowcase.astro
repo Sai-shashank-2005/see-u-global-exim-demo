@@ -1,76 +1,80 @@
 ---
-import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import { ArrowUpRight } from '@lucide/astro';
 import SectionHeading from './ui/SectionHeading.astro';
-import { productDivisions, type ProductImageKey } from '@/data/products';
-import agroImg from '@/assets/images/product-agro-spices.jpg';
-import industrialImg from '@/assets/images/product-industrial-parts.jpg';
-import textilesImg from '@/assets/images/product-textiles-linen.jpg';
-import ecoImg from '@/assets/images/product-eco-packaging.jpg';
+import PremiumButton from './ui/PremiumButton.astro';
+import {
+  productCategories,
+  products,
+  getProductsByCategory,
+} from '@/data/products';
+import { getCategoryImage } from '@/lib/productImages';
 
-const photoMap: Record<ProductImageKey, ImageMetadata> = {
-  agro: agroImg,
-  industrial: industrialImg,
-  textiles: textilesImg,
-  packaging: ecoImg,
-};
-
-const leadDivision = productDivisions[0]!;
-const secondaryDivisions = productDivisions.slice(1);
+const leadCategory = productCategories[0]!;
+const secondaryCategories = productCategories.slice(1);
+const leadProducts = getProductsByCategory(leadCategory.slug);
 ---
 
 <section id="products" class="section-pad scroll-mt-24 border-y border-navy-900/10 bg-white">
   <div class="container-editorial">
     <SectionHeading
-      eyebrow="Products & Trade Divisions"
-      title="Multi-sector export divisions structured for global procurement."
-      description="Core product categories are configurable to buyer-confirmed HS codes, target market compliance, and FCL or consolidated LCL shipping volumes."
+      eyebrow="Authorised Product Scope"
+      title="Seven agricultural and food categories structured for direct B2B enquiry."
+      description={`Explore all ${products.length} supplied items across fresh produce, dehydrated ingredients, culinary spices, coconut, rice & pulses, and table eggs. Specifications and packing are confirmed per buyer request.`}
       layout="split"
     />
 
-    <!-- Interactive Division Filter Bar -->
-    <div
-      class="mt-8 flex flex-wrap items-center gap-2.5"
-      role="tablist"
-      aria-label="Filter trade divisions"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected="true"
-        data-division-filter="all"
-        class="division-filter-btn min-h-[40px] rounded-sm border border-navy-900 bg-navy-900 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ivory-50 transition-colors"
+    <!-- Interactive Category Filter Bar & Full Catalogue Link -->
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <div
+        class="flex flex-wrap items-center gap-2"
+        role="tablist"
+        aria-label="Filter product categories"
       >
-        All Divisions (04)
-      </button>
-      {
-        productDivisions.map((division) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected="false"
-            data-division-filter={division.slug}
-            class="division-filter-btn min-h-[40px] rounded-sm border border-navy-900/15 bg-ivory-50 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-navy-900 transition-colors hover:border-gold-600"
-          >
-            {division.index} · {division.title.split(' ')[0]}
-          </button>
-        ))
-      }
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-division-filter="all"
+          class="division-filter-btn min-h-[40px] rounded-sm border border-navy-900 bg-navy-900 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ivory-50 transition-colors"
+        >
+          All Categories ({String(productCategories.length).padStart(2, '0')})
+        </button>
+        {
+          productCategories.map((category) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-division-filter={category.slug}
+              class="division-filter-btn min-h-[40px] rounded-sm border border-navy-900/15 bg-ivory-50 px-3.5 py-2 font-mono text-xs uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-gold-600"
+            >
+              {category.index} · {category.title}
+            </button>
+          ))
+        }
+      </div>
+
+      <a
+        href="/products"
+        class="link-editorial shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 hover:text-gold-600"
+      >
+        <span>Full Catalogue ({products.length} Items)</span>
+        <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
     </div>
 
-    <!-- Asymmetric Editorial Showcase -->
+    <!-- Editorial Showcase: 1 Lead Spread + 6 Category Cards (3-col grid on desktop) -->
     <div class="mt-10 space-y-8" data-divisions-container>
-      <!-- Featured Lead Division (Split Horizontal Spread) -->
       <article
         data-reveal-product
-        data-division-card={leadDivision.slug}
+        data-division-card={leadCategory.slug}
         class="group grid overflow-hidden border border-navy-900/10 bg-ivory-50 transition-colors duration-300 hover:border-gold-500/80 lg:grid-cols-12"
       >
         <div class="relative overflow-hidden bg-navy-950 lg:col-span-6">
           <Image
-            src={photoMap[leadDivision.imageKey]}
-            alt={leadDivision.imageAlt}
+            src={getCategoryImage(leadCategory.imageKey)}
+            alt={leadCategory.imageAlt}
             widths={[480, 768, 1024]}
             sizes="(max-width: 1023px) 100vw, 680px"
             format="webp"
@@ -80,120 +84,174 @@ const secondaryDivisions = productDivisions.slice(1);
             class="aspect-[16/11] h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
           <span class="absolute top-4 left-4 bg-navy-950/90 px-3 py-1 font-mono text-xs font-medium tracking-[0.16em] text-gold-400">
-            DIVISION {leadDivision.index} · FEATURED
+            CATEGORY {leadCategory.index} · {String(leadCategory.productCount).padStart(2, '0')} ITEMS
           </span>
         </div>
 
         <div class="flex flex-col justify-between p-7 sm:p-9 lg:col-span-6">
           <div>
             <p class="font-mono text-xs uppercase tracking-[0.14em] text-gold-600">
-              {leadDivision.subtitle}
+              Authorised Export Category
             </p>
             <h3 class="font-display mt-2 text-3xl font-semibold text-navy-900 sm:text-4xl">
-              {leadDivision.title}
+              {leadCategory.title}
             </h3>
-            <p class="mt-4 text-sm leading-relaxed text-slate-700">{leadDivision.description}</p>
+            <p class="mt-4 text-sm leading-relaxed text-slate-700">{leadCategory.summary}</p>
 
-            <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-navy-900/10 pt-5 text-xs">
-              {
-                leadDivision.specifications.slice(0, 4).map((spec) => (
-                  <div>
-                    <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
-                      {spec.label}
-                    </dt>
-                    <dd class="mt-1 font-medium text-navy-900">{spec.value}</dd>
-                  </div>
-                ))
-              }
-            </dl>
+            <div class="mt-6 border-t border-navy-900/10 pt-5">
+              <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                Featured Items in {leadCategory.title}
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                {
+                  leadProducts.map((product) => (
+                    <a
+                      href={`/products/${product.slug}`}
+                      class="inline-flex items-center gap-1.5 border border-navy-900/15 bg-white px-3 py-1.5 font-mono text-xs text-navy-900 transition-colors hover:border-gold-600 hover:text-gold-600"
+                    >
+                      <span>{product.name}</span>
+                      <ArrowUpRight class="h-3 w-3 opacity-60" aria-hidden="true" />
+                    </a>
+                  ))
+                }
+              </div>
+            </div>
           </div>
 
           <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-navy-900/10 pt-5">
-            <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500">
-              {leadDivision.incoterms.join(' · ')}
-            </span>
             <a
-              href={`/products/${leadDivision.slug}`}
-              class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+              href={`/products?category=${leadCategory.slug}`}
+              class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors hover:text-gold-600"
             >
-              <span>Specification Dossier</span>
-              <ArrowUpRight
-                class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
+              <span>Filter {leadCategory.title} in Catalogue</span>
+              <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={`/?product=${encodeURIComponent(leadCategory.slug)}#contact`}
+              class="font-mono text-[11px] uppercase tracking-[0.12em] text-gold-600 hover:text-navy-900"
+            >
+              Enquire Category &rarr;
             </a>
           </div>
         </div>
       </article>
 
-      <!-- Secondary 3-Division Architectural Row -->
+      <!-- Remaining 6 Categories Grid -->
       <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {
-          secondaryDivisions.map((division) => (
-            <article
-              data-reveal-product
-              data-division-card={division.slug}
-              class="group flex flex-col justify-between border border-navy-900/10 bg-ivory-50 transition-[transform,border-color,background-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.22)]"
-            >
-              <div>
-                <div class="relative overflow-hidden bg-navy-950">
-                  <Image
-                    src={photoMap[division.imageKey]}
-                    alt={division.imageAlt}
-                    widths={[400, 640, 860]}
-                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 430px"
-                    format="webp"
-                    quality={78}
-                    loading="lazy"
-                    decoding="async"
-                    class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <span class="absolute top-4 left-4 bg-navy-950/90 px-3 py-1 font-mono text-xs font-medium tracking-[0.16em] text-gold-400">
-                    DIVISION {division.index}
-                  </span>
-                </div>
+          secondaryCategories.map((category) => {
+            const categoryProducts = getProductsByCategory(category.slug);
+            return (
+              <article
+                data-reveal-product
+                data-division-card={category.slug}
+                class="group flex flex-col justify-between border border-navy-900/10 bg-ivory-50 transition-[transform,border-color,background-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.22)]"
+              >
+                <div>
+                  <div class="relative overflow-hidden bg-navy-950">
+                    <Image
+                      src={getCategoryImage(category.imageKey)}
+                      alt={category.imageAlt}
+                      widths={[400, 640, 860]}
+                      sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 430px"
+                      format="webp"
+                      quality={78}
+                      loading="lazy"
+                      decoding="async"
+                      class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <span class="absolute top-4 left-4 bg-navy-950/90 px-3 py-1 font-mono text-xs font-medium tracking-[0.16em] text-gold-400">
+                      {category.index} · {String(category.productCount).padStart(2, '0')} {category.productCount === 1 ? 'ITEM' : 'ITEMS'}
+                    </span>
+                  </div>
 
-                <div class="p-6 sm:p-7">
-                  <p class="font-mono text-[11px] uppercase tracking-[0.13em] text-gold-600">
-                    {division.subtitle}
-                  </p>
-                  <h3 class="font-display mt-2 text-2xl font-semibold text-navy-900">
-                    {division.title}
-                  </h3>
-                  <p class="mt-3 text-sm leading-relaxed text-slate-700">{division.summary}</p>
+                  <div class="p-6 sm:p-7">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.13em] text-gold-600">
+                      Category {category.index}
+                    </p>
+                    <h3 class="font-display mt-1.5 text-2xl font-semibold text-navy-900">
+                      {category.title}
+                    </h3>
+                    <p class="mt-2.5 text-sm leading-relaxed text-slate-700">{category.summary}</p>
 
-                  <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-navy-900/10 pt-4 text-xs">
-                    {division.specifications.slice(0, 2).map((spec) => (
-                      <div>
-                        <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">
-                          {spec.label}
-                        </dt>
-                        <dd class="mt-1 font-medium text-navy-900">{spec.value}</dd>
+                    <div class="mt-5 border-t border-navy-900/10 pt-4">
+                      <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                        Supplied Products
+                      </p>
+                      <div class="mt-2.5 flex flex-wrap gap-1.5">
+                        {
+                          categoryProducts.slice(0, 5).map((product) => (
+                            <a
+                              href={`/products/${product.slug}`}
+                              class="border border-navy-900/15 bg-white px-2.5 py-1 font-mono text-[11px] text-navy-900 transition-colors hover:border-gold-600 hover:text-gold-600"
+                            >
+                              {product.name}
+                            </a>
+                          ))
+                        }
+                        {
+                          categoryProducts.length > 5 && (
+                            <a
+                              href={`/products?category=${category.slug}`}
+                              class="border border-gold-500/40 bg-ivory-100 px-2.5 py-1 font-mono text-[11px] text-gold-600 transition-colors hover:border-navy-900 hover:text-navy-900"
+                            >
+                              +{categoryProducts.length - 5} more
+                            </a>
+                          )
+                        }
                       </div>
-                    ))}
-                  </dl>
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              <div class="flex items-center justify-between border-t border-navy-900/10 px-6 py-4 sm:px-7">
-                <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500">
-                  {division.incoterms.join(' · ')}
-                </span>
-                <a
-                  href={`/products/${division.slug}`}
-                  class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
-                >
-                  <span>Specification Dossier</span>
-                  <ArrowUpRight
-                    class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-            </article>
-          ))
+                <div class="flex items-center justify-between gap-3 border-t border-navy-900/10 px-6 py-4 sm:px-7">
+                  <a
+                    href={`/products?category=${category.slug}`}
+                    class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+                  >
+                    <span>Explore {category.title}</span>
+                    <ArrowUpRight
+                      class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <a
+                    href={`/?product=${encodeURIComponent(category.slug)}#contact`}
+                    class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 hover:text-navy-900"
+                  >
+                    Quote &rarr;
+                  </a>
+                </div>
+              </article>
+            );
+          })
         }
       </div>
+    </div>
+
+    <!-- Prominent CTA to Complete 27-Product Catalogue -->
+    <div class="mt-12 flex flex-col items-start justify-between gap-6 border border-navy-900/15 bg-navy-950 p-7 text-ivory-50 sm:flex-row sm:items-center sm:p-9">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-gold-400">
+          Complete Trade Directory
+        </p>
+        <h3 class="font-display mt-1.5 text-2xl font-semibold text-ivory-50 sm:text-3xl">
+          Browse all {products.length} agricultural and food products with enquiry guidance.
+        </h3>
+        <p class="mt-1.5 text-sm text-ivory-100/75">
+          Filter by category, search by product name, and review item-specific enquiry notes before
+          requesting a quotation.
+        </p>
+      </div>
+      <PremiumButton
+        href="/products"
+        variant="gold"
+        size="lg"
+        icon="arrow-right"
+        class="shrink-0"
+      >
+        Explore All {products.length} Products
+      </PremiumButton>
     </div>
   </div>
 </section>

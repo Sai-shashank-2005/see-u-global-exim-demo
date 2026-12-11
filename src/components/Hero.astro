@@ -2,8 +2,8 @@
 import { Image } from 'astro:assets';
 import { ArrowDown, ArrowUpRight, Compass } from '@lucide/astro';
 import PremiumButton from './ui/PremiumButton.astro';
-import heroPortImg from '@/assets/images/hero-container-port.jpg';
-import { productDivisions } from '@/data/products';
+import { productCategories, products } from '@/data/products';
+import { heroTradeImage } from '@/lib/productImages';
 ---
 
 <section
@@ -13,9 +13,9 @@ import { productDivisions } from '@/data/products';
   <div class="absolute inset-0 z-0 overflow-hidden" data-hero-media>
     <div data-hero-parallax class="h-[116%] w-full -translate-y-[8%]">
       <Image
-        src={heroPortImg}
-        alt="Container cargo vessel berthed beneath illuminated gantry cranes at an international maritime port terminal at twilight"
-        widths={[480, 768, 1280, 1920]}
+        src={heroTradeImage}
+        alt="Ocean cargo vessel underway across open maritime waters for international agricultural trade"
+        widths={[480, 768, 1280, 1600]}
         sizes="100vw"
         format="webp"
         quality={78}
@@ -26,7 +26,7 @@ import { productDivisions } from '@/data/products';
       />
     </div>
     <div
-      class="absolute inset-0 bg-[linear-gradient(102deg,rgba(0,21,46,0.95)_0%,rgba(0,21,46,0.82)_47%,rgba(0,21,46,0.42)_100%)]"
+      class="absolute inset-0 bg-[linear-gradient(102deg,rgba(0,21,46,0.95)_0%,rgba(0,21,46,0.84)_48%,rgba(0,21,46,0.46)_100%)]"
       aria-hidden="true"
     />
     <div
@@ -45,7 +45,7 @@ import { productDivisions } from '@/data/products';
     <div class="grid items-end gap-12 lg:grid-cols-12">
       <div class="lg:col-span-8">
         <p data-hero-eyebrow class="eyebrow-rule text-gold-400">
-          International Import &amp; Export House
+          Agricultural &amp; Food Export Desk
         </p>
 
         <h1
@@ -53,10 +53,10 @@ import { productDivisions } from '@/data/products';
           class="font-display mt-5 text-[clamp(2.55rem,5.2vw,4.95rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ivory-50"
         >
           <span class="block overflow-hidden pb-1.5 -mb-1.5">
-            <span class="hero-line block">Global Sourcing.</span>
+            <span class="hero-line block">Agricultural Sourcing.</span>
           </span>
           <span class="block overflow-hidden pb-2 -mb-2">
-            <span class="hero-line block text-gold-300">Containerized Precision.</span>
+            <span class="hero-line block text-gold-300">Transparent Trade Desk.</span>
           </span>
         </h1>
 
@@ -70,18 +70,18 @@ import { productDivisions } from '@/data/products';
           data-hero-copy
           class="mt-6 max-w-2xl text-base leading-relaxed text-ivory-100/85 sm:text-lg"
         >
-          SEEU Global Exim bridges vetted origin producers and international buyers through
-          verified product grading, export documentation discipline, and dependable ocean and air
-          freight coordination.
+          SEEU Global Exim handles international B2B trade enquiries across Fresh &amp; Dried Fruits,
+          Fresh Onions, Fresh &amp; Dried Vegetables, Spices, Coconut, Rice &amp; Pulses, and Eggs —
+          confirming specifications, packaging, and destination terms directly per buyer request.
         </p>
 
         <div data-hero-actions class="mt-9 flex flex-wrap items-center gap-4">
           <PremiumButton href="#contact" variant="gold" size="lg" icon="arrow-right">
-            Request Export Quote
+            Request Product Quote
           </PremiumButton>
 
-          <PremiumButton href="#products" variant="outline-light" size="lg" icon="none">
-            Explore Trade Divisions
+          <PremiumButton href="/products" variant="outline-light" size="lg" icon="none">
+            Explore Product Catalogue
           </PremiumButton>
         </div>
       </div>
@@ -90,42 +90,52 @@ import { productDivisions } from '@/data/products';
         <aside
           data-hero-panel
           class="border border-white/15 bg-navy-950/92 p-6 shadow-2xl"
-          aria-label="Operational Readiness Summary"
+          aria-label="Product Scope Summary"
         >
           <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
             <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
-              Trade Execution Desk
+              Trade Scope Panel
             </span>
             <Compass class="h-4 w-4 text-gold-400" aria-hidden="true" />
           </div>
 
           <dl class="mt-4 space-y-3 text-sm">
             <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <dt class="text-ivory-100/70">Freight Modes</dt>
-              <dd class="font-mono text-xs font-medium text-ivory-50">20ft / 40ft FCL · LCL · Air</dd>
+              <dt class="text-ivory-100/70">Authorised Catalogue</dt>
+              <dd class="font-mono text-xs font-medium text-ivory-50">
+                {String(productCategories.length).padStart(2, '0')} Categories · {products.length} Items
+              </dd>
             </div>
             <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <dt class="text-ivory-100/70">Trade Terms</dt>
-              <dd class="font-mono text-xs font-medium text-ivory-50">FOB · CIF · CFR · EXW</dd>
+              <dt class="text-ivory-100/70">Enquiry Mode</dt>
+              <dd class="font-mono text-xs font-medium text-ivory-50">Direct B2B Quotation</dd>
             </div>
             <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <dt class="text-ivory-100/70">Verification</dt>
-              <dd class="font-mono text-xs font-medium text-gold-300">Pre-Shipment Batch QC</dd>
+              <dt class="text-ivory-100/70">Specs &amp; Terms</dt>
+              <dd class="font-mono text-xs font-medium text-gold-300">Confirmed Upon Enquiry</dd>
             </div>
           </dl>
 
           <div class="mt-4 pt-1">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-100/60">
-              Direct Division Dossiers
-            </p>
+            <div class="flex items-center justify-between">
+              <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-100/60">
+                Product Categories
+              </p>
+              <a
+                href="/products"
+                class="font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300 hover:text-gold-400"
+              >
+                All {products.length} &rarr;
+              </a>
+            </div>
             <div class="mt-2.5 grid grid-cols-2 gap-2">
               {
-                productDivisions.map((div) => (
+                productCategories.map((cat) => (
                   <a
-                    href={`/products/${div.slug}`}
+                    href={`/products?category=${cat.slug}`}
                     class="group flex items-center justify-between border border-white/10 bg-white/[0.03] px-2.5 py-2 font-mono text-[10px] text-ivory-100/85 transition-colors hover:border-gold-400/60 hover:text-gold-300"
                   >
-                    <span class="truncate">{div.index} · {div.title.split(' ')[0]}</span>
+                    <span class="truncate">{cat.index} · {cat.title}</span>
                     <ArrowUpRight
                       class="h-3 w-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       aria-hidden="true"
@@ -142,7 +152,7 @@ import { productDivisions } from '@/data/products';
 
   <a
     href="#trust-strip"
-    aria-label="Scroll to trade standards"
+    aria-label="Scroll to trade commitments"
     class="group absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/75 transition-colors hover:text-gold-400 md:inline-flex"
   >
     <span>Scroll</span>

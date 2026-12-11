@@ -18,18 +18,37 @@ import { siteConfig } from '@/config/site';
         <p>
           {siteConfig.legalName} collects buyer contact details, product specifications, and
           destination port preferences solely to evaluate international trade requests (RFQs) and
-          issue Proforma Quotations.
+          prepare commercial quotations.
         </p>
         <p>
           Submitted trade specifications are never sold, rented, or shared with unrelated third
-          parties outside vetted logistics, inspection, and export-compliance execution partners
-          required to fulfill your quotation.
+          parties outside relevant trade-coordination parties required to review and respond to
+          your enquiry.
         </p>
         <p>
-          For data updates or deletion requests, contact our trade desk at{' '}
-          <a href={`mailto:${siteConfig.contact.email}`} class="font-semibold text-navy-900 underline">
-            {siteConfig.contact.email}
-          </a>.
+          For data updates or deletion requests,{' '}
+          {
+            siteConfig.contact.email ? (
+              <>
+                contact our trade desk at{' '}
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  class="font-semibold text-navy-900 underline"
+                >
+                  {siteConfig.contact.email}
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                submit a request via our{' '}
+                <a href="/#contact" class="font-semibold text-navy-900 underline">
+                  online enquiry desk
+                </a>
+                .
+              </>
+            )
+          }
         </p>
       </div>
     </div>

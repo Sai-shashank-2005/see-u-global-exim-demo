@@ -1,65 +1,64 @@
-export interface TradeCorridor {
+/**
+ * International Buyer Trade Readiness & Dispatch Scope.
+ * Intentionally avoids fabricated maritime corridors, specific unverified ports,
+ * or unconfirmed export country lists.
+ */
+
+export interface TradeScopePillar {
   readonly id: string;
-  readonly region: string;
-  readonly ports: ReadonlyArray<string>;
-  readonly modes: string;
-  readonly incoterms: string;
-  readonly notes: string;
-  readonly coords: {
-    readonly x: number;
-    readonly y: number;
-  };
+  readonly code: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly buyerParameter: string;
 }
 
-export const tradeCorridors: ReadonlyArray<TradeCorridor> = [
-  {
-    id: 'middle-east',
-    region: 'Middle East & GCC',
-    ports: ['Jebel Ali (UAE)', 'Jeddah & Dammam (KSA)', 'Hamad (Qatar)', 'Shuwaikh (Kuwait)'],
-    modes: 'Short-sea Ocean FCL/LCL & Air Freight',
-    incoterms: 'CIF / CFR / FOB',
-    notes: 'Rapid sea transit corridors suited for food ingredients, industrial spares, and textiles.',
-    coords: { x: 57, y: 45 },
-  },
-  {
-    id: 'europe',
-    region: 'Europe & United Kingdom',
-    ports: ['Rotterdam (NL)', 'Hamburg (DE)', 'Antwerp (BE)', 'Felixstowe (UK)'],
-    modes: 'Deep-sea Ocean FCL & Express Air Cargo',
-    incoterms: 'FOB / CIF / CFR',
-    notes: 'Structured documentation and palletization standards aligned with EU port clearance.',
-    coords: { x: 48, y: 26 },
-  },
-  {
-    id: 'apac',
-    region: 'Southeast Asia & APAC',
-    ports: ['Singapore (SG)', 'Port Klang (MY)', 'Laem Chabang (TH)', 'Tokyo / Osaka (JP)'],
-    modes: 'Containerized Ocean Freight & Consolidated LCL',
-    incoterms: 'FOB / CIF / CFR',
-    notes: 'Frequent feeder & mainline container schedules across ASEAN and East Asian hubs.',
-    coords: { x: 78, y: 52 },
-  },
-  {
-    id: 'north-america',
-    region: 'North America',
-    ports: ['Newark / NY (US)', 'Savannah (US)', 'Los Angeles (US)', 'Vancouver (CA)'],
-    modes: 'Trans-oceanic 40ft HC & Air Cargo',
-    incoterms: 'FOB / CIF',
-    notes: 'ISPM-15 timber compliance and container weight verification for North American gateways.',
-    coords: { x: 22, y: 34 },
-  },
-  {
-    id: 'africa',
-    region: 'East & West Africa',
-    ports: ['Mombasa (KE)', 'Dar es Salaam (TZ)', 'Durban (ZA)', 'Tema / Lagos (West Africa)'],
-    modes: '20ft / 40ft Dry Container Corridors',
-    incoterms: 'CIF / CFR / FOB',
-    notes: 'Pre-export verification readiness (PVOC/SONCAP support where applicable) and ruggedized export packing.',
-    coords: { x: 54, y: 63 },
-  },
-];
+export interface GlobalTradeReadiness {
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly description: string;
+  readonly verificationNote: string;
+  readonly pillars: ReadonlyArray<TradeScopePillar>;
+}
 
-export const originHub = {
-  label: 'Origin Export Hubs',
-  coords: { x: 66, y: 49 },
+export const globalTradeReadiness: GlobalTradeReadiness = {
+  eyebrow: 'International Trade Readiness',
+  title: 'Export enquiry coordination structured around buyer-specified destinations.',
+  description:
+    'International enquiries are evaluated across buyer-nominated destination ports and importing countries, with commercial quotations, packaging, and documentation confirmed on request.',
+  verificationNote:
+    'Destination feasibility, transit schedules, and importing-country compliance requirements are confirmed per enquiry rather than assumed through fixed regional claims.',
+  pillars: [
+    {
+      id: 'buyer-specified-ports',
+      code: '01',
+      title: 'Buyer-Specified Destination Ports',
+      summary:
+        'Quotations and dispatch plans are structured around the destination port, airport, or city nominated in your trade enquiry.',
+      buyerParameter: 'Confirmed via destination port & country in RFQ',
+    },
+    {
+      id: 'quotation-on-request',
+      code: '02',
+      title: 'Commercial Quotation on Request',
+      summary:
+        'Pricing, delivery responsibilities, and indicative shipment schedules are issued per enquiry after confirming product scope and volume.',
+      buyerParameter: 'Confirmed per formal commercial quotation',
+    },
+    {
+      id: 'destination-documentation',
+      code: '03',
+      title: 'Destination Import Alignment',
+      summary:
+        'Export paperwork and product-specific compliance requirements are reviewed against the buyer’s importing market norms before order confirmation.',
+      buyerParameter: 'Confirmed against destination regulations',
+    },
+    {
+      id: 'flexible-dispatch-scope',
+      code: '04',
+      title: 'Order-Specific Dispatch Coordination',
+      summary:
+        'Shipment handling—whether fresh produce or shelf-stable dry commodities—is aligned with buyer timelines and agreed delivery terms.',
+      buyerParameter: 'Confirmed per order & product category',
+    },
+  ],
 };
