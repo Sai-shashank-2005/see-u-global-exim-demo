@@ -2,24 +2,25 @@
 
 ## 1. Engineering Readiness Summary
 
-- **Framework & Build:** Static Astro 5.18.2 build with strict TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, self-hosted `@fontsource` typography, and Sharp WebP responsive image optimization.
-- **Quality Gates:** Unit tests, strict `astro check` + `tsc`, ESLint, Playwright E2E across 7 responsive widths, `axe-core` WCAG AA, and Lighthouse (`91 / 100 / 100 / 100`) all verified against the production build.
-- **Security Posture:** Zod input validation, honeypot spam trap, safe `noopener noreferrer` external links, zero hardcoded secrets, and `vercel.json` HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS).
+- **Framework & Build:** Static Astro 5 (`output: 'static'`) build with `ClientRouter`, strict TypeScript, Tailwind CSS v4, modular GSAP + ScrollTrigger (`src/scripts/motion/`), self-hosted `@fontsource` typography, and Sharp WebP responsive image optimization across 32 static routes (`/`, `/products`, 27 `/products/[slug]` pages, `/privacy`, `/terms`, `/404`).
+- **Catalogue & Asset Optimization:** All 30 agricultural and trade image assets in `src/assets/images/products/` are converted to sized WebP sources (`3.59 MiB` total vs `40.55 MiB` unoptimized originals) and statically imported through `src/lib/productImages.ts`.
+- **Quality Gates:** Verified via `pnpm typecheck`, `pnpm lint`, `node --test tests/unit/enquiry.test.ts`, `pnpm build`, Playwright E2E across 7 responsive viewports (`360px`–`1920px`), and `@axe-core/playwright` WCAG 2.1 AA audits. See [docs/WEBSITE_IMPLEMENTATION_REPORT.md](docs/WEBSITE_IMPLEMENTATION_REPORT.md) for latest run results.
+- **Security & Accuracy Posture:** Zod input validation, honeypot spam field (`website`), safe `noopener noreferrer` external links, zero fabricated business claims or placeholder contacts, and `vercel.json` HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS).
 
 ## 2. Pending Business & Infrastructure Confirmations
 
-Before pointing live international traffic to production, supply and confirm the following in Vercel environment variables and `src/data/`:
+Before pointing live international traffic to production, confirm and configure the 20 items tracked in [docs/BUSINESS_INFORMATION_REQUIRED.md](docs/BUSINESS_INFORMATION_REQUIRED.md), including the 5 launch-blocking items:
 
-1. **Canonical Production Domain (`PUBLIC_SITE_URL`)** and matching sitemap URL in `public/robots.txt`.
-2. **Verified Trade Desk Contact Channels:**
-   - `PUBLIC_CONTACT_EMAIL` (currently `trade@seeuglobalexim.com`)
-   - `PUBLIC_CONTACT_PHONE` (currently omitted until verified)
-   - `PUBLIC_WHATSAPP_NUMBER` (currently omitted until verified)
-   - `PUBLIC_OFFICE_ADDRESS` (currently marked pending confirmation)
-3. **Production Buyer Enquiry Backend (`PUBLIC_ENQUIRY_ENDPOINT`):** Configure an authenticated serverless endpoint, Resend/SMTP relay, or form backend so buyer RFQs transmit automatically instead of routing via `mailto:` / structured RFQ copy handoff.
-4. **Final Company Catalogue & Registration IDs:** Confirm exact HS-code product lines, photography for Divisions 03 & 04 (`src/data/products.ts`), and official IEC / GST / ISO / APEDA registration numbers (currently omitted intentionally to avoid fabricated claims).
-5. **Dependency Advisory Audit:** Run `pnpm audit --prod` in an online CI environment prior to launch.
+1. **Verified Trade Desk Email (`PUBLIC_CONTACT_EMAIL`)** — Required for live `mailto:` links, Schema.org `Organization.email`, and buyer email handoff.
+2. **Registered Office & Operational Address (`PUBLIC_OFFICE_ADDRESS`)** — Required for Contact, Footer, legal pages, and corporate transparency.
+3. **Production Domain & Canonical URL (`PUBLIC_SITE_URL`)** — Required before DNS cutover and matching `public/robots.txt`.
+4. **Legal Entity Type, Registration Number & IEC** — Required before publishing registration credentials.
+5. **Governing Law Jurisdiction & Legal Review** — Required for `/privacy` and `/terms` before commercial launch.
+6. **Production RFQ Backend (`PUBLIC_ENQUIRY_ENDPOINT`)** — Optional but recommended for automated server-side RFQ delivery (structured brief copy fallback remains active when unset).
+7. **Verified Phone, WhatsApp, Trade-Desk Hours, LinkedIn, Product Specs/HS Codes/MOQs, and Original Photography** — Tracked in [docs/BUSINESS_INFORMATION_REQUIRED.md](docs/BUSINESS_INFORMATION_REQUIRED.md).
+
+> Note: Earlier `docs/V2_*.md` files document the prior 4-division V2 milestone and are preserved strictly as historical reference.
 
 ## 3. Verdict
 
-**READY FOR CLIENT REVIEW** — Engineering, design, motion, accessibility, SEO, and performance architecture are production-grade; final client business confirmations and backend/SMTP environment credentials are cleanly isolated and pending before live launch.
+**READY FOR STAGING / CLIENT REVIEW** — Engineering, 27-product agricultural catalog, responsive optimization, accessibility, and honest unconfigured-state handling are verified; live production launch remains gated on business-owner details in [docs/BUSINESS_INFORMATION_REQUIRED.md](docs/BUSINESS_INFORMATION_REQUIRED.md).

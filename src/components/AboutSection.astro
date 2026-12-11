@@ -2,8 +2,7 @@
 import { Check, ArrowUpRight } from '@lucide/astro';
 import ImageReveal from './ui/ImageReveal.astro';
 import SectionHeading from './ui/SectionHeading.astro';
-import terminalImg from '@/assets/images/about-cargo-logistics.jpg';
-import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
+import { aboutTradeImage, aboutSecondaryImage } from '@/lib/productImages';
 ---
 
 <section id="about" class="section-pad scroll-mt-24 bg-ivory-50">
@@ -12,33 +11,34 @@ import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
       <div class="lg:col-span-5" data-reveal-about-text>
         <SectionHeading
           eyebrow="About SEEU Global Exim"
-          title="Built on supply-chain clarity, verified quality, and punctual dispatch."
+          title="Focused agricultural and food export enquiries built on direct specification clarity."
         />
 
         <p class="mt-6 text-base leading-relaxed text-slate-700">
-          International procurement fails when buyers face opaque intermediaries, inconsistent
-          lot quality, or delayed customs paperwork. SEEU Global Exim operates as an accountable
-          export-import desk connecting vetted origin manufacturers with overseas buyers.
+          International agricultural procurement depends on clear product form, consistent sorting
+          expectations, and timely export documentation. SEEU Global Exim operates a dedicated
+          trade-enquiry desk spanning fresh produce, culinary spices, coconut, rice and pulses,
+          and table eggs.
         </p>
 
         <p class="mt-4 text-base leading-relaxed text-slate-700">
-          From sample evaluation and pre-shipment inspection through container stuffing and
-          negotiable shipping documentation, every consignment follows a documented verification
-          chain before leaving port.
+          Rather than publishing generic one-size-fits-all grades, every buyer enquiry is reviewed
+          against seasonal availability, requested unit packing, and the import rules of your
+          nominated destination country before formal quotation.
         </p>
 
         <ul class="mt-7 space-y-3.5 border-t border-navy-900/10 pt-6 text-sm text-navy-900">
           <li class="flex items-start gap-3">
             <Check class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-            <span>Direct mill, farm-gate &amp; precision manufacturer qualification</span>
+            <span>27 agri-food trade items across 7 clear buyer categories</span>
           </li>
           <li class="flex items-start gap-3">
             <Check class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-            <span>Export-grade packaging engineered for long-haul maritime humidity</span>
+            <span>Product form, grading, and pack weights confirmed directly per enquiry</span>
           </li>
           <li class="flex items-start gap-3">
             <Check class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-            <span>Clear communication across time zones from RFQ to port release</span>
+            <span>Commercial and destination-specific export paperwork aligned prior to dispatch</span>
           </li>
         </ul>
 
@@ -47,7 +47,7 @@ import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
             href="#process"
             class="link-editorial text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:text-gold-600"
           >
-            <span>Inspect Our 8-Stage Export Workflow</span>
+            <span>Review Our 6-Stage Enquiry Workflow</span>
             <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
@@ -57,8 +57,8 @@ import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
         <div class="grid gap-5 sm:grid-cols-12 sm:items-end">
           <div class="sm:col-span-8">
             <ImageReveal
-              src={terminalImg}
-              alt="Intermodal shipping containers staged across an international maritime container terminal yard"
+              src={aboutTradeImage}
+              alt="Bulk sacks of spices, dried fruits, and agricultural commodities at Khari Baoli wholesale market"
               widths={[480, 768, 1152]}
               sizes="(max-width: 1023px) 100vw, 560px"
               imgClass="aspect-[4/3] w-full object-cover"
@@ -68,8 +68,8 @@ import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
 
           <div class="hidden sm:col-span-4 sm:block" data-reveal-about-secondary>
             <ImageReveal
-              src={warehouseImg}
-              alt="Export warehouse quality audit and palletized cargo staging"
+              src={aboutSecondaryImage}
+              alt="Assorted whole and ground culinary spices presented for agricultural inspection"
               widths={[360, 560]}
               sizes="(max-width: 639px) 0px, (max-width: 1023px) 33vw, 280px"
               imgClass="aspect-[4/5] w-full object-cover"
@@ -83,11 +83,11 @@ import warehouseImg from '@/assets/images/about-warehouse-dispatch.jpg';
           class="relative z-10 mt-5 border-l-2 border-gold-500 bg-navy-950 p-6 text-ivory-50 shadow-xl lg:-mt-14 lg:ml-8 lg:max-w-lg"
         >
           <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
-            Trade Governance Standard
+            Enquiry Alignment Principle
           </p>
           <p class="mt-2 font-display text-xl font-medium leading-snug text-ivory-50">
-            Every container sealed only after lot specifications, moisture or dimensional tolerances,
-            and export documents pass review.
+            Exact cultivar options, packaging weights, and destination clearances are confirmed in
+            writing before order commitment.
           </p>
         </div>
       </div>

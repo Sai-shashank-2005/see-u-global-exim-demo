@@ -1,6 +1,10 @@
 ---
 import { Mail, Phone, Clock, ShieldCheck } from '@lucide/astro';
 import { siteConfig } from '@/config/site';
+
+const hasDirectContact = Boolean(
+  siteConfig.contact.email || siteConfig.contact.phone || siteConfig.tradeDeskHours,
+);
 ---
 
 <div
@@ -12,13 +16,17 @@ import { siteConfig } from '@/config/site';
     class="container-editorial flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 py-2 text-xs"
   >
     <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
-      <a
-        href={`mailto:${siteConfig.contact.email}`}
-        class="inline-flex items-center gap-1.5 text-ivory-100/90 transition-colors hover:text-gold-400"
-      >
-        <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-        <span>{siteConfig.contact.email}</span>
-      </a>
+      {
+        siteConfig.contact.email && (
+          <a
+            href={`mailto:${siteConfig.contact.email}`}
+            class="inline-flex items-center gap-1.5 text-ivory-100/90 transition-colors hover:text-gold-400"
+          >
+            <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+            <span>{siteConfig.contact.email}</span>
+          </a>
+        )
+      }
 
       {
         siteConfig.contact.phone && (
@@ -32,15 +40,31 @@ import { siteConfig } from '@/config/site';
         )
       }
 
-      <span class="hidden items-center gap-1.5 text-ivory-100/70 md:inline-flex">
-        <Clock class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-        <span>{siteConfig.tradeDeskHours}</span>
-      </span>
+      {
+        siteConfig.tradeDeskHours && (
+          <span class="hidden items-center gap-1.5 text-ivory-100/70 md:inline-flex">
+            <Clock class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+            <span>{siteConfig.tradeDeskHours}</span>
+          </span>
+        )
+      }
+
+      {
+        !hasDirectContact && (
+          <a
+            href="/#contact"
+            class="inline-flex items-center gap-1.5 text-ivory-100/90 transition-colors hover:text-gold-400"
+          >
+            <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+            <span>Enquiry Desk Open Online — Direct B2B Agricultural Trade</span>
+          </a>
+        )
+      }
     </div>
 
     <div class="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-300 sm:flex">
       <ShieldCheck class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-      <span>FCL · LCL · Air Freight · Incoterms® 2020</span>
+      <span>7 Agri-Food Categories · 27 Supplied Products</span>
     </div>
   </div>
 </div>

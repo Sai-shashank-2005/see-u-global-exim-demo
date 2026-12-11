@@ -1,180 +1,86 @@
 ---
-import { Anchor, ArrowUpRight } from '@lucide/astro';
+import { Compass, Globe, ArrowRight } from '@lucide/astro';
 import SectionHeading from './ui/SectionHeading.astro';
-import { tradeCorridors, originHub } from '@/data/globalReach';
+import PremiumButton from './ui/PremiumButton.astro';
+import { globalTradeReadiness } from '@/data/globalReach';
 ---
 
 <section id="global-reach" class="section-pad scroll-mt-24 border-t border-navy-900/10 bg-ivory-100">
   <div class="container-editorial">
     <SectionHeading
-      eyebrow="Global Freight Corridors"
-      title="Multimodal port-to-port connectivity across five maritime regions."
-      description="Supported ocean FCL/LCL and air cargo destination corridors. Final transit times and carrier routings are confirmed per Proforma Invoice."
+      eyebrow={globalTradeReadiness.eyebrow}
+      title={globalTradeReadiness.title}
+      description={globalTradeReadiness.description}
       layout="split"
     />
 
     <div class="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
-      <!-- Precision Vector Cartography Map -->
+      <!-- Destination Coordination Summary Panel -->
       <div
         data-reveal-map
-        class="relative flex flex-col justify-between overflow-hidden border border-navy-900/15 bg-navy-950 p-6 text-ivory-50 sm:p-8 lg:col-span-7"
+        class="relative flex flex-col justify-between border border-navy-900/15 bg-navy-950 p-7 text-ivory-50 sm:p-9 lg:col-span-5"
       >
-        <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-          <div class="flex items-center gap-2.5">
-            <Anchor class="h-4 w-4 text-gold-400" aria-hidden="true" />
-            <span class="font-mono text-xs uppercase tracking-[0.16em] text-gold-300">
-              Supported Maritime &amp; Air Lanes
+        <div>
+          <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div class="flex items-center gap-2.5">
+              <Globe class="h-4 w-4 text-gold-400" aria-hidden="true" />
+              <span class="font-mono text-xs uppercase tracking-[0.16em] text-gold-300">
+                Buyer-Nominated Destinations
+              </span>
+            </div>
+            <Compass class="h-4 w-4 text-gold-400/75" aria-hidden="true" />
+          </div>
+
+          <h3 class="font-display mt-6 text-2xl font-semibold leading-snug text-ivory-50 sm:text-3xl">
+            Every shipment plan begins with your target destination port and import requirements.
+          </h3>
+
+          <p class="mt-4 text-sm leading-relaxed text-ivory-100/80">
+            {globalTradeReadiness.verificationNote}
+          </p>
+        </div>
+
+        <div class="mt-8 space-y-5 border-t border-white/10 pt-6">
+          <div class="flex items-start gap-3 text-xs leading-relaxed text-ivory-100/75">
+            <ArrowRight class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+            <span>
+              Share your destination country, port or airport of discharge, and target timeline in
+              the enquiry form below to verify feasibility and documentation.
             </span>
           </div>
-          <span class="font-mono text-[11px] text-ivory-100/60">Interactive Lane Map</span>
-        </div>
 
-        <div class="relative my-6">
-          <svg
-            viewBox="0 0 100 66"
-            class="h-auto w-full"
-            role="img"
-            aria-label="Global maritime trade corridor map connecting origin export hubs to Middle East, Europe, APAC, North America, and Africa"
-          >
-            <!-- Graticule latitude/longitude lines -->
-            <g stroke="rgba(251,249,245,0.07)" stroke-width="0.2">
-              <line x1="0" y1="14" x2="100" y2="14" />
-              <line x1="0" y1="28" x2="100" y2="28" />
-              <line x1="0" y1="42" x2="100" y2="42" />
-              <line x1="0" y1="56" x2="100" y2="56" />
-              <line x1="16" y1="0" x2="16" y2="66" />
-              <line x1="33" y1="0" x2="33" y2="66" />
-              <line x1="50" y1="0" x2="50" y2="66" />
-              <line x1="67" y1="0" x2="67" y2="66" />
-              <line x1="84" y1="0" x2="84" y2="66" />
-            </g>
-
-            <!-- Refined coastal continental silhouettes -->
-            <g fill="rgba(251,249,245,0.09)" stroke="rgba(210,180,140,0.24)" stroke-width="0.22">
-              <!-- North & Central America -->
-              <path d="M6,14 C11,10 21,9 29,12 L33,17 L28,22 L27,28 L23,33 L21,36 L17,34 L13,27 L8,21 Z" />
-              <!-- South America -->
-              <path d="M22,38 C26,37 31,40 34,44 L31,53 L26,61 L23,58 L22,47 Z" />
-              <!-- Europe & UK -->
-              <path d="M43,15 L45,12 L52,11 L57,13 L56,21 L52,25 L45,26 L42,21 Z" />
-              <!-- Africa -->
-              <path d="M43,29 L52,29 L58,34 L60,42 L56,52 L52,58 L48,54 L46,43 L41,37 Z" />
-              <!-- Middle East & Eurasia -->
-              <path d="M55,13 L72,11 L87,15 L91,23 L86,31 L81,38 L76,43 L70,42 L65,45 L61,39 L55,34 L54,23 Z" />
-              <!-- Maritime Southeast Asia & Australia -->
-              <path d="M74,45 L80,45 L81,48 L75,48 Z" />
-              <path d="M76,50 L87,51 L89,58 L83,61 L75,58 Z" />
-            </g>
-
-            <!-- Trade corridor arcs from Origin Hub -->
-            {
-              tradeCorridors.map((corridor, idx) => {
-                const cy = corridor.coords.y - 4;
-                const mx = (originHub.coords.x + corridor.coords.x) / 2;
-                const my = Math.min(originHub.coords.y - 4, cy) - 9;
-                return (
-                  <g data-corridor-arc={corridor.id}>
-                    <path
-                      d={`M ${originHub.coords.x} ${originHub.coords.y - 4} Q ${mx} ${my} ${corridor.coords.x} ${cy}`}
-                      fill="none"
-                      stroke={idx === 0 ? '#D2B48C' : 'rgba(210,180,140,0.38)'}
-                      stroke-width={idx === 0 ? '0.7' : '0.38'}
-                      stroke-dasharray="1.5 1"
-                      class="corridor-arc transition-[stroke,opacity] duration-300"
-                    />
-                    <circle
-                      cx={corridor.coords.x}
-                      cy={cy}
-                      r={idx === 0 ? '2' : '1.4'}
-                      fill={idx === 0 ? '#D2B48C' : '#FBF9F5'}
-                      class="corridor-node cursor-pointer transition-[fill,opacity] duration-300"
-                    />
-                  </g>
-                );
-              })
-            }
-
-            <!-- Origin Export Hub Beacon -->
-            <g>
-              <circle
-                cx={originHub.coords.x}
-                cy={originHub.coords.y - 4}
-                r="3.4"
-                fill="rgba(181,154,112,0.28)"
-              />
-              <circle cx={originHub.coords.x} cy={originHub.coords.y - 4} r="1.7" fill="#B59A70" />
-            </g>
-          </svg>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-ivory-100/75">
-          <span class="inline-flex items-center gap-2">
-            <span class="h-2.5 w-2.5 rounded-full bg-gold-500" aria-hidden="true"></span>
-            <span>{originHub.label}</span>
-          </span>
-          <span class="font-mono text-[11px] text-gold-300">
-            FOB · CIF · CFR · Air &amp; Ocean FCL/LCL
-          </span>
+          <PremiumButton href="#contact" variant="gold" size="md" icon="arrow-right">
+            Nominate Destination in Enquiry
+          </PremiumButton>
         </div>
       </div>
 
-      <!-- Interactive Corridor Selector & Port Details -->
-      <div class="flex flex-col justify-between gap-4 lg:col-span-5">
-        <div class="space-y-2.5" role="tablist" aria-label="Trade Corridor Regions">
-          {
-            tradeCorridors.map((corridor, idx) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                data-corridor-tab={corridor.id}
-                class:list={[
-                  'corridor-tab group flex w-full items-center justify-between border px-5 py-4 text-left transition-[background-color,border-color,color] duration-200',
-                  idx === 0
-                    ? 'border-navy-900 bg-navy-900 text-ivory-50'
-                    : 'border-navy-900/15 bg-white text-navy-900 hover:border-gold-600',
-                ]}
-              >
-                <div>
-                  <span class="block font-display text-xl font-semibold">{corridor.region}</span>
-                  <span class="mt-0.5 block font-mono text-[11px] opacity-75">
-                    {corridor.incoterms}
+      <!-- Four Trade Readiness Pillars -->
+      <div class="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+        {
+          globalTradeReadiness.pillars.map((pillar) => (
+            <article class="flex flex-col justify-between border border-navy-900/15 bg-white p-6 transition-colors duration-300 hover:border-gold-500">
+              <div>
+                <div class="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-3">
+                  <span class="font-mono text-xs font-semibold tracking-[0.18em] text-gold-600">
+                    {pillar.code}
+                  </span>
+                  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                    Destination Scope
                   </span>
                 </div>
-                <ArrowUpRight
-                  class="h-4 w-4 shrink-0 opacity-75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-            ))
-          }
-        </div>
-
-        <div class="border border-navy-900/15 bg-white p-6" aria-live="polite">
-          {
-            tradeCorridors.map((corridor, idx) => (
-              <div
-                data-corridor-panel={corridor.id}
-                class:list={[idx === 0 ? 'block' : 'hidden']}
-              >
-                <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
-                  Key Gateway Ports
-                </p>
-                <ul class="mt-3 flex flex-wrap gap-2">
-                  {corridor.ports.map((port) => (
-                    <li class="border border-navy-900/15 bg-ivory-50 px-3 py-1 font-mono text-xs text-navy-900">
-                      {port}
-                    </li>
-                  ))}
-                </ul>
-                <p class="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
-                  {corridor.modes}
-                </p>
-                <p class="mt-1.5 text-sm leading-relaxed text-slate-700">{corridor.notes}</p>
+                <h3 class="font-display mt-4 text-2xl font-semibold text-navy-900">
+                  {pillar.title}
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-slate-700">{pillar.summary}</p>
               </div>
-            ))
-          }
-        </div>
+
+              <p class="mt-5 border-t border-navy-900/10 pt-3.5 font-mono text-[11px] text-navy-900">
+                <span class="text-gold-600">Scope:</span> {pillar.buyerParameter}
+              </p>
+            </article>
+          ))
+        }
       </div>
     </div>
   </div>

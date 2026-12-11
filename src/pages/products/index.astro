@@ -1,0 +1,306 @@
+---
+import { Image } from 'astro:assets';
+import { Search, X, ArrowUpRight, Info, RotateCcw } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PremiumButton from '@/components/ui/PremiumButton.astro';
+import { productCategories, products } from '@/data/products';
+import { getProductImage, heroTradeImage } from '@/lib/productImages';
+import { siteConfig } from '@/config/site';
+
+const catalogueSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Agricultural & Food Product Catalogue | SEEU Global Exim',
+      description:
+        'Complete 27-product agricultural and food export catalogue across Fruits, Onions, Vegetables, Spices, Coconut, Rice and Pulses, and Other Products.',
+      url: new URL('/products', siteConfig.siteUrl).toString(),
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: products.length,
+        itemListElement: products.map((product, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: product.name,
+          url: new URL(`/products/${product.slug}`, siteConfig.siteUrl).toString(),
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: new URL('/', siteConfig.siteUrl).toString(),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Products',
+          item: new URL('/products', siteConfig.siteUrl).toString(),
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Product Catalogue (27 Export Items) | SEEU Global Exim"
+  description="Browse all 27 SEEU Global Exim agricultural and food export items across 7 categories: Fruits, Onions, Vegetables, Spices, Coconut, Rice and Pulses, and Eggs."
+  canonicalPath="/products"
+  transparentHeader={false}
+  includePreloader={false}
+  ogImage={heroTradeImage.src}
+  schema={catalogueSchema}
+>
+  <section class="border-b border-navy-900/10 bg-navy-950 py-14 text-ivory-50 lg:py-20">
+    <div class="container-editorial">
+      <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ivory-100/70">
+        <a href="/" class="hover:text-gold-400">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-gold-400">Products</span>
+      </nav>
+
+      <div class="grid items-end gap-8 lg:grid-cols-12" data-detail-hero>
+        <div class="lg:col-span-8">
+          <p class="eyebrow-rule text-gold-400">
+            Authorised Trade Directory · {productCategories.length} Categories · {products.length} Products
+          </p>
+          <h1 class="font-display mt-4 text-[clamp(2.25rem,4.3vw,3.9rem)] font-semibold leading-[1.06] text-ivory-50">
+            Agricultural &amp; Food Product Catalogue
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/80 sm:text-lg">
+            Browse our full 27-product export scope across Fruits, Onions, Vegetables, Spices,
+            Coconut, Rice and Pulses, and Eggs. Open any item to review enquiry guidance before
+            requesting a quotation.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 lg:text-right">
+          <PremiumButton href="/#contact" variant="gold" size="lg" icon="arrow-right">
+            Request Custom Quotation
+          </PremiumButton>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad bg-ivory-50" data-catalogue-root>
+    <div class="container-editorial">
+      <!-- Category Tabs & Search Controls -->
+      <div class="border border-navy-900/15 bg-white p-5 sm:p-7">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="relative flex-1 lg:max-w-md">
+            <label for="catalogue-search-input" class="sr-only">
+              Search products by name, category, or botanical note
+            </label>
+            <Search
+              class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+            <input
+              id="catalogue-search-input"
+              data-catalogue-search
+              type="search"
+              placeholder="Search products (e.g. Basmati, Cardamom, Onions)..."
+              autocomplete="off"
+              class="w-full rounded-sm border border-navy-900/20 bg-ivory-50 py-2.5 pr-10 pl-10 text-sm text-navy-900 transition-colors placeholder:text-slate-500/75 focus:border-navy-900 focus:bg-white focus:outline-none"
+            />
+            <button
+              type="button"
+              data-catalogue-search-clear
+              aria-label="Clear search query"
+              class="hidden absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-1 text-slate-500 hover:text-navy-900"
+            >
+              <X class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span
+              data-catalogue-count
+              aria-live="polite"
+              class="inline-flex items-center border border-navy-900/15 bg-ivory-50 px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-navy-900"
+            >
+              Showing {products.length} of {products.length} products
+            </span>
+          </div>
+        </div>
+
+        <div
+          class="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-900/10 pt-5"
+          role="tablist"
+          aria-label="Filter products by category"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-catalogue-category="all"
+            class="catalogue-cat-btn min-h-[38px] rounded-sm border border-navy-900 bg-navy-900 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-ivory-50 transition-colors"
+          >
+            All ({products.length})
+          </button>
+          {
+            productCategories.map((cat) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-catalogue-category={cat.slug}
+                class="catalogue-cat-btn min-h-[38px] rounded-sm border border-navy-900/15 bg-ivory-50 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-gold-600"
+              >
+                {cat.title} ({cat.productCount})
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Category & Representation Notices -->
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="flex items-start gap-3 border border-navy-900/10 bg-white px-5 py-4 text-xs leading-relaxed text-slate-700">
+          <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+          <p>
+            <strong class="font-semibold text-navy-900">Category Note — Chickpeas:</strong>{' '}
+            Chickpeas (<em>Cicer arietinum</em>) are botanically a dry legume / pulse rather than a
+            cereal rice grain, and are grouped under <strong>Rice and Pulses</strong> for wholesale
+            trade navigation.
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3 border border-navy-900/10 bg-white px-5 py-4 text-xs leading-relaxed text-slate-700">
+          <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+          <p>
+            <strong class="font-semibold text-navy-900">Product Representation:</strong>{' '}
+            Catalogue photography is representative of each trade item. Specific cultivars, size
+            grades, forms, and export packing are confirmed per buyer quotation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        data-catalogue-empty
+        class="mt-10 hidden border border-navy-900/15 bg-white p-10 text-center"
+        role="status"
+      >
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-gold-600">
+          No Matching Products
+        </p>
+        <h2 class="font-display mt-2 text-3xl font-semibold text-navy-900">
+          No catalogue items match your current filter.
+        </h2>
+        <p class="mt-2 text-sm text-slate-700">
+          Reset your category or keyword search to view all {products.length} agricultural and food
+          trade items.
+        </p>
+        <button
+          type="button"
+          data-catalogue-reset
+          class="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-navy-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-50 transition-colors hover:bg-navy-800"
+        >
+          <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Reset Catalogue Filters</span>
+        </button>
+      </div>
+
+      <!-- 27-Product Editorial Grid -->
+      <div
+        data-catalogue-grid
+        class="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {
+          products.map((product) => {
+            const searchHaystack = [
+              product.name,
+              product.categoryLabel,
+              product.summary,
+              product.botanicalNote ?? '',
+            ]
+              .join(' ')
+              .toLowerCase();
+
+            return (
+              <article
+                data-catalogue-card
+                data-category={product.categorySlug}
+                data-search={searchHaystack}
+                class="group flex flex-col justify-between border border-navy-900/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.2)]"
+              >
+                <div>
+                  <a
+                    href={`/products/${product.slug}`}
+                    class="relative block overflow-hidden bg-navy-950"
+                  >
+                    <Image
+                      src={getProductImage(product.slug)}
+                      alt={product.imageAlt}
+                      widths={[400, 640]}
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 420px"
+                      format="webp"
+                      quality={78}
+                      loading="lazy"
+                      decoding="async"
+                      class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <span class="absolute top-3.5 left-3.5 bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-gold-400">
+                      {product.categoryLabel}
+                    </span>
+                    {product.slug === 'chickpeas' && (
+                      <span class="absolute right-3.5 bottom-3.5 bg-ivory-50/95 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-navy-900">
+                        Legume / Pulse
+                      </span>
+                    )}
+                  </a>
+
+                  <div class="p-6">
+                    <h2 class="font-display text-2xl font-semibold text-navy-900">
+                      <a
+                        href={`/products/${product.slug}`}
+                        class="transition-colors group-hover:text-gold-600"
+                      >
+                        {product.name}
+                      </a>
+                    </h2>
+                    <p class="mt-2.5 text-sm leading-relaxed text-slate-700">{product.summary}</p>
+                    {
+                      product.slug === 'chickpeas' && product.botanicalNote && (
+                        <p class="mt-3 border-l-2 border-gold-500 bg-ivory-50 px-3 py-2 text-xs leading-relaxed text-navy-900">
+                          Legume / Pulse (<em>Cicer arietinum</em>) — grouped under Rice and Pulses.
+                        </p>
+                      )
+                    }
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 border-t border-navy-900/10 px-6 py-4">
+                  <a
+                    href={`/products/${product.slug}`}
+                    class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+                  >
+                    <span>Enquiry Guide</span>
+                    <ArrowUpRight
+                      class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <a
+                    href={`/?product=${encodeURIComponent(product.slug)}#contact`}
+                    class="font-mono text-[11px] uppercase tracking-[0.12em] text-gold-600 hover:text-navy-900"
+                  >
+                    Quote &rarr;
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

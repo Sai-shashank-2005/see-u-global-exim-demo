@@ -1,67 +1,72 @@
-# SEEU Global Exim — International Import & Export Website
+# SEEU Global Exim — Agricultural & Food Export Trade Website
 
-> Repository: `see-u-global-exim-demo` — Premium international trade digital platform engineered with **Astro**, **Strict TypeScript**, **Tailwind CSS v4**, **GSAP + ScrollTrigger**, and **Zod**.
+> Repository: `see-u-global-exim-demo` — International B2B agricultural and food export trade website engineered with **Astro 5**, **Strict TypeScript**, **Tailwind CSS v4**, **GSAP + ScrollTrigger**, and **Zod**.
 
 ## Overview
 
-SEEU Global Exim is built around the company's official shipping-container vector mark (`Final-SEEU-Global.svg`), combining Midnight Navy (`#002147`), Champagne Gold (`#B59A70` / `#D2B48C`), and Warm Ivory (`#FBF9F5`) across a conversion-focused multi-page international buyer experience.
+SEEU Global Exim is built around the company's official shipping-container vector mark (`Final-SEEU-Global.svg`), combining Midnight Navy (`#002147`), Champagne Gold (`#B59A70` / `#D2B48C`), and Warm Ivory (`#FBF9F5`) across a multi-page B2B agricultural trade directory and enquiry workflow.
+
+All unverified business particulars (email, phone, WhatsApp, office address, trade-desk hours, registration numbers, product grades, and export ports) are intentionally omitted or isolated behind environment configuration until confirmed by the business owner (see [docs/BUSINESS_INFORMATION_REQUIRED.md](docs/BUSINESS_INFORMATION_REQUIRED.md)).
 
 ## Screenshots
 
 | Desktop Hero (`1440x900`) | Mobile Hero (`390x844`) |
 |---|---|
-| ![SEEU Global Exim Desktop Hero](docs/screenshots/desktop-hero.png) | ![SEEU Global Exim Mobile Hero](docs/screenshots/mobile-hero.png) |
+| ![SEEU Global Exim Desktop Hero](docs/screenshots/v2-desktop-hero.png) | ![SEEU Global Exim Mobile Hero](docs/screenshots/v2-mobile-hero.png) |
 
-| Products & Trade Divisions | Global Freight Corridors |
+| 7-Category Product Showcase | 27-Item Product Catalogue |
 |---|---|
-| ![Products Showcase](docs/screenshots/section-products.png) | ![Global Freight Corridors](docs/screenshots/section-global-reach.png) |
+| ![Products Showcase](docs/screenshots/v2-section-products.png) | ![Full Product Catalogue](docs/screenshots/v2-products-catalogue.png) |
 
 ## Technology Stack
 
-- **Framework:** Astro 5 (`output: 'static'`, Sharp WebP image optimization, `@astrojs/sitemap`)
-- **Language:** Strict TypeScript (`astro/tsconfigs/strict`)
+- **Framework:** Astro 5 (`output: 'static'`, `ClientRouter` transitions, Sharp WebP image optimization, `@astrojs/sitemap`)
+- **Language:** Strict TypeScript (`astro/tsconfigs/strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`)
 - **Styling:** Tailwind CSS v4 + centralized CSS design tokens + self-hosted `@fontsource` fonts (`Cormorant Garamond`, `Plus Jakarta Sans`, `JetBrains Mono`)
-- **Motion:** GSAP + ScrollTrigger (session-aware branded preloader, hero reveal, image curtain, scrubbed 8-stage workflow rail, `prefers-reduced-motion` support)
+- **Motion:** Modular GSAP + ScrollTrigger (`src/scripts/motion/`) with session-aware preloader, hero reveal, image curtain, scrubbed 6-stage workflow rail, and `prefers-reduced-motion` support
 - **Validation & Icons:** Zod + `@lucide/astro`
 - **QA & Auditing:** Node Test Runner, Playwright, `@axe-core/playwright`, ESLint, Lighthouse
 
 ## Key Features
 
-- Official `Final-SEEU-Global.svg` logo rendered cleanly across light and dark surfaces (`BrandLogo.astro`)
-- Slim upper trade-desk contact strip + transparent-to-solid sticky navbar + accessible mobile drawer
-- Cinematic image-led maritime hero with directional Midnight Navy gradient scrim
-- Trust & governance strip, editorial About section, asymmetric Products Showcase, and dedicated `/products/[slug]` specification dossier routes
-- Layered Capabilities section, 8-stage animated Operational Process timeline, and interactive Global Reach freight corridor map
-- Zod-validated Buyer RFQ Enquiry Form with honest submission abstraction (`PUBLIC_ENQUIRY_ENDPOINT` + structured `mailto:` / clipboard / optional WhatsApp handoff)
-- Centralized placeholder configuration (`src/config/site.ts`, `src/data/`) with zero fabricated claims
+- Official `Final-SEEU-Global.svg` logo rendered across light and dark surfaces (`BrandLogo.astro`)
+- Slim upper trade-desk bar + sticky transparent-to-solid navbar + accessible focus-trapped mobile drawer
+- Cinematic maritime hero with trade-scope panel linking directly into the 7 product categories
+- **7 Agricultural & Food Categories / 27 Supplied Products:** Fruits (2), Onions (1), Vegetables (5), Spices (10), Coconut (1), Rice and Pulses (7, noting Chickpeas as a legume/pulse), and Other Products (1 — Eggs)
+- Interactive `/products` catalogue with live keyword search, category tabs, and `?category=` URL synchronization
+- Dedicated `/products/[slug]` enquiry guide pages for all 27 items with `/?product=<slug>#contact` RFQ prefill
+- 5 Trade Coordination Pillars, 6-stage Proposed Enquiry Workflow, and Buyer-Nominated Destination Trade Readiness
+- Zod-validated Buyer RFQ Enquiry Form supporting `PUBLIC_ENQUIRY_ENDPOINT` delivery or honest structured RFQ brief copy / optional `mailto:` and WhatsApp handoff when unconfigured
 
 ## Project Structure
 
 ```text
-├── Final-SEEU-Global.svg     # Official brand vector asset (preserved)
-├── docs/                     # Audit, Content Inventory, Design System, Architecture, QA & Readiness docs
-├── public/                   # favicon.svg, robots.txt
+├── Final-SEEU-Global.svg         # Official brand vector asset (preserved)
+├── docs/                         # Architecture, business gap register, QA & implementation reports
+├── public/                       # favicon.svg, robots.txt
 ├── src/
-│   ├── assets/images/        # Local commercial photography optimized via Sharp
-│   ├── components/           # Modular Astro UI components
-│   ├── config/site.ts        # Environment-backed site & contact configuration
-│   ├── data/                 # Trust, Products, Capabilities, Process, Global Reach data
-│   ├── layouts/              # BaseLayout.astro (SEO, JSON-LD, fonts, preloader)
-│   ├── lib/enquiry.ts        # Zod RFQ schema & submission abstraction
-│   ├── pages/                # /, /products/[slug], /privacy, /terms, /404
-│   ├── scripts/motion.ts     # GSAP, navigation, corridor tabs, and form logic
-│   └── styles/global.css     # Design tokens & base typography
-└── tests/                    # Unit & Playwright E2E + axe-core tests
+│   ├── assets/images/products/   # 30 Sharp-optimized WebP agricultural & trade assets
+│   ├── components/               # Modular .astro UI sections and primitives
+│   ├── config/site.ts            # Environment-backed site & contact configuration
+│   ├── data/                     # Products (27 items / 7 categories), trust, capabilities, process, global reach
+│   ├── layouts/BaseLayout.astro  # Shared SEO, fonts, JSON-LD, chrome, preloader, ClientRouter
+│   ├── lib/
+│   │   ├── enquiry.ts            # Zod RFQ schema, product prefill resolver & submission handler
+│   │   └── productImages.ts      # Static WebP asset mappings for all 27 products & categories
+│   ├── pages/                    # /, /products, /products/[slug] (x27), /privacy, /terms, /404
+│   ├── scripts/motion/           # Modular GSAP, navigation, interactive filters, transitions
+│   └── styles/global.css         # Design tokens & base typography
+└── tests/                        # Unit tests (node:test) & Playwright E2E + axe-core suite
 ```
 
 ## Installation & Commands
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev          # Start local dev server
 pnpm typecheck    # Run astro check && tsc --noEmit
 pnpm lint         # Run ESLint
-pnpm build        # Build static output in dist/
+pnpm build        # Build 32 static routes & optimized WebP assets in dist/
 pnpm preview      # Preview production build
 pnpm test:e2e     # Run Playwright + axe-core QA suite
 node --test tests/unit/enquiry.test.ts
@@ -69,15 +74,17 @@ node --test tests/unit/enquiry.test.ts
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and configure verified production values:
+Copy `.env.example` to `.env` and populate only verified business details:
 
-- `PUBLIC_SITE_URL` — Canonical site URL
-- `PUBLIC_CONTACT_EMAIL` — Verified trade desk email
-- `PUBLIC_CONTACT_PHONE` — Verified international phone line (optional)
-- `PUBLIC_WHATSAPP_NUMBER` — Verified WhatsApp number for direct buyer chat (optional)
-- `PUBLIC_OFFICE_ADDRESS` — Verified corporate/warehouse address
-- `PUBLIC_ENQUIRY_ENDPOINT` — Backend RFQ endpoint URL (optional; structured email/brief handoff activates automatically when omitted)
+- `PUBLIC_SITE_URL` — Verified canonical production URL (defaults provisionally to `https://seeuglobalexim.com` when unset)
+- `PUBLIC_CONTACT_EMAIL` — Verified trade-desk email address (`null` / hidden when unset)
+- `PUBLIC_CONTACT_PHONE` — Verified international phone line (`null` / hidden when unset)
+- `PUBLIC_WHATSAPP_NUMBER` — Verified WhatsApp business number (`null` / hidden when unset)
+- `PUBLIC_OFFICE_ADDRESS` — Verified registered office address (`null` / marked pending when unset)
+- `PUBLIC_TRADE_DESK_HOURS` — Verified trade-desk hours & time zone (`null` / hidden when unset)
+- `PUBLIC_LINKEDIN_URL` — Verified official LinkedIn profile URL (`null` / omitted when unset)
+- `PUBLIC_ENQUIRY_ENDPOINT` — Backend RFQ POST endpoint URL (activates structured brief handoff when unset)
 
 ## Deployment
 
-Configured for zero-config Vercel static deployment via `vercel.json` with production security headers. See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) and [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
+Configured for static deployment via `vercel.json` (with security headers) and `wrangler.jsonc`. See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) and [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).

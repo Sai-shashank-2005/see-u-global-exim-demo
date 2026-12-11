@@ -1,4 +1,46 @@
 import { z } from 'zod';
+import {
+  productCategories,
+  products,
+  type ProductCategorySlug,
+  type ProductSlug,
+} from '../data/products.ts';
+
+export interface EnquiryProductGroup {
+  readonly categorySlug: ProductCategorySlug;
+  readonly categoryTitle: string;
+  readonly items: ReadonlyArray<{
+    readonly slug: ProductSlug;
+    readonly name: string;
+  }>;
+}
+
+/**
+ * Grouped catalog options covering all 7 agri-food categories and 27 supplied products
+ * for use in enquiry selects and URL query preselection (?product= / ?division=).
+ */
+export const enquiryProductGroups: ReadonlyArray<EnquiryProductGroup> = productCategories.map(
+  (category) => ({
+    categorySlug: category.slug,
+    categoryTitle: category.title,
+    items: products
+      .filter((product) => product.categorySlug === category.slug)
+      .map((product) => ({
+        slug: product.slug,
+        name: product.name,
+      })),
+  }),
+);
+
+export const CUSTOM_MULTI_PRODUCT_OPTION = 'Custom Multi-Product Enquiry';
+
+export const enquiryIncotermOptions = [
+  'To Be Discussed',
+  'FOB',
+  'CIF',
+  'CFR',
+  'EXW',
+] as const;
 
 export const enquirySchema = z.object({
   fullName: z.string().trim().min(2, 'Please enter your full name (at least 2 characters).').max(120),
@@ -18,28 +60,35 @@ export const enquirySchema = z.object({
   productDivision: z
     .string()
     .trim()
-    .min(2, 'Please select a product or trade division.')
+    .min(2, 'Please select a product or category.')
     .max(120),
+  productInterest: z
+    .string()
+    .trim()
+    .max(160)
+    .optional()
+    .transform((v) => v ?? ''),
   estimatedQuantity: z
     .string()
     .trim()
-    .min(1, 'Please indicate an estimated volume or container load.')
+    .min(1, 'Please indicate an estimated order quantity or volume.')
     .max(120),
   destinationPort: z
     .string()
     .trim()
     .min(2, 'Please specify the destination port or city.')
     .max(140),
-  incoterm: z.enum(['FOB', 'CIF', 'CFR', 'EXW', 'To Be Discussed']),
+  incoterm: z.enum(enquiryIncotermOptions),
   message: z
     .string()
     .trim()
-    .min(10, 'Please include brief product specifications or packaging requirements (at least 10 characters).')
+    .min(10, 'Please include product form, grade, or packaging notes (at least 10 characters).')
     .max(3000),
   website: z.string().max(0, 'Automated submission rejected.').optional().default(''),
 });
 
-export type EnquiryPayload = z.infer<typeof enquirySchema>;
+export type EnquiryPayload = z.input<typeof enquirySchema>;
+export type ParsedEnquiryPayload = z.output<typeof enquirySchema>;
 
 export type EnquirySubmitResult =
   | {
@@ -50,7 +99,7 @@ export type EnquirySubmitResult =
   | {
       status: 'handoff_required';
       formattedBrief: string;
-      mailtoHref: string;
+      mailtoHref: string | null;
       whatsappHref: string | null;
       message: string;
     }
@@ -59,8 +108,37 @@ export type EnquirySubmitResult =
       message: string;
     };
 
+/**
+ * Resolves a ?product= or ?division= URL query parameter against known product slugs,
+ * product names, category slugs, or category titles.
+ */
+export function resolveEnquiryProductValue(rawQuery: string | null): string | null {
+  const normalized = rawQuery?.trim();
+  if (!normalized) return null;
+
+  const lower = normalized.toLowerCase();
+  const matchedProduct = products.find(
+    (p) => p.slug.toLowerCase() === lower || p.name.toLowerCase() === lower,
+  );
+  if (matchedProduct) return matchedProduct.name;
+
+  const matchedCategory = productCategories.find(
+    (c) => c.slug.toLowerCase() === lower || c.title.toLowerCase() === lower,
+  );
+  if (matchedCategory) return matchedCategory.title;
+
+  if (lower === CUSTOM_MULTI_PRODUCT_OPTION.toLowerCase()) {
+    return CUSTOM_MULTI_PRODUCT_OPTION;
+  }
+
+  return normalized;
+}
+
 export function formatEnquiryBrief(data: EnquiryPayload): string {
-  return [
+  const selectedProduct = data.productDivision.trim();
+  const extraInterest = data.productInterest?.trim() ?? '';
+
+  const lines = [
     'SEEU GLOBAL EXIM — INTERNATIONAL TRADE ENQUIRY (RFQ)',
     '--------------------------------------------------',
     `Buyer Name:        ${data.fullName}`,
@@ -68,14 +146,23 @@ export function formatEnquiryBrief(data: EnquiryPayload): string {
     `Business Email:    ${data.email}`,
     `Country:           ${data.country}`,
     `Phone / WhatsApp:  ${data.phone || 'Not provided'}`,
-    `Product Division:  ${data.productDivision}`,
+    `Product / Scope:   ${selectedProduct}`,
+  ];
+
+  if (extraInterest && extraInterest !== selectedProduct) {
+    lines.push(`Product Interest:  ${extraInterest}`);
+  }
+
+  lines.push(
     `Estimated Volume:  ${data.estimatedQuantity}`,
     `Destination Port:  ${data.destinationPort}`,
     `Preferred Term:    ${data.incoterm}`,
     '',
     'Specifications & Notes:',
     data.message,
-  ].join('\n');
+  );
+
+  return lines.join('\n');
 }
 
 const DEFAULT_ENQUIRY_TIMEOUT_MS = 12000;
@@ -84,7 +171,7 @@ export async function submitEnquiry(
   payload: EnquiryPayload,
   options: {
     endpoint: string | null;
-    recipientEmail: string;
+    recipientEmail: string | null;
     whatsappNumber: string | null;
     signal?: AbortSignal | undefined;
     timeoutMs?: number | undefined;
@@ -138,14 +225,14 @@ export async function submitEnquiry(
       if (!response.ok) {
         return {
           status: 'error',
-          message: `Enquiry endpoint responded with status ${response.status}. Please retry or use the direct email handoff below.`,
+          message: `Enquiry endpoint responded with status ${response.status}. Please retry or copy your structured RFQ brief below.`,
         };
       }
 
       const json = (await response.json().catch(() => null)) as { referenceId?: string } | null;
       return {
         status: 'delivered',
-        referenceId: json?.referenceId ?? `SEEU-${Date.now().toString(36).toUpperCase()}`,
+        referenceId: json?.referenceId ?? `RFQ-${Date.now().toString(36).toUpperCase()}`,
         message: 'Your export enquiry has been transmitted to the SEEU Global Exim trade desk.',
       };
     } catch {
@@ -153,7 +240,7 @@ export async function submitEnquiry(
         return {
           status: 'error',
           message:
-            'Request timed out while contacting the enquiry endpoint. Please retry or use direct email handoff.',
+            'Request timed out while contacting the enquiry endpoint. Please retry or copy your structured RFQ brief below.',
         };
       }
       if (options.signal?.aborted) {
@@ -165,7 +252,7 @@ export async function submitEnquiry(
       return {
         status: 'error',
         message:
-          'Network error while reaching the configured enquiry endpoint. Please verify connectivity or use direct email handoff.',
+          'Network error while reaching the configured enquiry endpoint. Please verify connectivity or copy your structured RFQ brief below.',
       };
     } finally {
       globalThis.clearTimeout(timeoutId);
@@ -173,11 +260,12 @@ export async function submitEnquiry(
     }
   }
 
+  const cleanRecipient = options.recipientEmail?.trim() ?? '';
   const subject = encodeURIComponent(
-    `Export RFQ: ${data.productDivision} — ${data.companyName} (${data.country})`,
+    `Export Enquiry: ${data.productDivision} — ${data.companyName} (${data.country})`,
   );
   const body = encodeURIComponent(brief);
-  const mailtoHref = `mailto:${options.recipientEmail}?subject=${subject}&body=${body}`;
+  const mailtoHref = cleanRecipient ? `mailto:${cleanRecipient}?subject=${subject}&body=${body}` : null;
   const cleanWa = options.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
   const whatsappHref = cleanWa ? `https://wa.me/${cleanWa}?text=${body}` : null;
 
@@ -186,7 +274,8 @@ export async function submitEnquiry(
     formattedBrief: brief,
     mailtoHref,
     whatsappHref,
-    message:
-      'Your RFQ specifications passed validation. Direct automated SMTP transport is awaiting production backend configuration (PUBLIC_ENQUIRY_ENDPOINT) — dispatch your formatted RFQ immediately via your email client or copy the structured brief below.',
+    message: mailtoHref
+      ? 'Your trade enquiry passed validation. Automated backend transport is awaiting configuration — send your formatted brief via your email client or copy it below.'
+      : 'Your trade enquiry passed validation. Direct email and backend transport are awaiting final business-owner configuration — please copy the structured enquiry brief below.',
   };
 }

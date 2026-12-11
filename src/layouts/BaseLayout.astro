@@ -20,6 +20,7 @@ import MobileNavigation from '@/components/MobileNavigation.astro';
 import Footer from '@/components/Footer.astro';
 import BackToTop from '@/components/BackToTop.astro';
 import { siteConfig } from '@/config/site';
+import { heroTradeImage } from '@/lib/productImages';
 
 interface Props {
   title: string;
@@ -27,6 +28,8 @@ interface Props {
   canonicalPath?: string;
   transparentHeader?: boolean;
   includePreloader?: boolean;
+  ogImage?: string;
+  noindex?: boolean;
   schema?: Record<string, unknown>;
 }
 
@@ -36,10 +39,13 @@ const {
   canonicalPath = '/',
   transparentHeader = false,
   includePreloader = false,
+  ogImage = heroTradeImage.src,
+  noindex = false,
   schema,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
+const resolvedOgImage = new URL(ogImage, siteConfig.siteUrl).toString();
 
 const orgSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -47,7 +53,7 @@ const orgSchema: Record<string, unknown> = {
   name: siteConfig.legalName,
   url: siteConfig.siteUrl,
   description: siteConfig.tagline,
-  email: siteConfig.contact.email,
+  ...(siteConfig.contact.email ? { email: siteConfig.contact.email } : {}),
 };
 ---
 
@@ -58,6 +64,7 @@ const orgSchema: Record<string, unknown> = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#002147" />
@@ -68,21 +75,23 @@ const orgSchema: Record<string, unknown> = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={siteConfig.brandName} />
+    <meta property="og:image" content={resolvedOgImage} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
 
     <ClientRouter fallback="swap" />
 
     <!-- Set pre-paint motion & preloader state before body renders to prevent FOUC -->
     <script is:inline>
       (function () {
-        var root = document.documentElement;
+        const root = document.documentElement;
         root.classList.add('seeu-js');
         try {
-          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           if (reduced) {
             root.classList.add('seeu-reduced-motion', 'seeu-skip-preloader');
           } else if (sessionStorage.getItem('seeu_intro_seen') === '1') {

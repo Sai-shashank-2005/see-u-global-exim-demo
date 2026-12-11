@@ -1,3 +1,8 @@
+/**
+ * Factual trade-enquiry commitments for SEEU Global Exim.
+ * Intentionally avoids unverified regulatory, certification, facility, or volume claims.
+ */
+
 export interface TrustPillar {
   readonly id: string;
   readonly code: string;
@@ -8,31 +13,31 @@ export interface TrustPillar {
 
 export const trustPillars: ReadonlyArray<TrustPillar> = [
   {
-    id: 'container-logistics',
-    code: 'FCL / LCL',
-    label: 'Containerized Ocean & Air Freight',
-    detail: '20ft, 40ft & High-Cube coordination',
-    icon: 'ship',
+    id: 'product-scope',
+    code: '07 CATEGORIES',
+    label: 'Authoritative Product Scope',
+    detail: '27 agricultural & food items across Fruits, Onions, Vegetables, Spices, Coconut, Rice & Pulses, and Eggs',
+    icon: 'globe',
   },
   {
-    id: 'quality-inspection',
-    code: 'QC PROTOCOL',
-    label: 'Pre-Shipment Quality Verification',
-    detail: 'Batch-level inspection prior to dispatch',
+    id: 'enquiry-alignment',
+    code: 'DIRECT ENQUIRY',
+    label: 'Direct Enquiry Alignment',
+    detail: 'Product form, grade expectations, volume, and packing confirmed directly per buyer request',
     icon: 'shield-check',
   },
   {
-    id: 'export-docs',
-    code: 'COMPLIANCE',
-    label: 'Full Export Documentation',
-    detail: 'CI, PL, COO, Bill of Lading & Phytosanitary',
+    id: 'documentation-readiness',
+    code: 'DOCUMENTATION',
+    label: 'Transparent Documentation Readiness',
+    detail: 'Commercial and destination-specific export paperwork aligned prior to order confirmation',
     icon: 'file-check',
   },
   {
-    id: 'incoterms',
-    code: 'INCOTERMS 2020',
-    label: 'Flexible Global Trade Terms',
-    detail: 'FOB, CIF, CFR & EXW trade structures',
-    icon: 'globe',
+    id: 'dispatch-readiness',
+    code: 'DISPATCH SCOPE',
+    label: 'Buyer-Nominated Port Coordination',
+    detail: 'Quotation, scheduling, and dispatch parameters structured around buyer-specified destinations',
+    icon: 'ship',
   },
 ];

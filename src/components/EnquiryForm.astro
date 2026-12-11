@@ -1,14 +1,18 @@
 ---
-import { Mail, MessageSquare, Copy } from '@lucide/astro';
+import { Mail, MessageSquare, Copy, Info } from '@lucide/astro';
 import SectionHeading from './ui/SectionHeading.astro';
 import PremiumButton from './ui/PremiumButton.astro';
 import { siteConfig } from '@/config/site';
-import { productDivisions } from '@/data/products';
+import {
+  enquiryProductGroups,
+  enquiryIncotermOptions,
+  CUSTOM_MULTI_PRODUCT_OPTION,
+} from '@/lib/enquiry';
 
 const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
 const defaultWhatsappUrl = cleanWhatsapp
   ? `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-      'Hello SEEU Global Exim Trade Desk, I would like to request an export quotation.',
+      'Hello SEEU Global Exim Trade Desk, I would like to request an agricultural product quotation.',
     )}`
   : null;
 ---
@@ -19,37 +23,54 @@ const defaultWhatsappUrl = cleanWhatsapp
       <div class="lg:col-span-5" data-reveal-contact-info>
         <SectionHeading
           eyebrow="International Buyer Enquiry"
-          title="Request a tailored export quotation."
-          description="Share your target product division, approximate container load, and destination port. Our trade desk responds with grading specifications, packaging options, and FOB/CIF terms."
+          title="Request a tailored product quotation."
+          description="Share your target agricultural or food product, estimated quantity, and destination port or city. Specifications, packaging format, and commercial terms are confirmed directly upon enquiry."
         />
 
         <div class="mt-8 space-y-5 border-t border-navy-900/10 pt-7">
           <div>
             <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
-              Trade Desk Email
+              Trade Desk Contact
             </p>
-            <a
-              href={`mailto:${siteConfig.contact.email}`}
-              class="link-editorial mt-1 text-base font-semibold text-navy-900 hover:text-gold-600"
-            >
-              <Mail class="h-4 w-4 text-gold-600" aria-hidden="true" />
-              <span>{siteConfig.contact.email}</span>
-            </a>
+            {
+              siteConfig.contact.email ? (
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  class="link-editorial mt-1 text-base font-semibold text-navy-900 hover:text-gold-600"
+                >
+                  <Mail class="h-4 w-4 text-gold-600" aria-hidden="true" />
+                  <span>{siteConfig.contact.email}</span>
+                </a>
+              ) : (
+                <p class="mt-1 flex items-center gap-2 text-sm font-medium text-navy-900">
+                  <Info class="h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+                  <span>Enquiry Desk Open Online — Direct email awaiting confirmation</span>
+                </p>
+              )
+            }
           </div>
 
-          <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
-              Operating Hours
-            </p>
-            <p class="mt-1 text-sm text-slate-700">{siteConfig.tradeDeskHours}</p>
-          </div>
+          {
+            siteConfig.tradeDeskHours && (
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
+                  Operating Hours
+                </p>
+                <p class="mt-1 text-sm text-slate-700">{siteConfig.tradeDeskHours}</p>
+              </div>
+            )
+          }
 
-          <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
-              Registered Office
-            </p>
-            <p class="mt-1 text-sm text-slate-700">{siteConfig.contact.officeAddress}</p>
-          </div>
+          {
+            siteConfig.contact.officeAddress && (
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">
+                  Registered Office
+                </p>
+                <p class="mt-1 text-sm text-slate-700">{siteConfig.contact.officeAddress}</p>
+              </div>
+            )
+          }
 
           {
             defaultWhatsappUrl ? (
@@ -69,8 +90,8 @@ const defaultWhatsappUrl = cleanWhatsapp
                 <span class="font-mono uppercase tracking-[0.12em] text-navy-900">
                   Trade Desk Protocol:
                 </span>{' '}
-                Quotations are issued with target HS classification, export packaging format, and
-                FOB / CIF / CFR terms upon RFQ validation.
+                Submitting this form validates your buyer specifications and prepares a structured
+                RFQ brief covering product selection, quantity, and destination requirements.
               </div>
             )
           }
@@ -82,7 +103,7 @@ const defaultWhatsappUrl = cleanWhatsapp
           id="seeu-enquiry-form"
           novalidate
           data-endpoint={siteConfig.enquiry.endpoint ?? ''}
-          data-recipient={siteConfig.contact.email}
+          data-recipient={siteConfig.contact.email ?? ''}
           data-whatsapp={siteConfig.contact.whatsappNumber ?? ''}
           class="border border-navy-900/15 bg-ivory-50 p-6 shadow-[0_24px_50px_-32px_rgba(0,21,46,0.2)] sm:p-9"
         >
@@ -102,7 +123,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="text"
                 required
                 autocomplete="name"
-                placeholder="e.g. Arjun Menon"
+                placeholder="Your full name"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
@@ -117,7 +138,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="text"
                 required
                 autocomplete="organization"
-                placeholder="e.g. Meridian Foods Trading LLC"
+                placeholder="Your company or trading organization"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
@@ -132,7 +153,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="email"
                 required
                 autocomplete="email"
-                placeholder="procurement@company.com"
+                placeholder="buyer@company.example"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
@@ -147,7 +168,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 type="text"
                 required
                 autocomplete="country-name"
-                placeholder="e.g. United Arab Emirates"
+                placeholder="Importing country"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
@@ -161,14 +182,14 @@ const defaultWhatsappUrl = cleanWhatsapp
                 name="phone"
                 type="tel"
                 autocomplete="tel"
-                placeholder="+971 50 000 0000"
+                placeholder="+[Code] [Number]"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
 
             <div>
               <label for="rfq-productDivision" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
-                Product / Trade Division <span class="text-gold-600">*</span>
+                Product / Category <span class="text-gold-600">*</span>
               </label>
               <select
                 id="rfq-productDivision"
@@ -176,26 +197,33 @@ const defaultWhatsappUrl = cleanWhatsapp
                 required
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors focus:border-navy-900 focus:outline-none"
               >
-                <option value="">Select a trade division</option>
+                <option value="">Select a product or category</option>
                 {
-                  productDivisions.map((div) => (
-                    <option value={div.title}>{div.title}</option>
+                  enquiryProductGroups.map((group) => (
+                    <optgroup label={group.categoryTitle}>
+                      <option value={group.categoryTitle}>
+                        {group.categoryTitle} (Category Enquiry)
+                      </option>
+                      {group.items.map((item) => (
+                        <option value={item.name}>{item.name}</option>
+                      ))}
+                    </optgroup>
                   ))
                 }
-                <option value="Custom Multi-Product Sourcing">Custom Multi-Product Sourcing</option>
+                <option value={CUSTOM_MULTI_PRODUCT_OPTION}>{CUSTOM_MULTI_PRODUCT_OPTION}</option>
               </select>
             </div>
 
             <div>
               <label for="rfq-estimatedQuantity" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
-                Estimated Volume / Container <span class="text-gold-600">*</span>
+                Estimated Order Quantity <span class="text-gold-600">*</span>
               </label>
               <input
                 id="rfq-estimatedQuantity"
                 name="estimatedQuantity"
                 type="text"
                 required
-                placeholder="e.g. 1x 20ft FCL / 12 MT"
+                placeholder="e.g. Sample trial, 5 MT, or container load"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
@@ -209,7 +237,7 @@ const defaultWhatsappUrl = cleanWhatsapp
                 name="destinationPort"
                 type="text"
                 required
-                placeholder="e.g. Port of Jebel Ali"
+                placeholder="Target port, airport, or city"
                 class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
               />
             </div>
@@ -217,31 +245,31 @@ const defaultWhatsappUrl = cleanWhatsapp
 
           <div class="mt-5">
             <label for="rfq-incoterm" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
-              Preferred Incoterms® 2020
+              Preferred Delivery Term
             </label>
             <select
               id="rfq-incoterm"
               name="incoterm"
               class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors focus:border-navy-900 focus:outline-none sm:w-1/2"
             >
-              <option value="CIF">CIF (Cost, Insurance &amp; Freight)</option>
-              <option value="FOB">FOB (Free On Board)</option>
-              <option value="CFR">CFR (Cost and Freight)</option>
-              <option value="EXW">EXW (Ex Works)</option>
-              <option value="To Be Discussed">To Be Discussed</option>
+              {
+                enquiryIncotermOptions.map((term) => (
+                  <option value={term}>{term}</option>
+                ))
+              }
             </select>
           </div>
 
           <div class="mt-5">
             <label for="rfq-message" class="block text-xs font-semibold uppercase tracking-[0.12em] text-navy-900">
-              Specifications, Grade &amp; Packaging Notes <span class="text-gold-600">*</span>
+              Product Form, Grade &amp; Packaging Notes <span class="text-gold-600">*</span>
             </label>
             <textarea
               id="rfq-message"
               name="message"
               rows={4}
               required
-              placeholder="Include required grade, HS code if known, packaging format (e.g. 25kg PP bags / palletized), and target shipment window..."
+              placeholder="Include desired product form (fresh, dried, whole, or ground), variety or grading expectations, preferred pack weight, and target shipment window..."
               class="mt-2 w-full rounded-sm border border-navy-900/20 bg-white px-4 py-3 text-sm text-navy-900 transition-colors placeholder:text-slate-500/60 focus:border-navy-900 focus:outline-none"
             ></textarea>
           </div>
@@ -255,7 +283,7 @@ const defaultWhatsappUrl = cleanWhatsapp
             <a
               id="rfq-mailto-btn"
               href="#"
-              class="btn-premium inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-navy-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-50 hover:bg-navy-800"
+              class="btn-premium hidden min-h-[42px] items-center gap-2 rounded-sm bg-navy-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory-50 hover:bg-navy-800"
             >
               <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
               <span>Open Email Client with RFQ</span>
@@ -284,7 +312,8 @@ const defaultWhatsappUrl = cleanWhatsapp
 
           <div class="mt-7 flex flex-wrap items-center justify-between gap-4">
             <p class="text-xs text-slate-500">
-              All fields marked <span class="text-gold-600">*</span> are required for Proforma preparation.
+              All fields marked <span class="text-gold-600">*</span> are required to prepare your
+              trade enquiry brief.
             </p>
             <PremiumButton id="rfq-submit-btn" type="submit" variant="navy" size="lg" icon="arrow-right">
               Submit Export Enquiry

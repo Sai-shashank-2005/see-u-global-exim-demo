@@ -5,3 +5,9 @@ allowBuilds:
   esbuild: true
   sharp: false
   workerd: true
+
+publicHoistPattern:
+  - '*eslint*'
+  - '*prettier*'
+  - '@eslint/js'
+  - 'sharp'

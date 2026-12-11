@@ -41,7 +41,8 @@ const currentPath = Astro.url.pathname;
       {
         siteConfig.navigation.map((item) => {
           const isProductsActive =
-            item.sectionId === 'products' && currentPath.startsWith('/products/');
+            item.sectionId === 'products' &&
+            (currentPath === '/products' || currentPath.startsWith('/products/'));
           return (
             <a
               href={item.href}

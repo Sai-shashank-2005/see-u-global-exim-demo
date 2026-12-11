@@ -1,4 +1,9 @@
-import { enquirySchema, submitEnquiry, type EnquiryPayload } from '@/lib/enquiry';
+import {
+  enquirySchema,
+  resolveEnquiryProductValue,
+  submitEnquiry,
+  type EnquiryPayload,
+} from '@/lib/enquiry';
 import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './tokens';
 
 const interactiveCleanups: Array<() => void> = [];
@@ -100,6 +105,8 @@ function initCapabilityTabs(): void {
   );
   const codeEl = document.querySelector<HTMLElement>('[data-cap-active-code]');
   const titleEl = document.querySelector<HTMLElement>('[data-cap-active-title]');
+  const scopeEl = document.querySelector<HTMLElement>('[data-cap-active-scope]');
+  const noteEl = document.querySelector<HTMLElement>('[data-cap-active-note]');
   const listEl = document.querySelector<HTMLElement>('[data-cap-active-deliverables]');
 
   if (!triggers.length || !codeEl || !titleEl || !listEl) return;
@@ -109,17 +116,21 @@ function initCapabilityTabs(): void {
       const active = t === btn;
       t.setAttribute('aria-selected', active ? 'true' : 'false');
       t.classList.toggle('border-gold-400/75', active);
-      t.classList.toggle('bg-navy-900/85', active);
+      t.classList.toggle('bg-navy-900/90', active);
       t.classList.toggle('border-white/10', !active);
-      t.classList.toggle('bg-navy-900/45', !active);
+      t.classList.toggle('bg-navy-900/65', !active);
     });
 
     const code = btn.dataset.capTrigger ?? '01';
     const title = btn.dataset.capTitle ?? '';
+    const scope = btn.dataset.capScope ?? '';
+    const note = btn.dataset.capNote ?? '';
     const deliverables = parseDeliverables(btn.dataset.capDeliverables);
 
     codeEl.textContent = `PILLAR ${code}`;
     titleEl.textContent = title;
+    if (scopeEl && scope) scopeEl.textContent = scope;
+    if (noteEl && note) noteEl.textContent = note;
     listEl.replaceChildren();
 
     deliverables.forEach((item) => {
@@ -209,118 +220,126 @@ function initProcessSelector(): void {
   });
 }
 
-function initCorridorTabs(): void {
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-corridor-tab]'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-corridor-panel]'));
-  const arcs = Array.from(document.querySelectorAll<SVGGElement>('[data-corridor-arc]'));
+function initProductCatalogueFilter(): void {
+  const root = document.querySelector<HTMLElement>('[data-catalogue-root]');
+  if (!root) return;
 
-  if (!tabs.length) return;
+  const buttons = Array.from(
+    root.querySelectorAll<HTMLButtonElement>('[data-catalogue-category]'),
+  );
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-catalogue-card]'));
+  const searchInput = root.querySelector<HTMLInputElement>('[data-catalogue-search]');
+  const clearSearchBtn = root.querySelector<HTMLButtonElement>('[data-catalogue-search-clear]');
+  const countEl = root.querySelector<HTMLElement>('[data-catalogue-count]');
+  const emptyEl = root.querySelector<HTMLElement>('[data-catalogue-empty]');
+  const resetBtn = root.querySelector<HTMLButtonElement>('[data-catalogue-reset]');
 
-  const selectCorridor = (id: string) => {
-    tabs.forEach((tab) => {
-      const active = tab.dataset.corridorTab === id;
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.classList.toggle('bg-navy-900', active);
-      tab.classList.toggle('text-ivory-50', active);
-      tab.classList.toggle('border-navy-900', active);
-      tab.classList.toggle('bg-white', !active);
-      tab.classList.toggle('text-navy-900', !active);
-      tab.classList.toggle('border-navy-900/15', !active);
-    });
+  if (!buttons.length || !cards.length) return;
 
-    panels.forEach((panel) => {
-      const active = panel.dataset.corridorPanel === id;
-      panel.classList.toggle('hidden', !active);
-      panel.classList.toggle('block', active);
-    });
+  const totalCount = cards.length;
+  let activeCategory = 'all';
+  let activeQuery = '';
 
-    arcs.forEach((arcGroup) => {
-      const active = arcGroup.dataset.corridorArc === id;
-      const arcPath = arcGroup.querySelector<SVGPathElement>('.corridor-arc');
-      const node = arcGroup.querySelector<SVGCircleElement>('.corridor-node');
-      if (arcPath) {
-        arcPath.setAttribute('stroke', active ? '#D2B48C' : 'rgba(210,180,140,0.38)');
-        arcPath.setAttribute('stroke-width', active ? '0.75' : '0.38');
-      }
-      if (node) {
-        node.setAttribute('r', active ? '2.1' : '1.4');
-        node.setAttribute('fill', active ? '#D2B48C' : '#FBF9F5');
-      }
-    });
+  const syncCategoryFromUrl = () => {
+    const rawCat = new URLSearchParams(window.location.search).get('category')?.trim() ?? '';
+    const valid = rawCat && buttons.some((b) => b.dataset.catalogueCategory === rawCat);
+    activeCategory = valid ? rawCat : 'all';
   };
 
-  const tabListeners: Array<{ el: HTMLButtonElement; handler: () => void }> = [];
-  tabs.forEach((tab) => {
-    if (tab.dataset.bound === 'true') return;
-    tab.dataset.bound = 'true';
+  const applyFilters = (syncUrl = false) => {
+    const normalizedQuery = activeQuery.trim().toLowerCase();
+
+    buttons.forEach((btn) => {
+      const active = btn.dataset.catalogueCategory === activeCategory;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.classList.toggle('bg-navy-900', active);
+      btn.classList.toggle('border-navy-900', active);
+      btn.classList.toggle('text-ivory-50', active);
+      btn.classList.toggle('bg-ivory-50', !active);
+      btn.classList.toggle('border-navy-900/15', !active);
+      btn.classList.toggle('text-navy-900', !active);
+    });
+
+    if (clearSearchBtn) {
+      clearSearchBtn.classList.toggle('hidden', normalizedQuery.length === 0);
+    }
+
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const matchesCat = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const matchesQuery =
+        normalizedQuery.length === 0 || (card.dataset.search ?? '').includes(normalizedQuery);
+      const show = matchesCat && matchesQuery;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount += 1;
+    });
+
+    if (countEl) {
+      countEl.textContent = `Showing ${visibleCount} of ${totalCount} ${totalCount === 1 ? 'product' : 'products'}`;
+    }
+
+    if (emptyEl) {
+      emptyEl.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    if (syncUrl) {
+      const url = new URL(window.location.href);
+      if (activeCategory === 'all') {
+        url.searchParams.delete('category');
+      } else {
+        url.searchParams.set('category', activeCategory);
+      }
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  };
+
+  syncCategoryFromUrl();
+  applyFilters(false);
+
+  const btnListeners: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
+  buttons.forEach((btn) => {
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
     const handler = () => {
-      const id = tab.dataset.corridorTab;
-      if (id) selectCorridor(id);
+      activeCategory = btn.dataset.catalogueCategory ?? 'all';
+      applyFilters(true);
     };
-    tab.addEventListener('click', handler);
-    tabListeners.push({ el: tab, handler });
+    btn.addEventListener('click', handler);
+    btnListeners.push({ btn, handler });
   });
 
-  const arcListeners: Array<{ el: SVGGElement; handler: () => void }> = [];
-  arcs.forEach((arcGroup) => {
-    if (arcGroup.dataset.bound === 'true') return;
-    arcGroup.dataset.bound = 'true';
-    const handler = () => {
-      const id = arcGroup.dataset.corridorArc;
-      if (id) selectCorridor(id);
-    };
-    arcGroup.addEventListener('click', handler);
-    arcListeners.push({ el: arcGroup, handler });
-  });
+  const onSearchInput = () => {
+    activeQuery = searchInput?.value ?? '';
+    applyFilters(false);
+  };
+  searchInput?.addEventListener('input', onSearchInput);
+
+  const onClearSearch = () => {
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    activeQuery = '';
+    applyFilters(false);
+  };
+  clearSearchBtn?.addEventListener('click', onClearSearch);
+
+  const onResetAll = () => {
+    activeCategory = 'all';
+    activeQuery = '';
+    if (searchInput) searchInput.value = '';
+    applyFilters(true);
+  };
+  resetBtn?.addEventListener('click', onResetAll);
 
   interactiveCleanups.push(() => {
-    tabListeners.forEach(({ el, handler }) => {
-      el.removeEventListener('click', handler);
-      delete el.dataset.bound;
+    btnListeners.forEach(({ btn, handler }) => {
+      btn.removeEventListener('click', handler);
+      delete btn.dataset.bound;
     });
-    arcListeners.forEach(({ el, handler }) => {
-      el.removeEventListener('click', handler);
-      delete el.dataset.bound;
-    });
-  });
-}
-
-function initDetailFormatTabs(): void {
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-format-tab]'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-format-panel]'));
-  if (!tabs.length) return;
-
-  const listeners: Array<{ tab: HTMLButtonElement; handler: () => void }> = [];
-  tabs.forEach((tab) => {
-    if (tab.dataset.bound === 'true') return;
-    tab.dataset.bound = 'true';
-    const handler = () => {
-      const id = tab.dataset.formatTab;
-      tabs.forEach((t) => {
-        const active = t.dataset.formatTab === id;
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-        t.classList.toggle('bg-navy-900', active);
-        t.classList.toggle('border-navy-900', active);
-        t.classList.toggle('text-ivory-50', active);
-        t.classList.toggle('bg-ivory-50', !active);
-        t.classList.toggle('border-navy-900/15', !active);
-        t.classList.toggle('text-navy-900', !active);
-      });
-      panels.forEach((p) => {
-        const active = p.dataset.formatPanel === id;
-        p.classList.toggle('hidden', !active);
-        p.classList.toggle('block', active);
-      });
-    };
-    tab.addEventListener('click', handler);
-    listeners.push({ tab, handler });
-  });
-
-  interactiveCleanups.push(() => {
-    listeners.forEach(({ tab, handler }) => {
-      tab.removeEventListener('click', handler);
-      delete tab.dataset.bound;
-    });
+    searchInput?.removeEventListener('input', onSearchInput);
+    clearSearchBtn?.removeEventListener('click', onClearSearch);
+    resetBtn?.removeEventListener('click', onResetAll);
   });
 }
 
@@ -330,11 +349,13 @@ function initEnquiryForm(): void {
   form.dataset.bound = 'true';
 
   const params = new URLSearchParams(window.location.search);
-  const preselectedDivision = params.get('division');
-  if (preselectedDivision) {
+  const resolvedProduct = resolveEnquiryProductValue(
+    params.get('product') ?? params.get('division'),
+  );
+  if (resolvedProduct) {
     const select = form.elements.namedItem('productDivision') as HTMLSelectElement | null;
     if (select) {
-      const match = Array.from(select.options).find((opt) => opt.value === preselectedDivision);
+      const match = Array.from(select.options).find((opt) => opt.value === resolvedProduct);
       if (match) select.value = match.value;
     }
   }
@@ -403,7 +424,10 @@ function initEnquiryForm(): void {
       }, 2200);
     } catch {
       if (form.isConnected) {
-        showFeedback('info', 'Clipboard permission unavailable; use the email client button above.');
+        showFeedback(
+          'info',
+          'Clipboard permission unavailable; please select and copy your brief directly.',
+        );
       }
     }
   };
@@ -470,9 +494,9 @@ function initEnquiryForm(): void {
 
     try {
       const result = await submitEnquiry(parsed.data, {
-        endpoint: form.dataset.endpoint || null,
-        recipientEmail: form.dataset.recipient || 'trade@seeuglobalexim.com',
-        whatsappNumber: form.dataset.whatsapp || null,
+        endpoint: form.dataset.endpoint?.trim() || null,
+        recipientEmail: form.dataset.recipient?.trim() || null,
+        whatsappNumber: form.dataset.whatsapp?.trim() || null,
         signal: controller.signal,
       });
 
@@ -487,7 +511,17 @@ function initEnquiryForm(): void {
       if (result.status === 'handoff_required') {
         latestBrief = result.formattedBrief;
         showFeedback('info', result.message);
-        if (mailtoBtn) mailtoBtn.href = result.mailtoHref;
+        if (mailtoBtn) {
+          if (result.mailtoHref) {
+            mailtoBtn.href = result.mailtoHref;
+            mailtoBtn.classList.remove('hidden');
+            mailtoBtn.classList.add('inline-flex');
+          } else {
+            mailtoBtn.href = '#';
+            mailtoBtn.classList.add('hidden');
+            mailtoBtn.classList.remove('inline-flex');
+          }
+        }
         if (waBtn) {
           if (result.whatsappHref) {
             waBtn.href = result.whatsappHref;
@@ -543,9 +577,8 @@ export function cleanupInteractiveModules(): void {
 export function initInteractiveModules(): void {
   cleanupInteractiveModules();
   initDivisionFilter();
+  initProductCatalogueFilter();
   initCapabilityTabs();
   initProcessSelector();
-  initCorridorTabs();
-  initDetailFormatTabs();
   initEnquiryForm();
 }
