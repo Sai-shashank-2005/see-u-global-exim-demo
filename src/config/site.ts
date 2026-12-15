@@ -1,7 +1,8 @@
 /**
  * Central Business & Deployment Configuration for SEEU Global Exim.
- * Contact channels, trade-desk hours, and external endpoints are strictly
- * driven by environment variables so zero unverified business data is shown.
+ * Contact channels, trade-desk hours, registration identifiers, and external
+ * endpoints are strictly driven by environment variables so zero unverified
+ * business data is ever fabricated.
  */
 
 export interface SiteNavigationItem {
@@ -31,9 +32,17 @@ export interface SiteConfig {
     readonly officeAddress: string | null;
     readonly officeAddressVerified: boolean;
   };
+  readonly registrations: {
+    readonly govtRegistered: boolean;
+    readonly iecCode: string | null;
+    readonly icegateAuthorised: boolean;
+    readonly fssaiLicense: string | null;
+    readonly apedaRcmc: string | null;
+  };
   readonly enquiry: {
     readonly endpoint: string | null;
   };
+  readonly headerNavigation: ReadonlyArray<SiteNavigationItem>;
   readonly navigation: ReadonlyArray<SiteNavigationItem>;
   readonly socialLinks: ReadonlyArray<SiteSocialLink>;
 }
@@ -47,10 +56,16 @@ const rawAddress = import.meta.env.PUBLIC_OFFICE_ADDRESS?.trim() || '';
 const rawEndpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT?.trim() || '';
 const rawLinkedin = import.meta.env.PUBLIC_LINKEDIN_URL?.trim() || '';
 
+const rawGovtReg = import.meta.env.PUBLIC_GOVT_REGISTERED?.trim().toLowerCase() === 'true';
+const rawIecCode = import.meta.env.PUBLIC_IEC_CODE?.trim() || '';
+const rawIcegate = import.meta.env.PUBLIC_ICEGATE_AUTHORISED?.trim().toLowerCase() === 'true';
+const rawFssai = import.meta.env.PUBLIC_FSSAI_LICENSE?.trim() || '';
+const rawApeda = import.meta.env.PUBLIC_APEDA_RCMC?.trim() || '';
+
 export const siteConfig: SiteConfig = {
   brandName: 'SEEU Global Exim',
   legalName: 'SEEU Global Exim',
-  tagline: 'Agricultural & Food Products Export Trade — Direct B2B Sourcing & Enquiry Desk',
+  tagline: 'Indian Agricultural & Food Exporter — Direct Global Supply',
   siteUrl: rawSiteUrl || 'https://seeuglobalexim.com',
   siteUrlVerified: Boolean(rawSiteUrl),
   tradeDeskHours: rawHours || null,
@@ -63,17 +78,29 @@ export const siteConfig: SiteConfig = {
     officeAddress: rawAddress || null,
     officeAddressVerified: Boolean(rawAddress),
   },
+  registrations: {
+    govtRegistered: rawGovtReg,
+    iecCode: rawIecCode || null,
+    icegateAuthorised: rawIcegate,
+    fssaiLicense: rawFssai || null,
+    apedaRcmc: rawApeda || null,
+  },
   enquiry: {
     endpoint: rawEndpoint || null,
   },
-  navigation: [
-    { label: 'Home', href: '/#home', sectionId: 'home' },
-    { label: 'About', href: '/#about', sectionId: 'about' },
+  headerNavigation: [
+    { label: 'Home', href: '/', sectionId: 'home' },
+    { label: 'About Us', href: '/#about', sectionId: 'about' },
     { label: 'Products', href: '/products', sectionId: 'products' },
-    { label: 'Capabilities', href: '/#capabilities', sectionId: 'capabilities' },
+    { label: 'Contact', href: '/contact', sectionId: 'contact' },
+  ],
+  navigation: [
+    { label: 'Home', href: '/', sectionId: 'home' },
+    { label: 'About Us', href: '/#about', sectionId: 'about' },
+    { label: 'Products', href: '/products', sectionId: 'products' },
+    { label: 'Our Values', href: '/#values', sectionId: 'values' },
     { label: 'Process', href: '/#process', sectionId: 'process' },
-    { label: 'Global Reach', href: '/#global-reach', sectionId: 'global-reach' },
-    { label: 'Contact', href: '/#contact', sectionId: 'contact' },
+    { label: 'Contact', href: '/contact', sectionId: 'contact' },
   ],
   socialLinks: [
     { label: 'LinkedIn', href: rawLinkedin || null },

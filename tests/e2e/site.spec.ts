@@ -43,8 +43,10 @@ test.describe('SEEU Global Exim — Full Agricultural Catalogue E2E & Visual QA 
 
     // Scroll through sections and capture visual QA screenshots
     for (const [id, file] of [
+      ['trust-strip', 'v2-section-trust.png'],
       ['about', 'v2-section-about.png'],
       ['products', 'v2-section-products.png'],
+      ['values', 'v2-section-values.png'],
       ['capabilities', 'v2-section-capabilities.png'],
       ['process', 'v2-section-process.png'],
       ['global-reach', 'v2-section-global-reach.png'],
@@ -227,7 +229,7 @@ test.describe('SEEU Global Exim — Full Agricultural Catalogue E2E & Visual QA 
     await expect(page).toHaveURL(/\/products$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toContainText('Agricultural Sourcing');
+    await expect(page.locator('h1')).toContainText('From Indian Soil to Global Markets');
 
     // Footer internal navigation links (legal + catalogue)
     await page.locator('footer a[href="/privacy"]').click();
@@ -267,6 +269,25 @@ test.describe('SEEU Global Exim — Full Agricultural Catalogue E2E & Visual QA 
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
     await page.goto('/', { waitUntil: 'networkidle' });
 
+    // Licenses & Registrations (4 credentials from uploaded screenshot) + About + Our Values (4 cards)
+    await expect(page.locator('#trust-strip [data-reveal-credential]')).toHaveCount(4);
+    await expect(page.locator('#trust-strip')).toContainText('Govt. Registered');
+    await expect(page.locator('#trust-strip')).toContainText('ICEGATE Authorised');
+    await expect(page.locator('#trust-strip')).toContainText('FSSAI');
+    await expect(page.locator('#trust-strip')).toContainText('APEDA');
+    await expect(page.locator('#about')).toContainText('A Focused Exporter You Can Talk To Directly');
+    await expect(page.locator('#values')).toContainText('The Pillars of Our Promise');
+    await expect(page.locator('#values [data-reveal-value-card]')).toHaveCount(4);
+
+    // Dedicated Contact page navigation & form verification
+    await page.locator('#site-header a[href="/contact"]').first().click();
+    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page.locator('h1')).toContainText('Start a Conversation');
+    await expect(page.locator('#seeu-enquiry-form')).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(450);
+
     // 7 categories on homepage
     await expect(page.locator('[data-division-card]')).toHaveCount(7);
     await page.locator('[data-division-filter="spices"]').click();
@@ -282,11 +303,16 @@ test.describe('SEEU Global Exim — Full Agricultural Catalogue E2E & Visual QA 
       'Packaging & Order Volume Configuration',
     );
 
-    // Process stage selector (6 stages)
+    // Process stage selector (6 stages) + Prev/Next dossier controls
     await expect(page.locator('[data-process-btn]')).toHaveCount(6);
     await page.locator('[data-process-btn="05"]').click();
     await expect(page.locator('[data-process-active-step]')).toContainText('05');
     await expect(page.locator('[data-process-active-output]')).toContainText('Docs Aligned');
+    await page.locator('[data-process-next]').click();
+    await expect(page.locator('[data-process-active-step]')).toContainText('06');
+    await expect(page.locator('[data-process-active-output]')).toContainText('Dispatch Ready');
+    await page.locator('[data-process-prev]').click();
+    await expect(page.locator('[data-process-active-step]')).toContainText('05');
 
     // Global reach renders buyer-nominated destinations framing cleanly
     await expect(page.locator('#global-reach')).toContainText('Buyer-Nominated Destinations');
@@ -611,7 +637,7 @@ test.describe('SEEU Global Exim — Full Agricultural Catalogue E2E & Visual QA 
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    for (const route of ['/', '/products', '/products/chickpeas', '/privacy', '/terms']) {
+    for (const route of ['/', '/products', '/products/chickpeas', '/contact', '/privacy', '/terms']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

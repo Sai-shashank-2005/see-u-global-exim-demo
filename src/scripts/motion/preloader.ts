@@ -1,8 +1,9 @@
 import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './tokens';
 
 const SESSION_KEY = 'seeu_intro_seen';
-const PRELOADER_FAILSAFE_MS = 2600;
+const PRELOADER_FAILSAFE_MS = 2800;
 
+let activeRunId = 0;
 let preloaderTl: gsap.core.Timeline | null = null;
 let failsafeTimer: number | null = null;
 
@@ -23,12 +24,24 @@ function clearPreloaderTimers(): void {
 }
 
 function markPreloaderComplete(preloader: HTMLElement): void {
+  const stage = preloader.querySelector<HTMLElement>('[data-preloader-stage]');
+  const logoParts = preloader.querySelectorAll<SVGElement>('[data-preloader-logo] [data-logo-part]');
+  if (stage) {
+    gsap.killTweensOf(stage);
+    gsap.set(stage, { clearProps: 'transform,opacity,visibility' });
+  }
+  if (logoParts.length > 0) {
+    gsap.killTweensOf(logoParts);
+    gsap.set(logoParts, { clearProps: 'transform,opacity,visibility,transformOrigin' });
+  }
+  gsap.killTweensOf(preloader);
   preloader.style.pointerEvents = 'none';
   preloader.style.display = 'none';
   markSessionSeen();
 }
 
 export function cleanupPreloader(): void {
+  activeRunId += 1;
   clearPreloaderTimers();
   preloaderTl?.kill();
   preloaderTl = null;
@@ -41,6 +54,8 @@ export function cleanupPreloader(): void {
 }
 
 export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void): void {
+  activeRunId += 1;
+  const runId = activeRunId;
   clearPreloaderTimers();
   preloaderTl?.kill();
   preloaderTl = null;
@@ -74,20 +89,33 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
     }
   };
 
+  let heroTriggered = false;
+  const triggerHero = () => {
+    if (heroTriggered || activeRunId !== runId) return;
+    heroTriggered = true;
+    onHeroStart(0);
+  };
+
   failsafeTimer = window.setTimeout(() => {
+    if (activeRunId !== runId) return;
     failsafeTimer = null;
     preloaderTl?.kill();
     preloaderTl = null;
     markPreloaderComplete(preloader);
+    triggerHero();
     refreshIfNeeded();
   }, PRELOADER_FAILSAFE_MS);
+
+  gsap.set(preloader, { y: 0, yPercent: 0, autoAlpha: 1, pointerEvents: 'auto' });
 
   const tl = gsap.timeline({
     defaults: { ease: MOTION_TOKENS.easeOut },
     onComplete: () => {
+      if (activeRunId !== runId) return;
       clearPreloaderTimers();
       preloaderTl = null;
       markPreloaderComplete(preloader);
+      triggerHero();
       refreshIfNeeded();
     },
   });
@@ -140,19 +168,7 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
       { y: 0, autoAlpha: 1, duration: 0.44, ease: 'power2.out', immediateRender: true },
       0.34,
     )
-    // 3. Champagne-gold Vel spear & progress accent unfolding fluidly (0.24s -> 0.94s)
-    .fromTo(
-      '[data-preloader-bar]',
-      { scaleX: 0 },
-      { scaleX: 1, duration: 0.68, ease: 'sine.inOut', immediateRender: true },
-      0.24,
-    )
-    .fromTo(
-      '[data-preloader-label]',
-      { y: 8, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.46, ease: 'power2.out', immediateRender: true },
-      0.38,
-    )
+    // 3. Champagne-gold Vel spear accent unfolding cleanly through the mark (0.42s -> 0.94s)
     .fromTo(
       '[data-preloader-logo] [data-logo-part="vel-spear"]',
       {
@@ -173,7 +189,7 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
       },
       0.42,
     )
-    // 4. Calm brand hold (0.94s -> 1.18s, 240ms) -> 5. Smooth curtain exit & Hero handoff (1.18s -> 1.80s)
+    // 4. Calm brand hold (0.94s -> 1.18s) -> 5. Smooth curtain exit & Hero handoff (1.18s -> 1.80s)
     .set(preloader, { pointerEvents: 'none' }, 1.18)
     .to(
       '[data-preloader-stage]',
@@ -184,10 +200,9 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
       preloader,
       { yPercent: -100, duration: 0.62, ease: MOTION_TOKENS.easeInOut },
       1.18,
-    );
+    )
+    .call(triggerHero, [], 1.4);
 
   // Reveal preloader elements only after GSAP has synchronously applied initial from-states
   document.documentElement.classList.add('seeu-preloader-ready');
-
-  onHeroStart(1.4);
 }

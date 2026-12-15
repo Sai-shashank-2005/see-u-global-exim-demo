@@ -19,8 +19,8 @@ const currentPath = Astro.url.pathname;
   class:list={[
     'sticky top-0 z-40 w-full transition-[background-color,border-color,color,box-shadow] duration-300',
     transparentOverHero
-      ? 'border-b border-white/10 bg-navy-950/90 text-ivory-50'
-      : 'border-b border-navy-900/10 bg-ivory-50/96 text-navy-900',
+      ? 'border-b border-white/10 bg-[#002147]/92 text-ivory-50 backdrop-blur-md'
+      : 'border-b border-navy-900/10 bg-ivory-50/96 text-navy-900 backdrop-blur-md',
   ]}
 >
   <div class="container-editorial flex h-18 items-center justify-between gap-4 lg:h-20">
@@ -37,18 +37,22 @@ const currentPath = Astro.url.pathname;
       </span>
     </a>
 
-    <nav aria-label="Primary Navigation" class="hidden items-center gap-7 lg:flex">
+    <nav aria-label="Primary Navigation" class="hidden items-center gap-8 lg:flex">
       {
-        siteConfig.navigation.map((item) => {
+        siteConfig.headerNavigation.map((item) => {
           const isProductsActive =
             item.sectionId === 'products' &&
             (currentPath === '/products' || currentPath.startsWith('/products/'));
+          const isContactActive =
+            item.sectionId === 'contact' &&
+            (currentPath === '/contact' || currentPath === '/contact/');
+          const isActive = isProductsActive || isContactActive;
           return (
             <a
               href={item.href}
               data-nav-link={item.sectionId ?? ''}
-              data-active={isProductsActive ? 'true' : 'false'}
-              aria-current={isProductsActive ? 'page' : undefined}
+              data-active={isActive ? 'true' : 'false'}
+              aria-current={isActive ? 'page' : undefined}
               class="nav-link relative py-1.5 text-sm font-medium tracking-wide transition-colors"
             >
               <span>{item.label}</span>
@@ -65,13 +69,13 @@ const currentPath = Astro.url.pathname;
     <div class="flex items-center gap-3">
       <div class="hidden sm:block">
         <PremiumButton
-          href="/#contact"
+          href="/contact"
           variant="gold"
           size="sm"
           icon="arrow-up-right"
           class="nav-cta-btn"
         >
-          Get a Quote
+          Get Enquiry
         </PremiumButton>
       </div>
 

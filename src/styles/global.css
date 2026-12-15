@@ -6,6 +6,12 @@
   --color-navy-800: #0a2e5c;
   --color-navy-700: #163f73;
 
+  --color-teal-950: #041f33;
+  --color-teal-900: #062b45;
+  --color-teal-800: #073d43;
+  --color-teal-700: #0b5555;
+  --color-teal-600: #116f69;
+
   --color-gold-600: #735932;
   --color-gold-500: #b59a70;
   --color-gold-400: #d2b48c;
@@ -107,6 +113,31 @@ body {
   opacity: 0.75;
 }
 
+/* Atmospheric Navy -> Deep Blue -> Muted Teal hero gradient (no spherical blobs) */
+.bg-hero-oceanic {
+  background-color: #002147;
+  background-image:
+    linear-gradient(
+      118deg,
+      rgba(181, 154, 112, 0.09) 0%,
+      rgba(181, 154, 112, 0.025) 28%,
+      rgba(11, 85, 85, 0) 58%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 21, 46, 0.34) 0%,
+      rgba(6, 43, 69, 0.08) 46%,
+      rgba(0, 21, 46, 0.48) 100%
+    ),
+    linear-gradient(128deg, #002147 0%, #062b45 36%, #073d43 70%, #0b5555 100%);
+}
+
+/* Subtle architectural coordinate dots for hero maritime depth */
+.bg-hero-particles {
+  background-image: radial-gradient(rgba(210, 180, 140, 0.22) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
 /* Architectural grid surface for Midnight Navy chapters */
 .bg-navy-grid {
   background-color: #00152e;
@@ -182,6 +213,32 @@ body {
   opacity: 1;
 }
 
+/* Sophisticated Midnight Navy backdrop with subtle linear champagne-gold tonal depth (no spherical blobs) */
+.seeu-curtain-backdrop {
+  background-color: #001329;
+  background-image:
+    linear-gradient(
+      148deg,
+      rgba(181, 154, 112, 0.045) 0%,
+      rgba(181, 154, 112, 0.015) 34%,
+      rgba(0, 21, 46, 0) 68%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 12, 28, 0.35) 0%,
+      rgba(0, 21, 46, 0) 38%,
+      rgba(0, 33, 71, 0.42) 100%
+    ),
+    linear-gradient(135deg, #001024 0%, #001733 52%, #002147 100%);
+  will-change: transform, opacity;
+}
+
+/* Prevent header color/logo transition flash when Astro ClientRouter swaps DOM behind curtain */
+html.seeu-swapping #site-header,
+html.seeu-swapping #site-header * {
+  transition-duration: 0ms !important;
+}
+
 /* Pre-paint FOUC suppression until GSAP motion initializes (safe fallback if JS fails or reduced motion) */
 @media (prefers-reduced-motion: no-preference) {
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-eyebrow],
@@ -199,17 +256,14 @@ body {
     opacity: 0;
   }
 
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo] [data-logo-part],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-label],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-wordmark,
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-tagline,
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-rule,
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-sub {
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo] [data-logo-part] {
     opacity: 0;
   }
 }
 
-html.seeu-skip-preloader #seeu-preloader {
+html:not(.seeu-js) #seeu-preloader,
+html.seeu-skip-preloader #seeu-preloader,
+html.seeu-motion-fallback #seeu-preloader {
   display: none !important;
   pointer-events: none !important;
 }
@@ -220,7 +274,11 @@ html.seeu-motion-fallback [data-reveal-curtain-overlay] {
   display: none !important;
 }
 
-/* Suppress Astro native View Transition top-layer snapshots over custom GSAP curtain */
+/* Suppress Astro native View Transition root snapshots so the GSAP curtain owns transitions cleanly */
+:root {
+  view-transition-name: none;
+}
+
 ::view-transition,
 ::view-transition-group(*),
 ::view-transition-image-pair(*),
