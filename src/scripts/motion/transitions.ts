@@ -1,5 +1,4 @@
 import { gsap, MOTION_TOKENS, prefersReducedMotion } from './tokens';
-import { ProgressController } from './progress';
 
 interface TransitionBeforePreparationEvent extends Event {
   from: URL;
@@ -21,8 +20,6 @@ let deadlockTimer: number | null = null;
 let resolvePendingCover: (() => void) | null = null;
 let pendingRevealCallback: (() => void) | null = null;
 let transitionToken = 0;
-
-const progress = new ProgressController('[data-transition-percent]');
 
 function clearAnimSafetyTimer(): void {
   if (animSafetyTimer !== null) {
@@ -58,8 +55,7 @@ function flushPendingReveal(): void {
 function getOverlayParts() {
   const overlay = document.getElementById('seeu-page-transition');
   const logo = overlay?.querySelector<HTMLElement>('[data-transition-logo]') ?? null;
-  const percent = overlay?.querySelector<HTMLElement>('[data-transition-percent]') ?? null;
-  return { overlay, logo, percent };
+  return { overlay, logo };
 }
 
 export function resetTransitionOverlay(): void {
@@ -68,11 +64,10 @@ export function resetTransitionOverlay(): void {
   clearAllTimers();
   activeTransitionTl?.kill();
   activeTransitionTl = null;
-  progress.destroy();
   settlePendingCover();
   flushPendingReveal();
 
-  const { overlay, logo, percent } = getOverlayParts();
+  const { overlay, logo } = getOverlayParts();
   if (!overlay) return;
   gsap.set(overlay, { y: 0, yPercent: 100, autoAlpha: 0, pointerEvents: 'none' });
   if (logo) {
@@ -80,27 +75,14 @@ export function resetTransitionOverlay(): void {
       y: 0,
       scale: 1,
       autoAlpha: 0,
-      clearProps: 'transform,opacity,visibility,clipPath',
-    });
-  }
-  if (percent) {
-    gsap.set(percent, {
-      y: 0,
-      autoAlpha: 0,
       clearProps: 'transform,opacity,visibility',
     });
   }
 }
 
-export function markNavigationDomSwapped(): void {
-  if (overlayState === 'covering' || overlayState === 'covered') {
-    progress.setTarget(88, 0.14, 'power2.out');
-  }
-}
-
 function dismissCancelledCover(expectedToken: number): void {
   if (transitionToken !== expectedToken || overlayState === 'idle') return;
-  const { overlay, logo, percent } = getOverlayParts();
+  const { overlay, logo } = getOverlayParts();
   if (!overlay) {
     resetTransitionOverlay();
     return;
@@ -136,9 +118,6 @@ function dismissCancelledCover(expectedToken: number): void {
       0,
     );
   }
-  if (percent) {
-    tl.to(percent, { autoAlpha: 0, y: -6, duration: 0.14, ease: 'power2.inOut' }, 0);
-  }
   tl.set(overlay, { pointerEvents: 'none' }, 0.02).to(
     overlay,
     { y: 0, yPercent: -100, duration: 0.28, ease: MOTION_TOKENS.easeInOut },
@@ -147,7 +126,7 @@ function dismissCancelledCover(expectedToken: number): void {
 }
 
 export function playTransitionCover(_targetUrl?: URL): Promise<void> {
-  const { overlay, logo, percent } = getOverlayParts();
+  const { overlay, logo } = getOverlayParts();
   if (!overlay || prefersReducedMotion()) {
     settlePendingCover();
     return Promise.resolve();
@@ -168,7 +147,6 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
   pendingRevealCallback = null;
   settlePendingCover();
 
-  // Only resolves the cover animation promise if GSAP stalls; does NOT hide overlay during slow fetches
   animSafetyTimer = window.setTimeout(() => {
     if (transitionToken === myToken) {
       overlayState = 'covered';
@@ -176,7 +154,6 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
     }
   }, COVER_ANIM_FAILSAFE_MS);
 
-  // Absolute last-resort guard so a dropped navigation can never wedge the page indefinitely
   deadlockTimer = window.setTimeout(() => {
     if (transitionToken === myToken) {
       resetTransitionOverlay();
@@ -200,9 +177,6 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
     activeTransitionTl = tl;
 
     if (isAlreadyActive) {
-      // Rapid navigation mid-flight: advance monotonically from active progress without resetting to 0%
-      progress.setTarget(Math.max(progress.target, 48), 0.2, 'power2.out');
-
       const remainingRatio = Number.isFinite(currentY)
         ? Math.min(1, Math.max(0.25, Math.abs(currentY) / 100))
         : 0.4;
@@ -218,7 +192,6 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
         tl.to(
           logo,
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
             autoAlpha: 1,
             scale: 1,
             y: 0,
@@ -228,26 +201,16 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
           0.02,
         );
       }
-      if (percent) {
-        tl.to(percent, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.02);
-      }
       tl.to({}, { duration: 0.05 });
     } else {
-      progress.reset();
-      progress.setTarget(36, 0.3, 'power2.out');
-
       tl.set(overlay, { y: 0, yPercent: 100, autoAlpha: 1, pointerEvents: 'auto' });
       if (logo) {
         tl.set(logo, {
           autoAlpha: 0,
-          scale: 0.92,
-          y: 12,
-          clipPath: 'inset(0% 100% 0% 0%)',
+          scale: 0.94,
+          y: 10,
           transformOrigin: 'center center',
         });
-      }
-      if (percent) {
-        tl.set(percent, { autoAlpha: 0, y: 6 });
       }
 
       tl.to(
@@ -260,28 +223,13 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
         tl.to(
           logo,
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 0.36,
-            ease: 'power3.inOut',
-          },
-          0.06,
-        ).to(
-          logo,
-          {
             autoAlpha: 1,
             scale: 1,
             y: 0,
-            duration: 0.36,
-            ease: 'power3.out',
+            duration: 0.34,
+            ease: 'power2.out',
           },
-          0.06,
-        );
-      }
-      if (percent) {
-        tl.to(
-          percent,
-          { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power2.out' },
-          0.12,
+          0.08,
         );
       }
 
@@ -291,7 +239,7 @@ export function playTransitionCover(_targetUrl?: URL): Promise<void> {
 }
 
 export function revealDestinationFromOverlay(onContentReveal?: () => void): void {
-  const { overlay, logo, percent } = getOverlayParts();
+  const { overlay, logo } = getOverlayParts();
   pendingRevealCallback = onContentReveal ?? null;
 
   if (!overlay || prefersReducedMotion()) {
@@ -325,9 +273,6 @@ export function revealDestinationFromOverlay(onContentReveal?: () => void): void
     }
   }, REVEAL_FAILSAFE_MS);
 
-  // Incoming page DOM, chrome, and ScrollTriggers are now mounted -> complete cleanly to 100%
-  progress.setTarget(100, 0.12, 'power2.out');
-
   const tl = gsap.timeline({
     onComplete: () => {
       if (transitionToken === myToken) {
@@ -348,34 +293,21 @@ export function revealDestinationFromOverlay(onContentReveal?: () => void): void
         duration: 0.18,
         ease: 'power2.inOut',
       },
-      0.1,
-    );
-  }
-  if (percent) {
-    tl.to(
-      percent,
-      {
-        autoAlpha: 0,
-        y: -6,
-        duration: 0.14,
-        ease: 'power2.inOut',
-      },
-      0.1,
+      0.06,
     );
   }
 
-  tl.set(overlay, { pointerEvents: 'none' }, 0.12)
+  tl.set(overlay, { pointerEvents: 'none' }, 0.1)
     .to(
       overlay,
       { y: 0, yPercent: -100, duration: 0.3, ease: MOTION_TOKENS.easeInOut },
-      0.12,
+      0.1,
     )
-    .call(() => flushPendingReveal(), [], 0.24);
+    .call(() => flushPendingReveal(), [], 0.22);
 }
 
 export function shouldInterceptRoute(from: URL, to: URL): boolean {
   if (from.origin !== to.origin) return false;
-  // Same-page hash navigation without query change scrolls cleanly without curtain wipe
   if (from.pathname === to.pathname && from.search === to.search && to.hash) return false;
   return from.pathname !== to.pathname || from.search !== to.search;
 }
@@ -395,22 +327,7 @@ export function wrapClientRouterPreparation(event: Event): void {
     const coverPromise = playTransitionCover(prepEvent.to);
     const tokenAtStart = transitionToken;
 
-    const trackedFetch = originalLoader().then(() => {
-      if (transitionToken === tokenAtStart) {
-        // Real milestone: route HTML & CSS preloads are ready
-        progress.setTarget(74, 0.22, 'power2.out');
-      }
-    });
-
-    // If fetch is still in flight on a slow network after curtain settles, nudge up to 62% (never 100%)
-    const slowFetchHint = coverPromise.then(() => {
-      if (transitionToken === tokenAtStart && progress.target < 62) {
-        progress.setTarget(62, 0.55, 'power1.out');
-      }
-    });
-
     const onAbort = () => {
-      // Defer one microtask so rapid replacement clicks advance transitionToken first
       queueMicrotask(() => {
         if (transitionToken === tokenAtStart) {
           dismissCancelledCover(tokenAtStart);
@@ -421,7 +338,7 @@ export function wrapClientRouterPreparation(event: Event): void {
     prepEvent.signal?.addEventListener('abort', onAbort, { once: true });
 
     try {
-      await Promise.all([trackedFetch, coverPromise, slowFetchHint]);
+      await Promise.all([originalLoader(), coverPromise]);
     } catch (error) {
       if (transitionToken === tokenAtStart) {
         dismissCancelledCover(tokenAtStart);

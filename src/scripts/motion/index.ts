@@ -3,7 +3,6 @@ import { runInitialPreloader, cleanupPreloader } from './preloader';
 import {
   wrapClientRouterPreparation,
   revealDestinationFromOverlay,
-  markNavigationDomSwapped,
 } from './transitions';
 import { initNavigation, cleanupNavigation, syncScrollChrome } from './navigation';
 import { initMicroInteractions, cleanupMicroInteractions } from './microinteractions';
@@ -129,7 +128,6 @@ if (!window.__seeuLifecycleBound) {
     ensurePreloaderSynced(false);
     // Sync header transparent/solid state synchronously behind the curtain before paint
     syncScrollChrome();
-    markNavigationDomSwapped();
   });
   document.addEventListener('astro:page-load', mountPageFeatures);
   window.addEventListener('load', () => {
