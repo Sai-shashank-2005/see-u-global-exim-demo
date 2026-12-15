@@ -1,24 +1,36 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowDown, ArrowUpRight, Compass } from '@lucide/astro';
+import { ArrowDown, ArrowUpRight, MessageSquare, Globe, ShieldCheck } from '@lucide/astro';
 import PremiumButton from './ui/PremiumButton.astro';
+import { siteConfig } from '@/config/site';
 import { productCategories, products } from '@/data/products';
-import { heroTradeImage } from '@/lib/productImages';
+import { getCategoryImage, heroTradeImage } from '@/lib/productImages';
+
+const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
+const whatsappHref = cleanWhatsapp
+  ? `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
+      'Hello SEEU Global Exim Trade Desk, I would like to discuss an agricultural product export enquiry.',
+    )}`
+  : null;
+
+const coconutShowcaseImg = getCategoryImage('coconut');
+const spicesShowcaseImg = getCategoryImage('spices');
 ---
 
 <section
   id="home"
-  class="relative flex min-h-[min(92vh,880px)] items-center overflow-hidden bg-navy-950 text-ivory-50"
+  class="bg-hero-oceanic relative flex min-h-[min(92vh,880px)] items-center overflow-hidden text-ivory-50"
 >
-  <div class="absolute inset-0 z-0 overflow-hidden" data-hero-media>
-    <div data-hero-parallax class="h-[116%] w-full -translate-y-[8%]">
+  <!-- Blended maritime horizon & subtle particle coordinate depth -->
+  <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" data-hero-media>
+    <div data-hero-parallax class="h-[114%] w-full -translate-y-[7%] opacity-25 mix-blend-luminosity">
       <Image
         src={heroTradeImage}
-        alt="Ocean cargo vessel underway across open maritime waters for international agricultural trade"
+        alt="Ocean cargo vessel underway for international agricultural and food export trade"
         widths={[480, 768, 1280, 1600]}
         sizes="100vw"
         format="webp"
-        quality={78}
+        quality={76}
         loading="eager"
         decoding="async"
         fetchpriority="high"
@@ -26,134 +38,210 @@ import { heroTradeImage } from '@/lib/productImages';
       />
     </div>
     <div
-      class="absolute inset-0 bg-[linear-gradient(102deg,rgba(0,21,46,0.95)_0%,rgba(0,21,46,0.84)_48%,rgba(0,21,46,0.46)_100%)]"
+      class="absolute inset-0 bg-[linear-gradient(122deg,rgba(0,33,71,0.92)_0%,rgba(6,43,69,0.82)_44%,rgba(7,61,67,0.72)_74%,rgba(11,85,85,0.62)_100%)]"
+      aria-hidden="true"
+    />
+    <div class="bg-hero-particles absolute inset-0 opacity-20" aria-hidden="true" />
+    <div
+      class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/40 to-transparent"
       aria-hidden="true"
     />
     <div
-      class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-navy-950 via-navy-950/60 to-transparent"
+      class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-navy-950/75 to-transparent"
       aria-hidden="true"
     />
   </div>
 
-  <!-- Subtle architectural frame marks -->
-  <div
-    class="pointer-events-none absolute inset-6 z-10 hidden border border-white/[0.06] lg:block"
-    aria-hidden="true"
-  />
-
-  <div class="container-editorial relative z-10 py-20 lg:py-28">
-    <div class="grid items-end gap-12 lg:grid-cols-12">
-      <div class="lg:col-span-8">
-        <p data-hero-eyebrow class="eyebrow-rule text-gold-400">
-          Agricultural &amp; Food Export Desk
+  <div class="container-editorial relative z-10 py-16 sm:py-20 lg:py-24">
+    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <!-- Left Column: Authoritative Export Positioning -->
+      <div class="lg:col-span-7">
+        <p
+          data-hero-eyebrow
+          class="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-gold-400"
+        >
+          <span class="inline-block h-px w-7 bg-gold-500/80" aria-hidden="true" />
+          <span>AGRO PRODUCTS | GLOBAL EXPORTER</span>
         </p>
 
         <h1
           data-hero-title
-          class="font-display mt-5 text-[clamp(2.55rem,5.2vw,4.95rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ivory-50"
+          class="font-display mt-5 text-[clamp(2.45rem,4.7vw,4.55rem)] font-semibold leading-[1.06] tracking-[-0.02em] text-ivory-50"
         >
-          <span class="block overflow-hidden pb-1.5 -mb-1.5">
-            <span class="hero-line block">Agricultural Sourcing.</span>
+          <span class="block overflow-hidden pb-1 -mb-1">
+            <span class="hero-line block">From Indian Soil to Global Markets:</span>
           </span>
-          <span class="block overflow-hidden pb-2 -mb-2">
-            <span class="hero-line block text-gold-300">Transparent Trade Desk.</span>
+          <span class="block overflow-hidden pb-1.5 -mb-1.5">
+            <span class="hero-line block text-gold-300">Coconuts, Spices &amp; Agro Products</span>
           </span>
         </h1>
 
         <div
           data-hero-rule
-          class="mt-6 h-px w-24 origin-left bg-gold-500"
+          class="mt-6 h-px w-24 origin-left bg-gold-500/90"
           aria-hidden="true"
         />
 
         <p
           data-hero-copy
-          class="mt-6 max-w-2xl text-base leading-relaxed text-ivory-100/85 sm:text-lg"
+          class="mt-6 max-w-xl text-base leading-relaxed text-ivory-100/85 sm:text-[17px]"
         >
-          SEEU Global Exim handles international B2B trade enquiries across Fresh &amp; Dried Fruits,
-          Fresh Onions, Fresh &amp; Dried Vegetables, Spices, Coconut, Rice &amp; Pulses, and Eggs —
-          confirming specifications, packaging, and destination terms directly per buyer request.
+          Connecting quality Indian coconuts, spices, fresh produce, rice, pulses, and eggs with
+          international buyers.
         </p>
 
-        <div data-hero-actions class="mt-9 flex flex-wrap items-center gap-4">
+        <div data-hero-actions class="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
           <PremiumButton href="#contact" variant="gold" size="lg" icon="arrow-right">
-            Request Product Quote
+            Get a Quote
           </PremiumButton>
 
-          <PremiumButton href="/products" variant="outline-light" size="lg" icon="none">
-            Explore Product Catalogue
-          </PremiumButton>
+          {
+            whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-magnetic="true"
+                class="btn-premium group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-sm border border-gold-400/45 bg-teal-800/60 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-sm transition-colors hover:border-gold-400 hover:bg-teal-700/80"
+              >
+                <MessageSquare class="h-4 w-4 text-gold-300" aria-hidden="true" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            ) : (
+              <a
+                href="/contact"
+                data-magnetic="true"
+                class="btn-premium group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-sm border border-ivory-50/30 bg-teal-800/55 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-sm transition-colors hover:border-gold-400 hover:bg-teal-700/75"
+              >
+                <MessageSquare class="h-4 w-4 text-gold-300" aria-hidden="true" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            )
+          }
+        </div>
+
+        <!-- Subtle verified scope summary row -->
+        <div
+          data-hero-copy
+          class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-white/12 pt-5 text-xs text-ivory-100/80"
+        >
+          <span class="inline-flex items-center gap-2">
+            <ShieldCheck class="h-4 w-4 text-gold-400" aria-hidden="true" />
+            <span>{String(productCategories.length).padStart(2, '0')} Export Categories · {products.length} Items</span>
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <Globe class="h-4 w-4 text-gold-400" aria-hidden="true" />
+            <span>Buyer-Nominated Destination Ports</span>
+          </span>
         </div>
       </div>
 
-      <div class="lg:col-span-4">
-        <aside
-          data-hero-panel
-          class="border border-white/15 bg-navy-950/92 p-6 shadow-2xl"
-          aria-label="Product Scope Summary"
-        >
-          <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
-            <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
-              Trade Scope Panel
-            </span>
-            <Compass class="h-4 w-4 text-gold-400" aria-hidden="true" />
+      <!-- Right Column: Curated Agricultural Trade Visual & Commodity Cards -->
+      <div class="lg:col-span-5" data-hero-panel>
+        <div class="relative rounded-xl border border-white/15 bg-navy-950/65 p-4 shadow-[0_30px_70px_-28px_rgba(0,12,28,0.75)] backdrop-blur-md sm:p-5">
+          <!-- Primary Agricultural Trade Imagery Pair -->
+          <div class="grid grid-cols-12 gap-3">
+            <div class="relative col-span-7 overflow-hidden rounded-lg border border-white/10 bg-navy-900">
+              <Image
+                src={coconutShowcaseImg}
+                alt="Fresh and mature agricultural coconuts prepared for export trade"
+                widths={[360, 640]}
+                sizes="(max-width: 1023px) 60vw, 320px"
+                format="webp"
+                quality={80}
+                loading="eager"
+                decoding="async"
+                class="aspect-[16/10] h-full w-full object-cover object-top"
+              />
+              <div
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-navy-950/95 via-navy-950/60 to-transparent"
+                aria-hidden="true"
+              />
+              <span class="absolute bottom-2.5 left-2.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
+                Coconut &amp; Produce
+              </span>
+            </div>
+
+            <div class="relative col-span-5 overflow-hidden rounded-lg border border-white/10 bg-navy-900">
+              <Image
+                src={spicesShowcaseImg}
+                alt="Assorted whole culinary spices for international B2B sourcing"
+                widths={[280, 480]}
+                sizes="(max-width: 1023px) 40vw, 220px"
+                format="webp"
+                quality={80}
+                loading="eager"
+                decoding="async"
+                class="aspect-[4/3] h-full w-full object-cover"
+              />
+              <span class="absolute bottom-2.5 left-2.5 rounded-sm bg-navy-950/88 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
+                10 Spices
+              </span>
+            </div>
           </div>
 
-          <dl class="mt-4 space-y-3 text-sm">
-            <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <dt class="text-ivory-100/70">Authorised Catalogue</dt>
-              <dd class="font-mono text-xs font-medium text-ivory-50">
-                {String(productCategories.length).padStart(2, '0')} Categories · {products.length} Items
-              </dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <dt class="text-ivory-100/70">Enquiry Mode</dt>
-              <dd class="font-mono text-xs font-medium text-ivory-50">Direct B2B Quotation</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <dt class="text-ivory-100/70">Specs &amp; Terms</dt>
-              <dd class="font-mono text-xs font-medium text-gold-300">Confirmed Upon Enquiry</dd>
-            </div>
-          </dl>
+          <!-- Subtle Verified Commodity Highlight Cards -->
+          <div class="mt-3.5 grid gap-2.5 sm:grid-cols-2">
+            <a
+              href="/products?category=spices"
+              class="group flex items-start justify-between gap-2 rounded-lg border border-white/12 bg-teal-900/55 p-3.5 transition-colors hover:border-gold-400/60 hover:bg-teal-800/75"
+            >
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400">
+                  Spices &amp; Coconut
+                </p>
+                <p class="mt-1 text-sm font-semibold text-ivory-50">11 Supplied Items</p>
+                <p class="mt-0.5 text-[11px] text-ivory-100/70">Turmeric, Pepper, Cumin, Cardamom</p>
+              </div>
+              <ArrowUpRight
+                class="h-4 w-4 shrink-0 text-gold-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
 
-          <div class="mt-4 pt-1">
-            <div class="flex items-center justify-between">
-              <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-100/60">
-                Product Categories
+            <a
+              href="/products?category=rice-and-pulses"
+              class="group flex items-start justify-between gap-2 rounded-lg border border-white/12 bg-navy-900/65 p-3.5 transition-colors hover:border-gold-400/60 hover:bg-navy-800/80"
+            >
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400">
+                  Rice &amp; Pulses
+                </p>
+                <p class="mt-1 text-sm font-semibold text-ivory-50">07 Varieties</p>
+                <p class="mt-0.5 text-[11px] text-ivory-100/70">Basmati, Ponni, Sona Masoori, Chickpeas</p>
+              </div>
+              <ArrowUpRight
+                class="h-4 w-4 shrink-0 text-gold-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+
+          <!-- Verified Scope Footer inside Panel -->
+          <div class="mt-3.5 flex items-center justify-between gap-3 rounded-lg border border-gold-500/25 bg-navy-950/85 px-4 py-3">
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400">
+                Specs &amp; Packing
               </p>
-              <a
-                href="/products"
-                class="font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300 hover:text-gold-400"
-              >
-                All {products.length} &rarr;
-              </a>
+              <p class="text-xs font-medium text-ivory-100/90">Confirmed Upon Buyer Enquiry</p>
             </div>
-            <div class="mt-2.5 grid grid-cols-2 gap-2">
-              {
-                productCategories.map((cat) => (
-                  <a
-                    href={`/products?category=${cat.slug}`}
-                    class="group flex items-center justify-between border border-white/10 bg-white/[0.03] px-2.5 py-2 font-mono text-[10px] text-ivory-100/85 transition-colors hover:border-gold-400/60 hover:text-gold-300"
-                  >
-                    <span class="truncate">{cat.index} · {cat.title}</span>
-                    <ArrowUpRight
-                      class="h-3 w-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </a>
-                ))
-              }
-            </div>
+            <a
+              href="/products"
+              class="inline-flex items-center gap-1.5 rounded-sm border border-gold-400/40 bg-gold-500/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-300 transition-colors hover:bg-gold-500 hover:text-navy-950"
+            >
+              <span>All {products.length} Items</span>
+              <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
-        </aside>
+        </div>
       </div>
     </div>
   </div>
 
   <a
     href="#trust-strip"
-    aria-label="Scroll to trade commitments"
-    class="group absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/75 transition-colors hover:text-gold-400 md:inline-flex"
+    aria-label="Scroll to export credentials and trade commitments"
+    class="group absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/75 transition-colors hover:text-gold-400 md:inline-flex"
   >
     <span>Scroll</span>
     <ArrowDown

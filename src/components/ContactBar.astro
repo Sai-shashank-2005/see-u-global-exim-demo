@@ -8,7 +8,7 @@ const hasDirectContact = Boolean(
 ---
 
 <div
-  class="border-b border-white/10 bg-navy-950 text-ivory-100"
+  class="border-b border-gold-500/20 bg-navy-950 text-ivory-100"
   role="region"
   aria-label="Trade Desk Contact Information"
 >
@@ -42,7 +42,7 @@ const hasDirectContact = Boolean(
 
       {
         siteConfig.tradeDeskHours && (
-          <span class="hidden items-center gap-1.5 text-ivory-100/70 md:inline-flex">
+          <span class="hidden items-center gap-1.5 text-ivory-100/75 md:inline-flex">
             <Clock class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
             <span>{siteConfig.tradeDeskHours}</span>
           </span>
@@ -56,15 +56,21 @@ const hasDirectContact = Boolean(
             class="inline-flex items-center gap-1.5 text-ivory-100/90 transition-colors hover:text-gold-400"
           >
             <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-            <span>Enquiry Desk Open Online — Direct B2B Agricultural Trade</span>
+            <span>Direct B2B Agricultural Export Desk · Online RFQ Active</span>
           </a>
         )
       }
     </div>
 
-    <div class="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-300 sm:flex">
-      <ShieldCheck class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-      <span>7 Agri-Food Categories · 27 Supplied Products</span>
+    <div class="hidden items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-300 sm:flex">
+      <span class="inline-flex items-center gap-1.5">
+        <ShieldCheck class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+        <span>
+          {siteConfig.registrations.iecCode
+            ? `DGFT IEC: ${siteConfig.registrations.iecCode}`
+            : '7 Agri-Food Categories · 27 Products'}
+        </span>
+      </span>
     </div>
   </div>
 </div>

@@ -168,22 +168,36 @@ function initProcessSelector(): void {
   const stepEl = document.querySelector<HTMLElement>('[data-process-active-step]');
   const detailEl = document.querySelector<HTMLElement>('[data-process-active-detail]');
   const outputEl = document.querySelector<HTMLElement>('[data-process-active-output]');
+  const dossierBody = document.querySelector<HTMLElement>('[data-process-dossier-body]');
+  const dossierTitle = document.querySelector<HTMLElement>('[data-process-dossier-title]');
+  const watermarkEl = document.querySelector<HTMLElement>('[data-process-watermark]');
+  const buyerInputEl = document.querySelector<HTMLElement>('[data-process-buyer-input-text]');
+  const deskActionEl = document.querySelector<HTMLElement>('[data-process-desk-action-text]');
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-process-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-process-next]');
 
   if (!btns.length || !stepEl || !detailEl || !outputEl) return;
 
-  const selectStage = (activeBtn: HTMLButtonElement) => {
+  let activeIndex = 0;
+
+  const selectStage = (activeBtn: HTMLButtonElement, animateBody = true) => {
+    const idx = btns.indexOf(activeBtn);
+    if (idx >= 0) activeIndex = idx;
+
     btns.forEach((btn) => {
       const active = btn === activeBtn;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.classList.toggle('border-navy-900', active);
       btn.classList.toggle('bg-white', active);
-      btn.classList.toggle('border-navy-900/10', !active);
-      btn.classList.toggle('bg-white/80', !active);
+      btn.classList.toggle('shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]', active);
+      btn.classList.toggle('border-navy-900/12', !active);
+      btn.classList.toggle('bg-white/75', !active);
 
       const badge = btn.querySelector<HTMLElement>('.process-badge');
       if (badge) {
         badge.classList.toggle('bg-navy-900', active);
         badge.classList.toggle('text-gold-400', active);
+        badge.classList.toggle('shadow-sm', active);
         badge.classList.toggle('bg-ivory-100', !active);
         badge.classList.toggle('text-navy-900', !active);
       }
@@ -193,26 +207,66 @@ function initProcessSelector(): void {
     const title = activeBtn.dataset.processTitle ?? '';
     const summary = activeBtn.dataset.processSummary ?? '';
     const output = activeBtn.dataset.processOutput ?? '';
+    const buyerInput = activeBtn.dataset.processBuyerInput ?? '';
+    const deskAction = activeBtn.dataset.processDeskAction ?? '';
 
     stepEl.textContent = step;
+    if (dossierTitle) dossierTitle.textContent = title;
+    if (watermarkEl) watermarkEl.textContent = step;
+    if (buyerInputEl) buyerInputEl.textContent = buyerInput;
+    if (deskActionEl) deskActionEl.textContent = deskAction;
+
     detailEl.replaceChildren();
     const strong = document.createElement('strong');
     strong.className = 'font-semibold text-ivory-50';
     strong.textContent = `${title}: `;
     detailEl.append(strong, document.createTextNode(summary));
     outputEl.textContent = `Deliverable: ${output}`;
+
+    if (prevBtn) prevBtn.disabled = activeIndex <= 0;
+    if (nextBtn) nextBtn.disabled = activeIndex >= btns.length - 1;
+
+    if (animateBody && dossierBody && !prefersReducedMotion()) {
+      gsap.fromTo(
+        dossierBody,
+        { y: 8, autoAlpha: 0.65 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.28,
+          ease: MOTION_TOKENS.easeOut,
+          overwrite: 'auto',
+          clearProps: 'transform,opacity,visibility',
+        },
+      );
+    }
   };
 
   const listeners: Array<{ btn: HTMLButtonElement; handler: () => void }> = [];
   btns.forEach((btn) => {
     if (btn.dataset.bound === 'true') return;
     btn.dataset.bound = 'true';
-    const handler = () => selectStage(btn);
+    const handler = () => selectStage(btn, true);
     btn.addEventListener('click', handler);
     listeners.push({ btn, handler });
   });
 
+  const onPrev = () => {
+    const prev = btns[activeIndex - 1];
+    if (prev) selectStage(prev, true);
+  };
+  const onNext = () => {
+    const next = btns[activeIndex + 1];
+    if (next) selectStage(next, true);
+  };
+
+  prevBtn?.addEventListener('click', onPrev);
+  nextBtn?.addEventListener('click', onNext);
+
   interactiveCleanups.push(() => {
+    if (dossierBody) gsap.killTweensOf(dossierBody);
+    prevBtn?.removeEventListener('click', onPrev);
+    nextBtn?.removeEventListener('click', onNext);
     listeners.forEach(({ btn, handler }) => {
       btn.removeEventListener('click', handler);
       delete btn.dataset.bound;

@@ -1,12 +1,11 @@
 /**
- * Trade-desk coordination capabilities and buyer-confirmed operational parameters.
- * Clearly distinguishes proposed enquiry-handling workflows from details confirmed per order.
+ * Trade coordination pillars in clear, scannable plain English.
  */
 
 export type CapabilityScopeStatus =
-  | 'Buyer Enquiry Coordination'
-  | 'Proposed Operational Area'
-  | 'Confirmed Upon Enquiry';
+  | 'Direct Coordination'
+  | 'Confirmed Per Order'
+  | 'Export Support';
 
 export interface CapabilityItem {
   readonly code: string;
@@ -18,81 +17,81 @@ export interface CapabilityItem {
 }
 
 export const capabilitiesOverview = {
-  eyebrow: 'Trade Coordination',
-  title: 'Structured enquiry coordination built around buyer-confirmed specifications.',
+  eyebrow: 'How We Support Buyers',
+  title: 'Simple coordination built around your exact order needs.',
   description:
-    'Every agricultural and food trade enquiry is handled transparently — separating standard trade-desk coordination from product, packaging, and destination parameters confirmed per order.',
+    'We review every product, pack size, and destination requirement with you before any order is confirmed.',
 } as const;
 
 export const capabilities: ReadonlyArray<CapabilityItem> = [
   {
     code: '01',
-    title: 'Focused 7-Category Agri-Food Enquiry Desk',
-    scopeStatus: 'Buyer Enquiry Coordination',
+    title: 'Focused 7-Category Agri-Food Desk',
+    scopeStatus: 'Direct Coordination',
     summary:
-      'Receive and structure international B2B enquiries across our defined catalog of Fruits, Onions, Vegetables, Spices, Coconut, Rice and Pulses, and Eggs.',
+      'Send single or mixed-product enquiries across fruits, onions, vegetables, spices, coconut, rice, pulses, and eggs.',
     deliverables: [
-      'Category & item-level intake',
-      'Multi-product enquiry consolidation',
-      'Direct trade-desk response',
+      'Single or mixed enquiries',
+      'Direct team reply',
+      'Clear stock updates',
     ],
     confirmationNote:
-      'Current crop availability, variety selection, and supply windows are confirmed upon enquiry.',
+      'Current seasonal stock and supply windows are confirmed on enquiry.',
   },
   {
     code: '02',
-    title: 'Buyer-Aligned Product & Origin Specifications',
-    scopeStatus: 'Confirmed Upon Enquiry',
+    title: 'Clear Product & Variety Alignment',
+    scopeStatus: 'Confirmed Per Order',
     summary:
-      'Align product form, sorting expectations, size grading, and botanical or cultivar preferences directly with the buyer before commercial terms are finalized.',
+      'We confirm product form, variety, and sorting standards with you before finalizing any order.',
     deliverables: [
-      'Form & variety clarification',
-      'Target grade alignment',
-      'Pre-order specification summary',
+      'Variety & form check',
+      'Grade alignment',
+      'Written spec summary',
     ],
     confirmationNote:
-      'Exact origin region, cultivar grade, and inspection criteria are confirmed against each buyer enquiry.',
+      'Exact variety, grade, and inspection checks are confirmed for every order.',
   },
   {
     code: '03',
     title: 'Packaging & Order Volume Configuration',
-    scopeStatus: 'Confirmed Upon Enquiry',
+    scopeStatus: 'Confirmed Per Order',
     summary:
-      'Coordinate commercial, bulk, or retail-ready packaging options and shipment quantities tailored to buyer handling and shelf-life needs.',
+      'Choose bulk or retail pack weights and order quantities suited to your market and storage needs.',
     deliverables: [
-      'Pack weight & format options',
-      'Order volume alignment',
-      'Labeling preference intake',
+      'Flexible pack weights',
+      'Order volume options',
+      'Custom label details',
     ],
     confirmationNote:
-      'Final packaging materials, unit weights, and minimum order quantities are confirmed per quotation.',
+      'Final bag or carton weights and minimum order quantities are confirmed in your quote.',
   },
   {
     code: '04',
-    title: 'Commercial Quotation & Trade Term Clarity',
-    scopeStatus: 'Proposed Operational Area',
+    title: 'Transparent Quotes & Trade Terms',
+    scopeStatus: 'Export Support',
     summary:
-      'Prepare structured quotations reflecting confirmed item scope, requested delivery responsibilities, and mutually agreed payment and timeline expectations.',
+      'Receive clear pricing covering product cost, shipping terms (FOB, CIF, CFR, EXW), and dispatch timing.',
     deliverables: [
-      'Itemized commercial quotation',
-      'Agreed delivery term scope',
-      'Indicative dispatch timeline',
+      'Itemized price quote',
+      'Clear shipping terms',
+      'Expected dispatch date',
     ],
     confirmationNote:
-      'Pricing validity, payment structure, and commercial terms are issued exclusively in formal quotation.',
+      'Final pricing, payment terms, and validity are shared in your formal quote.',
   },
   {
     code: '05',
-    title: 'Destination Documentation & Dispatch Readiness',
-    scopeStatus: 'Proposed Operational Area',
+    title: 'Export Paperwork & Port Readiness',
+    scopeStatus: 'Export Support',
     summary:
-      'Coordinate standard commercial export paperwork and review destination-country documentation requirements with the buyer ahead of dispatch.',
+      'We prepare commercial shipping documents and align destination import paperwork before dispatch.',
     deliverables: [
-      'Commercial invoice & packing list',
-      'Destination requirement review',
-      'Dispatch schedule coordination',
+      'Invoice & packing list',
+      'Country rule check',
+      'Port handover plan',
     ],
     confirmationNote:
-      'Destination regulatory or phytosanitary certificates depend on product category and importing country norms.',
+      'Required phytosanitary or customs certificates depend on product and destination country.',
   },
 ];

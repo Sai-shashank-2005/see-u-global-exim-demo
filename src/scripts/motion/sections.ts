@@ -7,10 +7,13 @@ let detailMm: gsap.MatchMedia | null = null;
 const SCROLL_TARGET_SELECTOR = [
   '[data-hero-parallax]',
   '[data-reveal-trust]',
+  '[data-reveal-credential]',
   '[data-reveal-curtain]',
   '[data-reveal-about-text]',
   '[data-reveal-about-card]',
   '[data-reveal-product]',
+  '[data-reveal-value-strip]',
+  '[data-reveal-value-card]',
   '[data-reveal-capability-item]',
   '[data-process-timeline]',
   '[data-reveal-map]',
@@ -206,21 +209,41 @@ export function initSectionAnimations(): boolean {
     (context) => {
       if (context.conditions?.reduceMotion) return;
 
-      // Trust strip sequential reveal
+      // Trust strip & export credential cards sequential reveal
       if (document.querySelector('[data-reveal-trust]')) {
         gsap.fromTo(
           '[data-reveal-trust]',
-          { y: 16 },
+          { y: 14 },
           {
             y: 0,
-            duration: 0.55,
-            stagger: 0.08,
+            duration: 0.5,
+            stagger: 0.06,
             ease: MOTION_TOKENS.easeOut,
             immediateRender: true,
             clearProps: 'transform',
             scrollTrigger: {
               trigger: '#trust-strip',
-              start: 'top 88%',
+              start: 'top 90%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      if (document.querySelector('[data-reveal-credential]')) {
+        gsap.fromTo(
+          '[data-reveal-credential]',
+          { y: 18 },
+          {
+            y: 0,
+            duration: 0.58,
+            stagger: 0.07,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '[data-reveal-credential]',
+              start: 'top 86%',
               once: true,
             },
           },
@@ -313,14 +336,54 @@ export function initSectionAnimations(): boolean {
         );
       }
 
-      // Process timeline progress rail & step reveal
+      // Our Values strip & 4 pillar cards staggered reveal
+      if (document.querySelector('[data-reveal-value-strip]')) {
+        gsap.fromTo(
+          '[data-reveal-value-strip]',
+          { y: 16 },
+          {
+            y: 0,
+            duration: 0.55,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '#values',
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      if (document.querySelector('[data-reveal-value-card]')) {
+        gsap.fromTo(
+          '[data-reveal-value-card]',
+          { y: 22 },
+          {
+            y: 0,
+            duration: 0.62,
+            stagger: 0.09,
+            ease: MOTION_TOKENS.easeOut,
+            immediateRender: true,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '[data-reveal-value-card]',
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      // Process timeline vertical progress rail & step reveal
       if (document.querySelector('[data-process-timeline]')) {
         if (document.querySelector('[data-process-rail]')) {
           gsap.fromTo(
             '[data-process-rail]',
-            { scaleX: 0 },
+            { scaleY: 0 },
             {
-              scaleX: 1,
+              scaleY: 1,
               ease: 'none',
               scrollTrigger: {
                 trigger: '[data-process-timeline]',

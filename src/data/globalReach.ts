@@ -1,7 +1,5 @@
 /**
- * International Buyer Trade Readiness & Dispatch Scope.
- * Intentionally avoids fabricated maritime corridors, specific unverified ports,
- * or unconfirmed export country lists.
+ * International buyer destination readiness in plain, clear English.
  */
 
 export interface TradeScopePillar {
@@ -21,44 +19,44 @@ export interface GlobalTradeReadiness {
 }
 
 export const globalTradeReadiness: GlobalTradeReadiness = {
-  eyebrow: 'International Trade Readiness',
-  title: 'Export enquiry coordination structured around buyer-specified destinations.',
+  eyebrow: 'Global Export Reach',
+  title: 'Delivering to the destination port you choose.',
   description:
-    'International enquiries are evaluated across buyer-nominated destination ports and importing countries, with commercial quotations, packaging, and documentation confirmed on request.',
+    'We quote and plan every shipment around your chosen port, country import rules, and delivery schedule.',
   verificationNote:
-    'Destination feasibility, transit schedules, and importing-country compliance requirements are confirmed per enquiry rather than assumed through fixed regional claims.',
+    'Transit routes, delivery feasibility, and country import rules are checked for every enquiry.',
   pillars: [
     {
       id: 'buyer-specified-ports',
       code: '01',
       title: 'Buyer-Specified Destination Ports',
       summary:
-        'Quotations and dispatch plans are structured around the destination port, airport, or city nominated in your trade enquiry.',
-      buyerParameter: 'Confirmed via destination port & country in RFQ',
+        'Quotes and dispatch plans are built around the seaport, airport, or city you name.',
+      buyerParameter: 'Confirmed from your enquiry',
     },
     {
       id: 'quotation-on-request',
       code: '02',
-      title: 'Commercial Quotation on Request',
+      title: 'Clear Quotes on Request',
       summary:
-        'Pricing, delivery responsibilities, and indicative shipment schedules are issued per enquiry after confirming product scope and volume.',
-      buyerParameter: 'Confirmed per formal commercial quotation',
+        'Pricing, shipping terms, and schedules are shared after confirming your product and volume.',
+      buyerParameter: 'Confirmed in formal quote',
     },
     {
       id: 'destination-documentation',
       code: '03',
-      title: 'Destination Import Alignment',
+      title: 'Country Import Paperwork',
       summary:
-        'Export paperwork and product-specific compliance requirements are reviewed against the buyer’s importing market norms before order confirmation.',
-      buyerParameter: 'Confirmed against destination regulations',
+        'Export documents are checked against your country’s customs and food import rules before shipping.',
+      buyerParameter: 'Matched to destination rules',
     },
     {
       id: 'flexible-dispatch-scope',
       code: '04',
-      title: 'Order-Specific Dispatch Coordination',
+      title: 'Product-Safe Handling',
       summary:
-        'Shipment handling—whether fresh produce or shelf-stable dry commodities—is aligned with buyer timelines and agreed delivery terms.',
-      buyerParameter: 'Confirmed per order & product category',
+        'Fresh produce and dry goods are packed and scheduled to suit shelf-life and transit needs.',
+      buyerParameter: 'Planned per product type',
     },
   ],
 };

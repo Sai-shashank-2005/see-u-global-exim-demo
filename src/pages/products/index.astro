@@ -57,7 +57,7 @@ const catalogueSchema: Record<string, unknown> = {
   ogImage={heroTradeImage.src}
   schema={catalogueSchema}
 >
-  <section class="border-b border-navy-900/10 bg-navy-950 py-14 text-ivory-50 lg:py-20">
+  <section class="bg-hero-oceanic border-b border-white/10 py-14 text-ivory-50 lg:py-20">
     <div class="container-editorial">
       <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ivory-100/70">
         <a href="/" class="hover:text-gold-400">Home</a>
@@ -68,21 +68,20 @@ const catalogueSchema: Record<string, unknown> = {
       <div class="grid items-end gap-8 lg:grid-cols-12" data-detail-hero>
         <div class="lg:col-span-8">
           <p class="eyebrow-rule text-gold-400">
-            Authorised Trade Directory · {productCategories.length} Categories · {products.length} Products
+            Export Catalogue · {productCategories.length} Categories · {products.length} Products
           </p>
           <h1 class="font-display mt-4 text-[clamp(2.25rem,4.3vw,3.9rem)] font-semibold leading-[1.06] text-ivory-50">
             Agricultural &amp; Food Product Catalogue
           </h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/80 sm:text-lg">
-            Browse our full 27-product export scope across Fruits, Onions, Vegetables, Spices,
-            Coconut, Rice and Pulses, and Eggs. Open any item to review enquiry guidance before
-            requesting a quotation.
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/85 sm:text-lg">
+            Browse all 27 export products across 7 categories. Select any item to view details and
+            send a quote request.
           </p>
         </div>
 
         <div class="lg:col-span-4 lg:text-right">
-          <PremiumButton href="/#contact" variant="gold" size="lg" icon="arrow-right">
-            Request Custom Quotation
+          <PremiumButton href="/contact" variant="gold" size="lg" icon="arrow-right">
+            Send Custom Enquiry
           </PremiumButton>
         </div>
       </div>

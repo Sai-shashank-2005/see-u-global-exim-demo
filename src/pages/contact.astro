@@ -1,0 +1,281 @@
+---
+import {
+  Phone,
+  MessageSquare,
+  Mail,
+  MapPin,
+  Clock,
+  ArrowUpRight,
+  Info,
+} from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EnquiryForm from '@/components/EnquiryForm.astro';
+import PremiumButton from '@/components/ui/PremiumButton.astro';
+import { siteConfig } from '@/config/site';
+import { heroTradeImage } from '@/lib/productImages';
+
+const cleanPhone = siteConfig.contact.phone?.replace(/\s+/g, '') ?? '';
+const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
+const whatsappHref = cleanWhatsapp
+  ? `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
+      'Hello SEEU Global Exim, I would like to discuss an agricultural export enquiry.',
+    )}`
+  : null;
+const mapHref = siteConfig.contact.officeAddress
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.contact.officeAddress)}`
+  : null;
+
+const contactSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact SEEU Global Exim',
+  description: 'Connect directly with the SEEU Global Exim export team for product quotes and enquiries.',
+  url: new URL('/contact', siteConfig.siteUrl).toString(),
+};
+---
+
+<BaseLayout
+  title="Contact Us | SEEU Global Exim"
+  description="Have an export enquiry? Connect directly with SEEU Global Exim by phone, WhatsApp, email, or our online enquiry form."
+  canonicalPath="/contact"
+  transparentHeader={false}
+  includePreloader={false}
+  ogImage={heroTradeImage.src}
+  schema={contactSchema}
+>
+  <!-- A. Contact Hero -->
+  <section class="bg-hero-oceanic border-b border-white/10 py-14 text-ivory-50 lg:py-20">
+    <div class="container-editorial">
+      <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ivory-100/75">
+        <a href="/" class="hover:text-gold-400">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-gold-400">Contact</span>
+      </nav>
+
+      <div class="max-w-3xl" data-detail-hero>
+        <p class="eyebrow-rule text-gold-400">Contact Trade Desk</p>
+        <h1 class="font-display mt-4 text-[clamp(2.35rem,4.4vw,4rem)] font-semibold leading-[1.06] text-ivory-50">
+          Let&rsquo;s Start a Conversation
+        </h1>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-ivory-100/85 sm:text-lg">
+          Have an export enquiry? Connect directly with our team.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- B. Verified Contact Information Cards -->
+  <section class="border-b border-navy-900/10 bg-ivory-100 py-12 lg:py-16" aria-label="Contact Details">
+    <div class="container-editorial">
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Phone -->
+        <article class="flex flex-col justify-between rounded-xl border border-navy-900/12 bg-white p-6">
+          <div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-800/10 text-teal-800">
+              <Phone class="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">Phone</p>
+            <h2 class="mt-1 text-base font-semibold text-navy-900">Direct Call</h2>
+            <p class="mt-1.5 text-sm text-slate-700">
+              {siteConfig.contact.phone ?? 'Phone number awaiting owner confirmation.'}
+            </p>
+          </div>
+          {
+            cleanPhone ? (
+              <a
+                href={`tel:${cleanPhone}`}
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-teal-800 hover:text-navy-900"
+              >
+                <span>Call Trade Desk</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <a
+                href="#enquiry-form"
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 hover:text-teal-700"
+              >
+                <span>Use Enquiry Form</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )
+          }
+        </article>
+
+        <!-- WhatsApp -->
+        <article class="flex flex-col justify-between rounded-xl border border-navy-900/12 bg-white p-6">
+          <div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-800/10 text-teal-800">
+              <MessageSquare class="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">WhatsApp</p>
+            <h2 class="mt-1 text-base font-semibold text-navy-900">Quick Chat</h2>
+            <p class="mt-1.5 text-sm text-slate-700">
+              {siteConfig.contact.whatsappNumber ?? 'WhatsApp line awaiting owner confirmation.'}
+            </p>
+          </div>
+          {
+            whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-teal-800 hover:text-navy-900"
+              >
+                <span>Chat on WhatsApp</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <a
+                href="#enquiry-form"
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 hover:text-teal-700"
+              >
+                <span>Prepare RFQ Brief</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )
+          }
+        </article>
+
+        <!-- Email -->
+        <article class="flex flex-col justify-between rounded-xl border border-navy-900/12 bg-white p-6">
+          <div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gold-500/15 text-gold-600">
+              <Mail class="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">Email</p>
+            <h2 class="mt-1 text-base font-semibold text-navy-900">Export Desk</h2>
+            <p class={`mt-1.5 text-sm text-slate-700 ${siteConfig.contact.email ? 'break-all' : ''}`}>
+              {siteConfig.contact.email ?? 'Official email awaiting owner confirmation.'}
+            </p>
+          </div>
+          {
+            siteConfig.contact.email ? (
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-teal-800 hover:text-navy-900"
+              >
+                <span>Send Email</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <a
+                href="#enquiry-form"
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 hover:text-teal-700"
+              >
+                <span>Open Form Below</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )
+          }
+        </article>
+
+        <!-- Business Address -->
+        <article class="flex flex-col justify-between rounded-xl border border-navy-900/12 bg-white p-6">
+          <div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-navy-900/8 text-navy-900">
+              <MapPin class="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-gold-600">Address</p>
+            <h2 class="mt-1 text-base font-semibold text-navy-900">Export Office</h2>
+            <p class="mt-1.5 text-sm text-slate-700">
+              {siteConfig.contact.officeAddress ?? 'Registered India office address awaiting confirmation.'}
+            </p>
+          </div>
+          {
+            mapHref ? (
+              <a
+                href={mapHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-teal-800 hover:text-navy-900"
+              >
+                <span>View on Map</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <span class="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500">
+                <Info class="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
+                <span>Location shared on verification</span>
+              </span>
+            )
+          }
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- C. Enquiry Form -->
+  <EnquiryForm mode="page" />
+
+  <!-- D. Business Location & E. Closing CTA -->
+  <section class="border-t border-navy-900/10 bg-ivory-50 py-14 lg:py-16">
+    <div class="container-editorial grid gap-6 lg:grid-cols-12">
+      <!-- D. Business Location -->
+      <div class="flex flex-col justify-between rounded-2xl border border-navy-900/15 bg-white p-7 lg:col-span-5">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-600">
+            Business Location
+          </p>
+          <h2 class="font-display mt-2 text-2xl font-semibold text-navy-900">
+            SEEU Global Exim — India
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-700">
+            {siteConfig.contact.officeAddress ??
+              'Full registered office address will be published here once confirmed by the business owner.'}
+          </p>
+
+          {
+            siteConfig.tradeDeskHours && (
+              <p class="mt-4 inline-flex items-center gap-2 text-xs text-slate-600">
+                <Clock class="h-4 w-4 text-teal-700" aria-hidden="true" />
+                <span>{siteConfig.tradeDeskHours}</span>
+              </p>
+            )
+          }
+        </div>
+
+        <div class="mt-6 border-t border-navy-900/10 pt-5">
+          {
+            mapHref ? (
+              <a
+                href={mapHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-teal-800 hover:text-navy-900"
+              >
+                <span>Open Office Location in Maps</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <a
+                href="/products"
+                class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 hover:text-teal-700"
+              >
+                <span>Browse All 27 Export Products</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <!-- E. Closing CTA -->
+      <div class="flex flex-col justify-between rounded-2xl border border-navy-900/15 bg-[linear-gradient(135deg,#002147_0%,#062b45_55%,#073d43_100%)] p-8 text-ivory-50 sm:p-10 lg:col-span-7">
+        <div>
+          <h2 class="font-display text-3xl font-semibold text-ivory-50 sm:text-4xl">
+            Looking for a reliable export partner?
+          </h2>
+          <p class="mt-3 max-w-xl text-base text-ivory-100/85">
+            Tell us what you need. Let&rsquo;s discuss your requirements.
+          </p>
+        </div>
+
+        <div class="mt-8">
+          <PremiumButton href="#enquiry-form" variant="gold" size="lg" icon="arrow-right">
+            Send an Enquiry
+          </PremiumButton>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
