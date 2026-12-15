@@ -9,9 +9,15 @@ import BrandLogo from './BrandLogo.astro';
   style="opacity: 0; visibility: hidden;"
   aria-hidden="true"
 >
-  <div data-transition-stage class="relative flex items-center justify-center">
+  <div data-transition-stage class="relative flex flex-col items-center justify-center">
     <div data-transition-logo class="w-[min(70vw,340px)] sm:w-[min(56vw,380px)]">
       <BrandLogo variant="light-ink" class="h-auto w-full" decorative={true} />
     </div>
+    <span
+      data-transition-percent
+      class="mt-5 font-mono text-[11px] font-medium tracking-[0.24em] text-gold-400/90 tabular-nums select-none"
+    >
+      0%
+    </span>
   </div>
 </div>

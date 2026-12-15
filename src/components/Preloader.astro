@@ -8,10 +8,16 @@ import BrandLogo from './BrandLogo.astro';
   class="seeu-curtain-backdrop fixed inset-0 z-[70] flex items-center justify-center px-6 text-ivory-50"
   aria-hidden="true"
 >
-  <div data-preloader-stage class="relative flex items-center justify-center">
+  <div data-preloader-stage class="relative flex flex-col items-center justify-center">
     <div data-preloader-logo class="w-[min(74vw,380px)] sm:w-[min(62vw,420px)]">
       <BrandLogo variant="light-ink" class="h-auto w-full" decorative={true} />
     </div>
+    <span
+      data-preloader-percent
+      class="mt-6 font-mono text-xs font-medium tracking-[0.24em] text-gold-400/90 tabular-nums select-none"
+    >
+      0%
+    </span>
   </div>
 </div>
 

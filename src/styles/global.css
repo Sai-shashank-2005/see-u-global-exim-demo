@@ -182,15 +182,23 @@ body {
   opacity: 1;
 }
 
-/* Subtle Midnight Navy backdrop shared by initial preloader and page-transition curtain */
+/* Sophisticated Midnight Navy backdrop with subtle linear champagne-gold tonal depth (no spherical blobs) */
 .seeu-curtain-backdrop {
-  background-color: #00152e;
-  background-image: radial-gradient(
-    circle at 50% 44%,
-    rgba(10, 46, 92, 0.34) 0%,
-    rgba(181, 154, 112, 0.05) 36%,
-    rgba(0, 21, 46, 0) 72%
-  );
+  background-color: #001329;
+  background-image:
+    linear-gradient(
+      148deg,
+      rgba(181, 154, 112, 0.045) 0%,
+      rgba(181, 154, 112, 0.015) 34%,
+      rgba(0, 21, 46, 0) 68%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 12, 28, 0.35) 0%,
+      rgba(0, 21, 46, 0) 38%,
+      rgba(0, 33, 71, 0.42) 100%
+    ),
+    linear-gradient(135deg, #001024 0%, #001733 52%, #002147 100%);
   will-change: transform, opacity;
 }
 
@@ -217,7 +225,8 @@ html.seeu-swapping #site-header * {
     opacity: 0;
   }
 
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo] {
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-percent] {
     opacity: 0;
   }
 }
