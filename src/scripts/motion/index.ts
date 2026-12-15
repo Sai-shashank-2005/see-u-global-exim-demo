@@ -15,6 +15,10 @@ import {
 } from './sections';
 import { initInteractiveModules, cleanupInteractiveModules } from './interactive';
 
+interface TransitionBeforeSwapEvent extends Event {
+  newDocument?: Document;
+}
+
 declare global {
   interface Window {
     __seeuLifecycleBound?: boolean;
@@ -23,11 +27,23 @@ declare global {
 
 let isFirstBoot = true;
 
+function applyRootStateClasses(targetRoot: HTMLElement, skipPreloader: boolean): void {
+  targetRoot.classList.add('seeu-js');
+
+  const reduced = prefersReducedMotion();
+  if (reduced) {
+    targetRoot.classList.add('seeu-reduced-motion');
+  } else {
+    targetRoot.classList.remove('seeu-reduced-motion');
+  }
+
+  if (skipPreloader || reduced) {
+    targetRoot.classList.add('seeu-skip-preloader', 'seeu-preloader-ready');
+  }
+}
+
 function ensurePreloaderSynced(isInitialBoot = false): void {
   const root = document.documentElement;
-  root.classList.add('seeu-js');
-
-  const preloader = document.getElementById('seeu-preloader');
   let seen = false;
   try {
     seen = sessionStorage.getItem('seeu_intro_seen') === '1';
@@ -35,19 +51,13 @@ function ensurePreloaderSynced(isInitialBoot = false): void {
     seen = false;
   }
 
-  const reduced = prefersReducedMotion();
-  if (reduced) {
-    root.classList.add('seeu-reduced-motion');
-  } else {
-    root.classList.remove('seeu-reduced-motion');
-  }
+  const shouldSkip = !isInitialBoot || seen || prefersReducedMotion();
+  applyRootStateClasses(root, shouldSkip);
 
-  if (!isInitialBoot || seen || reduced) {
-    root.classList.add('seeu-skip-preloader', 'seeu-preloader-ready');
-    if (preloader) {
-      preloader.style.pointerEvents = 'none';
-      preloader.style.display = 'none';
-    }
+  const preloader = document.getElementById('seeu-preloader');
+  if (shouldSkip && preloader) {
+    preloader.style.pointerEvents = 'none';
+    preloader.style.display = 'none';
   }
 }
 
@@ -93,8 +103,19 @@ function unmountPageFeatures(): void {
   document.documentElement.classList.remove('seeu-hero-ready', 'seeu-detail-ready');
 }
 
-function handleBeforeSwap(): void {
+function handleBeforeSwap(event: Event): void {
+  const swapEvent = event as TransitionBeforeSwapEvent;
+
+  // Stamp root classes onto both current and incoming <html> before swapRootAttributes runs,
+  // preventing #seeu-preloader or hero FOUC from ever flashing during DOM replacement.
+  applyRootStateClasses(document.documentElement, true);
   document.documentElement.classList.add('seeu-swapping');
+
+  if (swapEvent.newDocument?.documentElement) {
+    applyRootStateClasses(swapEvent.newDocument.documentElement, true);
+    swapEvent.newDocument.documentElement.classList.add('seeu-swapping');
+  }
+
   unmountPageFeatures();
 }
 
@@ -105,9 +126,8 @@ if (!window.__seeuLifecycleBound) {
   document.addEventListener('astro:before-swap', handleBeforeSwap);
   document.addEventListener('astro:after-swap', () => {
     ensurePreloaderSynced(false);
-    window.requestAnimationFrame(() => {
-      syncScrollChrome();
-    });
+    // Sync header transparent/solid state synchronously behind the curtain before paint
+    syncScrollChrome();
   });
   document.addEventListener('astro:page-load', mountPageFeatures);
   window.addEventListener('load', () => {

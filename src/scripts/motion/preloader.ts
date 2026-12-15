@@ -1,7 +1,7 @@
 import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './tokens';
 
 const SESSION_KEY = 'seeu_intro_seen';
-const PRELOADER_FAILSAFE_MS = 2600;
+const PRELOADER_FAILSAFE_MS = 2800;
 
 let preloaderTl: gsap.core.Timeline | null = null;
 let failsafeTimer: number | null = null;
@@ -23,6 +23,12 @@ function clearPreloaderTimers(): void {
 }
 
 function markPreloaderComplete(preloader: HTMLElement): void {
+  const logo = preloader.querySelector<HTMLElement>('[data-preloader-logo]');
+  if (logo) {
+    gsap.killTweensOf(logo);
+    gsap.set(logo, { clearProps: 'transform,opacity,visibility' });
+  }
+  gsap.killTweensOf(preloader);
   preloader.style.pointerEvents = 'none';
   preloader.style.display = 'none';
   markSessionSeen();
@@ -68,6 +74,8 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
     return;
   }
 
+  const logo = preloader.querySelector<HTMLElement>('[data-preloader-logo]');
+
   const refreshIfNeeded = () => {
     if (ScrollTrigger.getAll().length > 0) {
       ScrollTrigger.refresh();
@@ -82,6 +90,18 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
     refreshIfNeeded();
   }, PRELOADER_FAILSAFE_MS);
 
+  // Synchronously lock pre-reveal transform & opacity before lifting CSS FOUC suppression
+  gsap.set(preloader, { y: 0, yPercent: 0, autoAlpha: 1, pointerEvents: 'auto' });
+  if (logo) {
+    gsap.set(logo, {
+      autoAlpha: 0,
+      scale: 0.94,
+      y: 6,
+      transformOrigin: 'center center',
+    });
+  }
+  document.documentElement.classList.add('seeu-preloader-ready');
+
   const tl = gsap.timeline({
     defaults: { ease: MOTION_TOKENS.easeOut },
     onComplete: () => {
@@ -94,100 +114,43 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
 
   preloaderTl = tl;
 
-  // 1. Midnight navy backdrop settle (0.00s -> 0.50s)
-  tl.fromTo(
-    '[data-preloader-stage]',
-    { scale: 0.955, y: 12 },
-    { scale: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: true },
-    0,
-  )
-    // 2. Architectural logo reveal: container frame, 7 ribs, SEEU letters, GLOBAL EXIM + rules (0.06s -> 0.78s)
-    .fromTo(
-      '[data-preloader-logo] [data-logo-part="container-s"]',
-      { x: -14, autoAlpha: 0.12 },
-      { x: 0, autoAlpha: 1, duration: 0.46, ease: 'power2.out', immediateRender: true },
+  if (logo) {
+    // 1. Calm original-logo entrance (0.06s -> 0.72s)
+    tl.to(
+      logo,
+      {
+        autoAlpha: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.66,
+        ease: 'power3.out',
+      },
       0.06,
     )
-    .fromTo(
-      '[data-preloader-logo] [data-logo-part="rib"]',
-      { scaleY: 0, autoAlpha: 1, transformOrigin: 'bottom center' },
-      {
-        scaleY: 1,
-        autoAlpha: 1,
-        duration: 0.36,
-        stagger: { each: 0.036, from: 'end' },
-        ease: 'power2.out',
-        immediateRender: true,
-      },
-      0.14,
-    )
-    .fromTo(
-      '[data-preloader-logo] [data-logo-part="letter-e1"], [data-preloader-logo] [data-logo-part="letter-e2"], [data-preloader-logo] [data-logo-part="letter-u"]',
-      { y: 10, autoAlpha: 0.12 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.38,
-        stagger: 0.055,
-        ease: 'power2.out',
-        immediateRender: true,
-      },
-      0.26,
-    )
-    .fromTo(
-      '[data-preloader-logo] [data-logo-part="rule-top"], [data-preloader-logo] [data-logo-part="rule-right"], [data-preloader-logo] [data-logo-part^="global-"], [data-preloader-logo] [data-logo-part^="exim-"], [data-preloader-logo] [data-logo-part="x-diagonal"]',
-      { y: 6, autoAlpha: 0.08 },
-      { y: 0, autoAlpha: 1, duration: 0.44, ease: 'power2.out', immediateRender: true },
-      0.34,
-    )
-    // 3. Champagne-gold Vel spear & progress accent unfolding fluidly (0.24s -> 0.94s)
-    .fromTo(
-      '[data-preloader-bar]',
-      { scaleX: 0 },
-      { scaleX: 1, duration: 0.68, ease: 'sine.inOut', immediateRender: true },
-      0.24,
-    )
-    .fromTo(
-      '[data-preloader-label]',
-      { y: 8, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.46, ease: 'power2.out', immediateRender: true },
-      0.38,
-    )
-    .fromTo(
-      '[data-preloader-logo] [data-logo-part="vel-spear"]',
-      {
-        x: -20,
-        y: 20,
-        scale: 0.9,
-        autoAlpha: 0,
-        transformOrigin: 'center center',
-      },
-      {
-        x: 0,
-        y: 0,
-        scale: 1,
-        autoAlpha: 1,
-        duration: 0.52,
-        ease: 'power2.out',
-        immediateRender: true,
-      },
-      0.42,
-    )
-    // 4. Calm brand hold (0.94s -> 1.18s, 240ms) -> 5. Smooth curtain exit & Hero handoff (1.18s -> 1.80s)
-    .set(preloader, { pointerEvents: 'none' }, 1.18)
-    .to(
-      '[data-preloader-stage]',
-      { y: -22, autoAlpha: 0.25, duration: 0.5, ease: 'power2.inOut' },
-      1.18,
-    )
-    .to(
-      preloader,
-      { yPercent: -100, duration: 0.62, ease: MOTION_TOKENS.easeInOut },
-      1.18,
-    );
+      // 2. Brief poised hold (0.72s -> 1.12s), then gentle dim ahead of curtain lift
+      .to(
+        logo,
+        {
+          autoAlpha: 0.16,
+          scale: 0.982,
+          y: -10,
+          duration: 0.44,
+          ease: 'power2.inOut',
+        },
+        1.12,
+      );
+  }
 
-  // Reveal preloader elements only after GSAP has synchronously applied initial from-states
-  document.documentElement.classList.add('seeu-preloader-ready');
+  // 3. Smooth upward curtain exit & synchronized hero handoff (1.18s -> 1.84s)
+  tl.set(preloader, { pointerEvents: 'none' }, 1.18).to(
+    preloader,
+    {
+      yPercent: -100,
+      duration: 0.66,
+      ease: MOTION_TOKENS.easeInOut,
+    },
+    1.18,
+  );
 
-  onHeroStart(1.4);
+  onHeroStart(1.42);
 }

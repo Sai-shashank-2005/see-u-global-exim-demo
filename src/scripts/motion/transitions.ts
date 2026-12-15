@@ -7,20 +7,37 @@ interface TransitionBeforePreparationEvent extends Event {
   signal?: AbortSignal;
 }
 
-const COVER_FAILSAFE_MS = 1400;
+type OverlayState = 'idle' | 'covering' | 'covered' | 'revealing';
+
+const COVER_ANIM_FAILSAFE_MS = 1200;
+const NAVIGATION_DEADLOCK_MS = 15000;
 const REVEAL_FAILSAFE_MS = 1200;
 
+let overlayState: OverlayState = 'idle';
 let activeTransitionTl: gsap.core.Timeline | null = null;
-let safetyTimer: number | null = null;
+let animSafetyTimer: number | null = null;
+let deadlockTimer: number | null = null;
 let resolvePendingCover: (() => void) | null = null;
 let pendingRevealCallback: (() => void) | null = null;
 let transitionToken = 0;
 
-function clearSafetyTimer(): void {
-  if (safetyTimer !== null) {
-    window.clearTimeout(safetyTimer);
-    safetyTimer = null;
+function clearAnimSafetyTimer(): void {
+  if (animSafetyTimer !== null) {
+    window.clearTimeout(animSafetyTimer);
+    animSafetyTimer = null;
   }
+}
+
+function clearDeadlockTimer(): void {
+  if (deadlockTimer !== null) {
+    window.clearTimeout(deadlockTimer);
+    deadlockTimer = null;
+  }
+}
+
+function clearAllTimers(): void {
+  clearAnimSafetyTimer();
+  clearDeadlockTimer();
 }
 
 function settlePendingCover(): void {
@@ -37,74 +54,113 @@ function flushPendingReveal(): void {
 
 function getOverlayParts() {
   const overlay = document.getElementById('seeu-page-transition');
-  const bar = overlay?.querySelector<HTMLElement>('[data-transition-bar]') ?? null;
-  const label = overlay?.querySelector<HTMLElement>('[data-transition-label]') ?? null;
   const logo = overlay?.querySelector<HTMLElement>('[data-transition-logo]') ?? null;
-  return { overlay, bar, label, logo };
-}
-
-function getRouteLabel(pathname: string): string {
-  if (pathname === '/') return 'SEEU Global Exim · Home';
-  if (pathname === '/products' || pathname === '/products/') {
-    return 'SEEU Global Exim · Product Catalogue';
-  }
-  if (pathname.startsWith('/products/')) {
-    const slug = pathname.replace('/products/', '').replace(/\/$/, '');
-    return `Product · ${slug.replace(/-/g, ' ')}`;
-  }
-  if (pathname.includes('privacy')) return 'Governance · Privacy Policy';
-  if (pathname.includes('terms')) return 'Commercial · Terms of Trade';
-  return 'SEEU Global Exim';
+  return { overlay, logo };
 }
 
 export function resetTransitionOverlay(): void {
   transitionToken += 1;
-  clearSafetyTimer();
+  overlayState = 'idle';
+  clearAllTimers();
   activeTransitionTl?.kill();
   activeTransitionTl = null;
   settlePendingCover();
   flushPendingReveal();
 
-  const { overlay, bar, logo } = getOverlayParts();
+  const { overlay, logo } = getOverlayParts();
   if (!overlay) return;
-  gsap.set(overlay, { yPercent: 100, autoAlpha: 0, pointerEvents: 'none' });
-  if (bar) gsap.set(bar, { scaleX: 0 });
-  if (logo) gsap.set(logo, { y: 0, autoAlpha: 1 });
+  gsap.set(overlay, { y: 0, yPercent: 100, autoAlpha: 0, pointerEvents: 'none' });
+  if (logo) {
+    gsap.set(logo, {
+      y: 0,
+      scale: 1,
+      autoAlpha: 0,
+      clearProps: 'transform,opacity,visibility',
+    });
+  }
 }
 
-export function playTransitionCover(targetUrl: URL): Promise<void> {
-  const { overlay, bar, label, logo } = getOverlayParts();
+function dismissCancelledCover(expectedToken: number): void {
+  if (transitionToken !== expectedToken || overlayState === 'idle') return;
+  const { overlay, logo } = getOverlayParts();
+  if (!overlay) {
+    resetTransitionOverlay();
+    return;
+  }
+
+  transitionToken += 1;
+  const myToken = transitionToken;
+  overlayState = 'revealing';
+  clearAllTimers();
+  activeTransitionTl?.kill();
+  activeTransitionTl = null;
+  settlePendingCover();
+
+  animSafetyTimer = window.setTimeout(() => {
+    if (transitionToken === myToken) {
+      resetTransitionOverlay();
+    }
+  }, REVEAL_FAILSAFE_MS);
+
+  const tl = gsap.timeline({
+    onComplete: () => {
+      if (transitionToken === myToken) {
+        resetTransitionOverlay();
+      }
+    },
+  });
+  activeTransitionTl = tl;
+
+  if (logo) {
+    tl.to(
+      logo,
+      { autoAlpha: 0, scale: 0.985, y: -8, duration: 0.18, ease: 'power2.inOut' },
+      0,
+    );
+  }
+  tl.set(overlay, { pointerEvents: 'none' }, 0.02).to(
+    overlay,
+    { y: 0, yPercent: -100, duration: 0.28, ease: MOTION_TOKENS.easeInOut },
+    0.02,
+  );
+}
+
+export function playTransitionCover(_targetUrl?: URL): Promise<void> {
+  const { overlay, logo } = getOverlayParts();
   if (!overlay || prefersReducedMotion()) {
     settlePendingCover();
     return Promise.resolve();
   }
 
-  if (label) {
-    label.textContent = getRouteLabel(targetUrl.pathname);
-  }
-
   const currentY = Number(gsap.getProperty(overlay, 'yPercent'));
   const currentOpacity = Number(window.getComputedStyle(overlay).opacity);
-  const isMidFlight =
-    Number.isFinite(currentY) &&
-    currentOpacity > 0.05 &&
-    currentY > -95 &&
-    currentY < 95;
+  const isAlreadyActive =
+    overlayState !== 'idle' ||
+    (Number.isFinite(currentY) && currentOpacity > 0.02 && currentY > -98 && currentY < 99.5);
 
   transitionToken += 1;
   const myToken = transitionToken;
-  clearSafetyTimer();
+  overlayState = 'covering';
+  clearAllTimers();
   activeTransitionTl?.kill();
   activeTransitionTl = null;
   pendingRevealCallback = null;
   settlePendingCover();
 
-  // Guarantee the overlay can never get stuck if preparation fails or stalls before reveal
-  safetyTimer = window.setTimeout(() => {
+  // Only resolves the cover animation promise if GSAP stalls; does NOT hide overlay during slow fetches
+  animSafetyTimer = window.setTimeout(() => {
+    if (transitionToken === myToken) {
+      overlayState = 'covered';
+      settlePendingCover();
+    }
+  }, COVER_ANIM_FAILSAFE_MS);
+
+  // Absolute last-resort guard so a dropped navigation can never wedge the page indefinitely
+  deadlockTimer = window.setTimeout(() => {
     if (transitionToken === myToken) {
       resetTransitionOverlay();
     }
-  }, COVER_FAILSAFE_MS);
+  }, NAVIGATION_DEADLOCK_MS);
 
   return new Promise((resolve) => {
     resolvePendingCover = resolve;
@@ -112,7 +168,8 @@ export function playTransitionCover(targetUrl: URL): Promise<void> {
     const tl = gsap.timeline({
       onComplete: () => {
         if (transitionToken === myToken) {
-          clearSafetyTimer();
+          clearAnimSafetyTimer();
+          overlayState = 'covered';
           activeTransitionTl = null;
         }
         settlePendingCover();
@@ -121,47 +178,85 @@ export function playTransitionCover(targetUrl: URL): Promise<void> {
 
     activeTransitionTl = tl;
 
-    if (isMidFlight) {
-      const coverDuration = Math.max(0.1, 0.24 * (Math.abs(currentY) / 100));
-      tl.set(overlay, { autoAlpha: 1, pointerEvents: 'auto' })
-        .to(overlay, { yPercent: 0, duration: coverDuration, ease: MOTION_TOKENS.easeInOut })
-        .to(logo, { y: 0, autoAlpha: 1, duration: 0.14, ease: MOTION_TOKENS.easeOut }, '<0.02')
-        .to(bar, { scaleX: 0.85, duration: 0.16, ease: 'power2.out' }, '<');
-    } else {
-      tl.set(overlay, { yPercent: 100, autoAlpha: 1, pointerEvents: 'auto' })
-        .set(bar, { scaleX: 0 })
-        .to(overlay, { yPercent: 0, duration: 0.24, ease: MOTION_TOKENS.easeInOut })
-        .fromTo(
+    if (isAlreadyActive) {
+      const remainingRatio = Number.isFinite(currentY)
+        ? Math.min(1, Math.max(0.25, Math.abs(currentY) / 100))
+        : 0.4;
+      const coverDuration = Math.max(0.14, 0.34 * remainingRatio);
+
+      tl.set(overlay, { y: 0, autoAlpha: 1, pointerEvents: 'auto' }).to(
+        overlay,
+        { y: 0, yPercent: 0, duration: coverDuration, ease: MOTION_TOKENS.easeInOut },
+        0,
+      );
+
+      if (logo) {
+        tl.to(
           logo,
-          { y: 10, autoAlpha: 0.5 },
-          { y: 0, autoAlpha: 1, duration: 0.18, ease: MOTION_TOKENS.easeOut },
-          '<0.06',
-        )
-        .to(bar, { scaleX: 0.85, duration: 0.18, ease: 'power2.out' }, '<0.04');
+          {
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            duration: 0.24,
+            ease: 'power3.out',
+          },
+          0.02,
+        );
+      }
+      tl.to({}, { duration: 0.06 });
+    } else {
+      tl.set(overlay, { y: 0, yPercent: 100, autoAlpha: 1, pointerEvents: 'auto' });
+      if (logo) {
+        tl.set(logo, {
+          autoAlpha: 0,
+          scale: 0.94,
+          y: 6,
+          transformOrigin: 'center center',
+        });
+      }
+
+      tl.to(
+        overlay,
+        { y: 0, yPercent: 0, duration: 0.36, ease: MOTION_TOKENS.easeInOut },
+        0,
+      );
+
+      if (logo) {
+        tl.to(
+          logo,
+          {
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            duration: 0.32,
+            ease: 'power3.out',
+          },
+          0.08,
+        );
+      }
+
+      // Brief poised settle at full logo clarity before handoff
+      tl.to({}, { duration: 0.06 }, 0.4);
     }
   });
 }
 
 export function revealDestinationFromOverlay(onContentReveal?: () => void): void {
-  const { overlay, bar } = getOverlayParts();
+  const { overlay, logo } = getOverlayParts();
   pendingRevealCallback = onContentReveal ?? null;
 
-  if (!overlay) {
-    flushPendingReveal();
-    return;
-  }
-
-  if (prefersReducedMotion()) {
+  if (!overlay || prefersReducedMotion()) {
     resetTransitionOverlay();
     return;
   }
 
   const currentY = Number(gsap.getProperty(overlay, 'yPercent'));
+  const currentOpacity = Number(window.getComputedStyle(overlay).opacity);
   const isCovering =
-    Number.isFinite(currentY) &&
-    currentY < 95 &&
-    currentY > -95 &&
-    window.getComputedStyle(overlay).opacity !== '0';
+    overlayState === 'covering' ||
+    overlayState === 'covered' ||
+    (Number.isFinite(currentY) && currentY < 95 && currentY > -95 && currentOpacity > 0.02);
+
   if (!isCovering) {
     resetTransitionOverlay();
     return;
@@ -169,12 +264,13 @@ export function revealDestinationFromOverlay(onContentReveal?: () => void): void
 
   transitionToken += 1;
   const myToken = transitionToken;
-  clearSafetyTimer();
+  overlayState = 'revealing';
+  clearAllTimers();
   activeTransitionTl?.kill();
   activeTransitionTl = null;
   settlePendingCover();
 
-  safetyTimer = window.setTimeout(() => {
+  animSafetyTimer = window.setTimeout(() => {
     if (transitionToken === myToken) {
       resetTransitionOverlay();
     }
@@ -189,16 +285,28 @@ export function revealDestinationFromOverlay(onContentReveal?: () => void): void
   });
 
   activeTransitionTl = tl;
-  if (bar) {
-    tl.to(bar, { scaleX: 1, duration: 0.12, ease: 'power2.out' }, 0);
+
+  if (logo) {
+    tl.to(
+      logo,
+      {
+        autoAlpha: 0.16,
+        scale: 0.985,
+        y: -8,
+        duration: 0.22,
+        ease: 'power2.inOut',
+      },
+      0,
+    );
   }
-  tl.set(overlay, { pointerEvents: 'none' }, 0.06)
+
+  tl.set(overlay, { pointerEvents: 'none' }, 0.04)
     .to(
       overlay,
-      { yPercent: -100, duration: 0.34, ease: MOTION_TOKENS.easeInOut },
-      0.06,
+      { y: 0, yPercent: -100, duration: 0.34, ease: MOTION_TOKENS.easeInOut },
+      0.04,
     )
-    .call(() => flushPendingReveal(), [], 0.14);
+    .call(() => flushPendingReveal(), [], 0.18);
 }
 
 export function shouldInterceptRoute(from: URL, to: URL): boolean {
@@ -224,9 +332,12 @@ export function wrapClientRouterPreparation(event: Event): void {
     const tokenAtStart = transitionToken;
 
     const onAbort = () => {
-      if (transitionToken === tokenAtStart) {
-        resetTransitionOverlay();
-      }
+      // Defer one microtask so rapid replacement clicks advance transitionToken first
+      queueMicrotask(() => {
+        if (transitionToken === tokenAtStart) {
+          dismissCancelledCover(tokenAtStart);
+        }
+      });
     };
 
     prepEvent.signal?.addEventListener('abort', onAbort, { once: true });
@@ -235,7 +346,7 @@ export function wrapClientRouterPreparation(event: Event): void {
       await Promise.all([originalLoader(), coverPromise]);
     } catch (error) {
       if (transitionToken === tokenAtStart) {
-        resetTransitionOverlay();
+        dismissCancelledCover(tokenAtStart);
       }
       throw error;
     } finally {

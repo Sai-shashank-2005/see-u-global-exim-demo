@@ -182,6 +182,24 @@ body {
   opacity: 1;
 }
 
+/* Subtle Midnight Navy backdrop shared by initial preloader and page-transition curtain */
+.seeu-curtain-backdrop {
+  background-color: #00152e;
+  background-image: radial-gradient(
+    circle at 50% 44%,
+    rgba(10, 46, 92, 0.34) 0%,
+    rgba(181, 154, 112, 0.05) 36%,
+    rgba(0, 21, 46, 0) 72%
+  );
+  will-change: transform, opacity;
+}
+
+/* Prevent header color/logo transition flash when Astro ClientRouter swaps DOM behind curtain */
+html.seeu-swapping #site-header,
+html.seeu-swapping #site-header * {
+  transition-duration: 0ms !important;
+}
+
 /* Pre-paint FOUC suppression until GSAP motion initializes (safe fallback if JS fails or reduced motion) */
 @media (prefers-reduced-motion: no-preference) {
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-eyebrow],
@@ -199,17 +217,14 @@ body {
     opacity: 0;
   }
 
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo] [data-logo-part],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-label],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-wordmark,
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-tagline,
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-rule,
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) #seeu-preloader-sub {
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo] {
     opacity: 0;
   }
 }
 
-html.seeu-skip-preloader #seeu-preloader {
+html:not(.seeu-js) #seeu-preloader,
+html.seeu-skip-preloader #seeu-preloader,
+html.seeu-motion-fallback #seeu-preloader {
   display: none !important;
   pointer-events: none !important;
 }
@@ -220,7 +235,11 @@ html.seeu-motion-fallback [data-reveal-curtain-overlay] {
   display: none !important;
 }
 
-/* Suppress Astro native View Transition top-layer snapshots over custom GSAP curtain */
+/* Suppress Astro native View Transition root snapshots so the GSAP curtain owns transitions cleanly */
+:root {
+  view-transition-name: none;
+}
+
 ::view-transition,
 ::view-transition-group(*),
 ::view-transition-image-pair(*),
