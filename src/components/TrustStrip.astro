@@ -32,30 +32,46 @@ const credIconMap = {
   aria-label="Licenses, Registrations, and Trade Commitments"
 >
   <!-- Compact 4-Pillar Highlight Strip -->
-  <div class="border-b border-navy-900/10 bg-white/85">
+  <div class="border-b border-navy-900/10 bg-white/90">
     <div class="container-editorial">
-      <div class="grid divide-y divide-navy-900/10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {
-          trustPillars.map((pillar) => {
+          trustPillars.map((pillar, idx) => {
             const Icon = pillarIconMap[pillar.icon];
+            const borderClasses = [
+              idx < trustPillars.length - 1 ? 'border-b border-navy-900/10' : '',
+              idx < 2 ? 'sm:border-b' : 'sm:border-b-0',
+              idx % 2 === 0 ? 'sm:border-r sm:border-navy-900/10' : '',
+              'lg:border-b-0',
+              idx < trustPillars.length - 1 ? 'lg:border-r lg:border-navy-900/10' : 'lg:border-r-0',
+            ];
+
             return (
               <div
                 data-reveal-trust
-                class="group relative flex items-start gap-3.5 px-2 py-5 transition-colors duration-300 hover:bg-ivory-50 sm:px-5 lg:py-6"
+                class:list={[
+                  'group relative flex h-full flex-col px-4 py-5 transition-colors duration-250 hover:bg-ivory-50/90 sm:px-6 sm:py-6 lg:px-7',
+                  ...borderClasses,
+                ]}
               >
                 <span
                   class="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-teal-700 transition-transform duration-300 group-hover:scale-x-100"
                   aria-hidden="true"
                 />
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-navy-900/15 bg-ivory-50 text-navy-900 transition-colors duration-300 group-hover:border-teal-700 group-hover:bg-navy-900 group-hover:text-gold-400">
-                  <Icon class="h-4 w-4 text-gold-600 transition-colors group-hover:text-gold-400" aria-hidden="true" />
-                </div>
-                <div>
-                  <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-gold-600">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-navy-900/15 bg-ivory-50 text-gold-600 transition-colors duration-250 group-hover:border-teal-700 group-hover:bg-navy-900 group-hover:text-gold-400">
+                    <Icon class="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <p class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-gold-600">
                     {pillar.code}
                   </p>
-                  <h2 class="mt-0.5 text-sm font-semibold text-navy-900">{pillar.label}</h2>
-                  <p class="mt-1 text-xs leading-relaxed text-slate-500">{pillar.detail}</p>
+                </div>
+
+                <div class="mt-3.5">
+                  <h2 class="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-navy-900">
+                    {pillar.label}
+                  </h2>
+                  <p class="mt-1.5 text-[13px] leading-[1.6] text-slate-500">{pillar.detail}</p>
                 </div>
               </div>
             );
@@ -100,7 +116,7 @@ const credIconMap = {
                   >
                     <Icon class="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                  <span class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
                     {cred.group}
                   </span>
                 </div>
@@ -109,7 +125,7 @@ const credIconMap = {
                   {cred.title}
                 </h3>
                 <p class="mt-1 text-sm font-medium text-teal-800">{cred.subtitle}</p>
-                <p class="mt-3 text-xs leading-relaxed text-slate-600">{cred.note}</p>
+                <p class="mt-3 text-[13px] leading-relaxed text-slate-700/85">{cred.note}</p>
               </div>
 
               {

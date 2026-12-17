@@ -6,13 +6,101 @@ let cachedDocHeight = 0;
 let lastProgress = -1;
 let lastBackToTopVisible: boolean | null = null;
 
-let activeObserver: IntersectionObserver | null = null;
 let bodyResizeObserver: ResizeObserver | null = null;
+let hashChangeCleanup: (() => void) | null = null;
 let drawerCleanup: (() => void) | null = null;
 let backToTopCleanup: (() => void) | null = null;
 
+let cachedSectionTops: { about: number; products: number; contact: number } | null = null;
+let cachedNavLinks: HTMLAnchorElement[] = [];
+
+function getSectionTop(el: HTMLElement): number {
+  return el.getBoundingClientRect().top + window.scrollY;
+}
+
+function resolveActiveSectionId(): string | null {
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath === '/about') {
+    return 'about';
+  }
+  if (normalizedPath === '/products' || normalizedPath.startsWith('/products/')) {
+    return 'products';
+  }
+  if (normalizedPath === '/contact') {
+    return 'contact';
+  }
+  if (normalizedPath !== '/') {
+    return null;
+  }
+
+  const header = document.getElementById('site-header');
+  const headerHeight = header ? header.offsetHeight : 80;
+  const scrollPosition = window.scrollY + headerHeight + 120;
+  const atBottom =
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
+  if (cachedSectionTops) {
+    if (cachedSectionTops.contact >= 0 && (atBottom || scrollPosition >= cachedSectionTops.contact)) {
+      return 'contact';
+    }
+    if (cachedSectionTops.products >= 0 && scrollPosition >= cachedSectionTops.products) {
+      return 'products';
+    }
+    if (cachedSectionTops.about >= 0 && scrollPosition >= cachedSectionTops.about) {
+      return 'about';
+    }
+    return 'home';
+  }
+
+  const contactEl = document.getElementById('contact');
+  if (contactEl && (atBottom || scrollPosition >= getSectionTop(contactEl))) {
+    return 'contact';
+  }
+
+  const productsEl = document.getElementById('products');
+  if (productsEl && scrollPosition >= getSectionTop(productsEl)) {
+    return 'products';
+  }
+
+  const aboutEl = document.getElementById('about');
+  if (aboutEl && scrollPosition >= getSectionTop(aboutEl)) {
+    return 'about';
+  }
+
+  return 'home';
+}
+
+function syncActiveNavLinks(): void {
+  if (!cachedNavLinks.length) {
+    cachedNavLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+  }
+  if (!cachedNavLinks.length) return;
+
+  const activeId = resolveActiveSectionId();
+  for (const link of cachedNavLinks) {
+    const isActive = activeId !== null && link.dataset.navLink === activeId;
+    const nextActive = isActive ? 'true' : 'false';
+    if (link.getAttribute('data-active') !== nextActive) {
+      link.setAttribute('data-active', nextActive);
+    }
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+}
+
 function updateCachedDocHeight(): void {
   cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const aboutEl = document.getElementById('about');
+  const productsEl = document.getElementById('products');
+  const contactEl = document.getElementById('contact');
+  cachedSectionTops = {
+    about: aboutEl ? getSectionTop(aboutEl) : -1,
+    products: productsEl ? getSectionTop(productsEl) : -1,
+    contact: contactEl ? getSectionTop(contactEl) : -1,
+  };
 }
 
 function applyScrollChrome(): void {
@@ -29,6 +117,8 @@ function applyScrollChrome(): void {
       header.setAttribute('data-scrolled', nextScrolled);
     }
   }
+
+  syncActiveNavLinks();
 
   if (progressBar && lastProgress !== progress) {
     lastProgress = progress;
@@ -106,39 +196,15 @@ export function initNavigation(): void {
     };
   }
 
-  // Active section tracking on homepage
-  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
-  if (navLinks.length) {
-    const sections = navLinks
-      .map((link) => {
-        const id = link.dataset.navLink;
-        return id ? document.getElementById(id) : null;
-      })
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (sections.length) {
-      activeObserver = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              const activeId = entry.target.id;
-              for (const link of navLinks) {
-                const nextActive = link.dataset.navLink === activeId ? 'true' : 'false';
-                if (link.getAttribute('data-active') !== nextActive) {
-                  link.setAttribute('data-active', nextActive);
-                }
-              }
-            }
-          }
-        },
-        { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 },
-      );
-
-      for (const section of sections) {
-        activeObserver.observe(section);
-      }
-    }
-  }
+  // Active navigation link tracking (homepage scroll-zone + dedicated routes)
+  syncActiveNavLinks();
+  const onHashChange = () => {
+    window.requestAnimationFrame(() => syncActiveNavLinks());
+  };
+  window.addEventListener('hashchange', onHashChange);
+  hashChangeCleanup = () => {
+    window.removeEventListener('hashchange', onHashChange);
+  };
 
   // Mobile navigation drawer (clean rebind per swap)
   const openBtn = document.getElementById('mobile-menu-open');
@@ -280,8 +346,8 @@ export function cleanupNavigation(): void {
   bodyResizeObserver?.disconnect();
   bodyResizeObserver = null;
 
-  activeObserver?.disconnect();
-  activeObserver = null;
+  hashChangeCleanup?.();
+  hashChangeCleanup = null;
 
   backToTopCleanup?.();
   backToTopCleanup = null;
@@ -292,4 +358,6 @@ export function cleanupNavigation(): void {
   lastProgress = -1;
   lastBackToTopVisible = null;
   cachedDocHeight = 0;
+  cachedSectionTops = null;
+  cachedNavLinks = [];
 }

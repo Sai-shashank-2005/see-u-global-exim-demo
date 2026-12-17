@@ -7,7 +7,7 @@ const initialCap = capabilities[0]!;
 
 <section id="capabilities" class="section-pad scroll-mt-24 bg-navy-grid text-ivory-50">
   <div class="container-editorial">
-    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-5">
         <div class="lg:sticky lg:top-28" data-reveal-capabilities-lead>
           <SectionHeading
@@ -19,45 +19,55 @@ const initialCap = capabilities[0]!;
 
           <!-- Live Interactive Capability Focus Panel -->
           <div
-            class="mt-8 border border-gold-400/25 bg-navy-950/95 p-6"
+            class="mt-8 rounded-2xl border border-gold-400/30 bg-[linear-gradient(155deg,#00152e_0%,#062b45_100%)] p-6 shadow-[0_24px_54px_-26px_rgba(0,12,28,0.7)] sm:p-7"
             aria-live="polite"
           >
-            <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-3.5">
+              <p class="font-mono text-xs font-semibold tracking-[0.16em] text-gold-300">
+                <span data-cap-active-code>PILLAR {initialCap.code}</span>
+                <span class="font-normal text-ivory-100/45"> / 0{capabilities.length}</span>
+              </p>
               <span
                 data-cap-active-scope
-                class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400"
+                class="rounded-full border border-teal-600/40 bg-teal-900/55 px-3 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300"
               >
                 {initialCap.scopeStatus}
-              </span>
-              <span
-                data-cap-active-code
-                class="font-mono text-xs font-semibold text-gold-300"
-              >
-                PILLAR {initialCap.code}
               </span>
             </div>
 
             <h3
               data-cap-active-title
-              class="font-display mt-4 text-2xl font-semibold text-ivory-50"
+              class="font-display mt-4 text-2xl font-semibold leading-snug text-ivory-50 sm:text-[26px]"
             >
               {initialCap.title}
             </h3>
 
-            <ul data-cap-active-deliverables class="mt-4 space-y-2.5 text-xs text-ivory-100/85">
-              {
-                initialCap.deliverables.map((item) => (
-                  <li class="flex items-center gap-2.5">
-                    <span class="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold-400" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))
-              }
-            </ul>
+            <p
+              data-cap-active-summary
+              class="mt-2.5 text-sm leading-relaxed text-ivory-100/80"
+            >
+              {initialCap.summary}
+            </p>
+
+            <div class="mt-5 border-t border-white/10 pt-4">
+              <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400/90">
+                Key Deliverables
+              </p>
+              <ul data-cap-active-deliverables class="mt-3 space-y-2.5 text-[13px] text-ivory-100/90">
+                {
+                  initialCap.deliverables.map((item) => (
+                    <li class="flex items-center gap-2.5">
+                      <span class="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold-400" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
 
             <p
               data-cap-active-note
-              class="mt-5 border-t border-white/10 pt-3.5 text-xs leading-relaxed text-ivory-100/70"
+              class="mt-5 rounded-xl border border-white/10 bg-navy-950/65 px-4 py-3 text-xs leading-relaxed text-ivory-100/75"
             >
               {initialCap.confirmationNote}
             </p>
@@ -65,7 +75,7 @@ const initialCap = capabilities[0]!;
         </div>
       </div>
 
-      <div class="space-y-4 lg:col-span-7" role="tablist" aria-label="SEEU Trade Coordination Pillars">
+      <div class="space-y-3.5 lg:col-span-7" role="tablist" aria-label="SEEU Trade Coordination Pillars">
         {
           capabilities.map((cap, idx) => (
             <button
@@ -75,40 +85,53 @@ const initialCap = capabilities[0]!;
               data-reveal-capability-item
               data-cap-trigger={cap.code}
               data-cap-title={cap.title}
+              data-cap-summary={cap.summary}
               data-cap-scope={cap.scopeStatus}
               data-cap-note={cap.confirmationNote}
               data-cap-deliverables={JSON.stringify(cap.deliverables)}
               class:list={[
-                'cap-trigger group block w-full border p-6 text-left transition-[background-color,border-color,box-shadow] duration-300 sm:p-7',
+                'cap-trigger group block w-full rounded-2xl border p-5 text-left transition-[background-color,border-color,box-shadow] duration-250 sm:p-6',
                 idx === 0
-                  ? 'border-gold-400/75 bg-navy-900/90 shadow-[0_18px_40px_-22px_rgba(210,180,140,0.28)]'
-                  : 'border-white/10 bg-navy-900/65 hover:border-gold-400/45 hover:bg-navy-900/85',
+                  ? 'border-gold-400/75 bg-navy-900/95 shadow-[0_20px_44px_-24px_rgba(0,12,28,0.75)]'
+                  : 'border-white/12 bg-navy-900/55 hover:border-gold-400/45 hover:bg-navy-900/85',
               ]}
             >
-              <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <span class="font-mono text-sm font-medium tracking-[0.18em] text-gold-400">
+              <div class="flex items-start gap-4">
+                <span
+                  class:list={[
+                    'cap-badge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold tracking-[0.12em] transition-colors',
+                    idx === 0
+                      ? 'border-gold-400 bg-gold-400 text-navy-950'
+                      : 'border-white/15 bg-navy-950/75 text-gold-300 group-hover:border-gold-400/50',
+                  ]}
+                >
                   {cap.code}
                 </span>
-                <div class="flex-1">
+                <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-display text-2xl font-semibold text-ivory-50 transition-colors group-hover:text-gold-300">
+                    <h3
+                      class:list={[
+                        'cap-title font-display text-xl font-semibold leading-snug transition-colors sm:text-[22px]',
+                        idx === 0
+                          ? 'text-gold-300'
+                          : 'text-ivory-50 group-hover:text-gold-300',
+                      ]}
+                    >
                       {cap.title}
                     </h3>
-                    <span class="border border-gold-400/30 bg-navy-950/75 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
+                    <span class="rounded-full border border-teal-600/35 bg-teal-950/70 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ivory-100/80">
                       {cap.scopeStatus}
                     </span>
                   </div>
-                  <p class="mt-2.5 text-sm leading-relaxed text-ivory-100/80">{cap.summary}</p>
-                  <div class="mt-4 flex flex-wrap gap-2">
+                  <p class="mt-2 text-sm leading-relaxed text-ivory-100/80">{cap.summary}</p>
+                  <div class="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/10 pt-3 text-xs text-gold-300/90">
                     {cap.deliverables.map((item) => (
-                      <span class="border border-white/15 bg-navy-950/60 px-3 py-1 font-mono text-[11px] text-gold-300">
-                        {item}
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="h-1 w-1 rounded-full bg-gold-400" aria-hidden="true" />
+                        <span>{item}</span>
                       </span>
                     ))}
                   </div>
-                  <p class="mt-3.5 text-xs leading-relaxed text-ivory-100/65">
-                    {cap.confirmationNote}
-                  </p>
                 </div>
               </div>
             </button>

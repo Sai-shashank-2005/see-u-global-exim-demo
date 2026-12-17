@@ -12,7 +12,6 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@/styles/global.css';
 
 import Preloader from '@/components/Preloader.astro';
-import PageTransition from '@/components/PageTransition.astro';
 import ScrollProgress from '@/components/ScrollProgress.astro';
 import ContactBar from '@/components/ContactBar.astro';
 import Navbar from '@/components/Navbar.astro';
@@ -38,7 +37,7 @@ const {
   description,
   canonicalPath = '/',
   transparentHeader = false,
-  includePreloader = false,
+  includePreloader = true,
   ogImage = heroTradeImage.src,
   noindex = false,
   schema,
@@ -107,7 +106,7 @@ const orgSchema: Record<string, unknown> = {
             if (!window.__seeuLifecycleBound) {
               root.classList.add('seeu-motion-fallback');
             }
-          }, 2500);
+          }, 1000);
         }
       })();
     </script>
@@ -129,7 +128,6 @@ const orgSchema: Record<string, unknown> = {
     </a>
 
     {includePreloader && <Preloader />}
-    <PageTransition />
     <ScrollProgress />
     <ContactBar />
     <Navbar transparentOverHero={transparentHeader} />

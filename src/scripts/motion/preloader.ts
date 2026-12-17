@@ -2,8 +2,8 @@ import { gsap, ScrollTrigger, MOTION_TOKENS, prefersReducedMotion } from './toke
 import { ProgressController } from './progress';
 
 const SESSION_KEY = 'seeu_intro_seen';
-const PRELOADER_FAILSAFE_MS = 4200;
-const OPTIONAL_RESOURCE_TIMEOUT_MS = 2800;
+const PRELOADER_FAILSAFE_MS = 1500;
+const FONTS_TIMEOUT_MS = 250;
 
 let activeRunId = 0;
 let preloaderTl: gsap.core.Timeline | null = null;
@@ -56,7 +56,7 @@ function waitForFontsReady(): Promise<void> {
     return Promise.resolve();
   }
   return new Promise((resolve) => {
-    const timer = window.setTimeout(resolve, 1400);
+    const timer = window.setTimeout(resolve, FONTS_TIMEOUT_MS);
     document.fonts.ready.then(
       () => {
         window.clearTimeout(timer);
@@ -68,46 +68,6 @@ function waitForFontsReady(): Promise<void> {
       },
     );
   });
-}
-
-async function waitForCriticalMediaAndLoad(): Promise<void> {
-  const heroImg = document.querySelector<HTMLImageElement>('#home img');
-
-  const imgPromise = new Promise<void>((resolve) => {
-    if (!heroImg || (heroImg.complete && heroImg.naturalWidth > 0)) {
-      resolve();
-      return;
-    }
-    let settled = false;
-    const done = () => {
-      if (settled) return;
-      settled = true;
-      heroImg.removeEventListener('load', done);
-      heroImg.removeEventListener('error', done);
-      resolve();
-    };
-    heroImg.addEventListener('load', done, { once: true });
-    heroImg.addEventListener('error', done, { once: true });
-    window.setTimeout(done, OPTIONAL_RESOURCE_TIMEOUT_MS);
-  });
-
-  const loadPromise = new Promise<void>((resolve) => {
-    if (document.readyState === 'complete') {
-      resolve();
-      return;
-    }
-    let settled = false;
-    const done = () => {
-      if (settled) return;
-      settled = true;
-      window.removeEventListener('load', done);
-      resolve();
-    };
-    window.addEventListener('load', done, { once: true });
-    window.setTimeout(done, OPTIONAL_RESOURCE_TIMEOUT_MS);
-  });
-
-  await Promise.all([imgPromise, loadPromise]);
 }
 
 export function cleanupPreloader(): void {
@@ -175,23 +135,21 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
 
   progress.reset();
 
-  // Synchronously lock pre-reveal transform, clip-path, and opacity before lifting FOUC suppression
   gsap.set(preloader, { y: 0, yPercent: 0, autoAlpha: 1, pointerEvents: 'auto' });
   if (logo) {
     gsap.set(logo, {
       autoAlpha: 0,
-      scale: 0.91,
-      y: 14,
+      scale: 0.94,
+      y: 10,
       clipPath: 'inset(0% 100% 0% 0%)',
       transformOrigin: 'center center',
     });
   }
   if (percent) {
-    gsap.set(percent, { autoAlpha: 0, y: 8 });
+    gsap.set(percent, { autoAlpha: 0, y: 6 });
   }
   document.documentElement.classList.add('seeu-preloader-ready');
 
-  // Stage 1-2: Noticeable, refined original-logo entrance + percentage appearance
   const entrancePromise = new Promise<void>((resolve) => {
     const entranceTl = gsap.timeline({
       onComplete: () => {
@@ -210,10 +168,10 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
           logo,
           {
             clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 0.86,
+            duration: 0.44,
             ease: 'power3.inOut',
           },
-          0.06,
+          0.02,
         )
         .to(
           logo,
@@ -221,10 +179,10 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
             autoAlpha: 1,
             scale: 1,
             y: 0,
-            duration: 0.92,
+            duration: 0.46,
             ease: 'power3.out',
           },
-          0.06,
+          0.02,
         );
     }
 
@@ -234,36 +192,29 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
         {
           autoAlpha: 1,
           y: 0,
-          duration: 0.42,
+          duration: 0.24,
           ease: 'power2.out',
         },
-        0.18,
+        0.06,
       );
     }
 
-    // Milestone 1: Entrance & motion system initialized
-    progress.setTarget(18, 0.26, 'power2.out');
+    progress.setTarget(45, 0.24, 'power2.out');
   });
 
-  // Stage 3: Real application loading milestones
   const readinessPromise = (async () => {
     await waitForDomInteractive();
     if (activeRunId !== runId) return;
-    progress.setTarget(42, 0.36, 'power2.out');
+    progress.setTarget(72, 0.2, 'power2.out');
 
     await waitForFontsReady();
     if (activeRunId !== runId) return;
-    progress.setTarget(66, 0.42, 'power2.out');
-
-    await waitForCriticalMediaAndLoad();
-    if (activeRunId !== runId) return;
-    progress.setTarget(86, 0.46, 'power2.out');
+    progress.setTarget(88, 0.16, 'power2.out');
   })();
 
-  // Stage 4-5: Hit 100% strictly when BOTH logo entrance and page readiness settle, then exit cleanly
   Promise.all([entrancePromise, readinessPromise]).then(async () => {
     if (activeRunId !== runId) return;
-    await progress.complete(0.26);
+    await progress.complete(0.16);
     if (activeRunId !== runId) return;
 
     const exitTl = gsap.timeline({
@@ -277,18 +228,17 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
     });
     preloaderTl = exitTl;
 
-    // Brief poised 100% hold (0.14s), then gentle fade/lift into the page
     if (logo) {
       exitTl.to(
         logo,
         {
           autoAlpha: 0,
-          scale: 0.975,
-          y: -12,
-          duration: 0.4,
+          scale: 0.98,
+          y: -10,
+          duration: 0.24,
           ease: 'power2.inOut',
         },
-        0.14,
+        0.06,
       );
     }
     if (percent) {
@@ -296,25 +246,25 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
         percent,
         {
           autoAlpha: 0,
-          y: -8,
-          duration: 0.28,
+          y: -6,
+          duration: 0.18,
           ease: 'power2.inOut',
         },
-        0.14,
+        0.06,
       );
     }
 
     exitTl
-      .set(preloader, { pointerEvents: 'none' }, 0.2)
+      .set(preloader, { pointerEvents: 'none' }, 0.1)
       .to(
         preloader,
         {
           y: 0,
           yPercent: -100,
-          duration: 0.64,
+          duration: 0.38,
           ease: MOTION_TOKENS.easeInOut,
         },
-        0.2,
+        0.1,
       )
       .call(
         () => {
@@ -323,7 +273,7 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
           }
         },
         [],
-        0.4,
+        0.2,
       );
   });
 }

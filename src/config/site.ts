@@ -90,13 +90,13 @@ export const siteConfig: SiteConfig = {
   },
   headerNavigation: [
     { label: 'Home', href: '/', sectionId: 'home' },
-    { label: 'About Us', href: '/#about', sectionId: 'about' },
+    { label: 'About Us', href: '/about', sectionId: 'about' },
     { label: 'Products', href: '/products', sectionId: 'products' },
     { label: 'Contact', href: '/contact', sectionId: 'contact' },
   ],
   navigation: [
     { label: 'Home', href: '/', sectionId: 'home' },
-    { label: 'About Us', href: '/#about', sectionId: 'about' },
+    { label: 'About Us', href: '/about', sectionId: 'about' },
     { label: 'Products', href: '/products', sectionId: 'products' },
     { label: 'Our Values', href: '/#values', sectionId: 'values' },
     { label: 'Process', href: '/#process', sectionId: 'process' },

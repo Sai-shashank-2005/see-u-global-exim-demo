@@ -12,9 +12,9 @@ const catalogueSchema: Record<string, unknown> = {
   '@graph': [
     {
       '@type': 'CollectionPage',
-      name: 'Agricultural & Food Product Catalogue | SEEU Global Exim',
+      name: 'Spices & Agro Products Catalogue | SEEU Global Exim',
       description:
-        'Complete 27-product agricultural and food export catalogue across Fruits, Onions, Vegetables, Spices, Coconut, Rice and Pulses, and Other Products.',
+        '6-product Indian spices and agro export catalogue covering Dried Red Chillies, Turmeric, Black Pepper, Cumin & Coriander, Tamarind, and Coconut Products.',
       url: new URL('/products', siteConfig.siteUrl).toString(),
       mainEntity: {
         '@type': 'ItemList',
@@ -49,38 +49,33 @@ const catalogueSchema: Record<string, unknown> = {
 ---
 
 <BaseLayout
-  title="Product Catalogue (27 Export Items) | SEEU Global Exim"
-  description="Browse all 27 SEEU Global Exim agricultural and food export items across 7 categories: Fruits, Onions, Vegetables, Spices, Coconut, Rice and Pulses, and Eggs."
+  title={`Product Catalogue (${products.length} Export Items) | SEEU Global Exim`}
+  description="Browse all 6 SEEU Global Exim spice and agro export items: Dried Red Chillies, Turmeric, Black Pepper, Cumin & Coriander, Tamarind, and Coconut Products."
   canonicalPath="/products"
   transparentHeader={false}
-  includePreloader={false}
   ogImage={heroTradeImage.src}
   schema={catalogueSchema}
 >
-  <section class="bg-hero-oceanic border-b border-white/10 py-14 text-ivory-50 lg:py-20">
+  <section class="bg-hero-oceanic border-b border-white/10 py-4 text-ivory-50 lg:py-5">
     <div class="container-editorial">
-      <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ivory-100/70">
+      <nav aria-label="Breadcrumb" class="mb-1.5 flex items-center gap-2 font-mono text-[11px] text-ivory-100/70">
         <a href="/" class="hover:text-gold-400">Home</a>
         <span aria-hidden="true">/</span>
         <span class="text-gold-400">Products</span>
       </nav>
 
-      <div class="grid items-end gap-8 lg:grid-cols-12" data-detail-hero>
-        <div class="lg:col-span-8">
-          <p class="eyebrow-rule text-gold-400">
-            Export Catalogue · {productCategories.length} Categories · {products.length} Products
-          </p>
-          <h1 class="font-display mt-4 text-[clamp(2.25rem,4.3vw,3.9rem)] font-semibold leading-[1.06] text-ivory-50">
-            Agricultural &amp; Food Product Catalogue
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-detail-hero>
+        <div>
+          <h1 class="font-display text-[clamp(1.65rem,2.7vw,2.35rem)] font-semibold leading-[1.08] text-ivory-50">
+            Spices &amp; Agro Products Catalogue
           </h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ivory-100/85 sm:text-lg">
-            Browse all 27 export products across 7 categories. Select any item to view details and
-            send a quote request.
+          <p class="mt-1 max-w-2xl text-sm leading-relaxed text-ivory-100/85">
+            Browse all {products.length} export products across {productCategories.length} categories. Select any item to view specifications or request a quote.
           </p>
         </div>
 
-        <div class="lg:col-span-4 lg:text-right">
-          <PremiumButton href="/contact" variant="gold" size="lg" icon="arrow-right">
+        <div class="shrink-0">
+          <PremiumButton href="/contact" variant="gold" size="sm" icon="arrow-right">
             Send Custom Enquiry
           </PremiumButton>
         </div>
@@ -88,12 +83,12 @@ const catalogueSchema: Record<string, unknown> = {
     </div>
   </section>
 
-  <section class="section-pad bg-ivory-50" data-catalogue-root>
+  <section class="bg-ivory-50 pt-4 pb-14 lg:pt-5 lg:pb-20" data-catalogue-root>
     <div class="container-editorial">
-      <!-- Category Tabs & Search Controls -->
-      <div class="border border-navy-900/15 bg-white p-5 sm:p-7">
-        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div class="relative flex-1 lg:max-w-md">
+      <!-- Compact Single-Row Category Tabs, Search & Count Controls -->
+      <div class="rounded-lg border border-navy-900/15 bg-white p-3.5 sm:p-4">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div class="relative flex-1 lg:max-w-sm">
             <label for="catalogue-search-input" class="sr-only">
               Search products by name, category, or botanical note
             </label>
@@ -105,9 +100,9 @@ const catalogueSchema: Record<string, unknown> = {
               id="catalogue-search-input"
               data-catalogue-search
               type="search"
-              placeholder="Search products (e.g. Basmati, Cardamom, Onions)..."
+              placeholder="Search products (e.g. Turmeric, Pepper, Tamarind)..."
               autocomplete="off"
-              class="w-full rounded-sm border border-navy-900/20 bg-ivory-50 py-2.5 pr-10 pl-10 text-sm text-navy-900 transition-colors placeholder:text-slate-500/75 focus:border-navy-900 focus:bg-white focus:outline-none"
+              class="w-full rounded-sm border border-navy-900/20 bg-ivory-50 py-2 pr-9 pl-10 text-sm text-navy-900 transition-colors placeholder:text-slate-500/75 focus:border-navy-900 focus:bg-white focus:outline-none"
             />
             <button
               type="button"
@@ -119,73 +114,51 @@ const catalogueSchema: Record<string, unknown> = {
             </button>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div
+            class="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label="Filter products by category"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-catalogue-category="all"
+              class="catalogue-cat-btn min-h-[36px] rounded-sm border border-navy-900 bg-navy-900 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-ivory-50 transition-colors"
+            >
+              All ({products.length})
+            </button>
+            {
+              productCategories.map((cat) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-catalogue-category={cat.slug}
+                  class="catalogue-cat-btn min-h-[36px] rounded-sm border border-navy-900/15 bg-ivory-50 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-gold-600"
+                >
+                  {cat.title} ({cat.productCount})
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="flex items-center">
             <span
               data-catalogue-count
               aria-live="polite"
-              class="inline-flex items-center border border-navy-900/15 bg-ivory-50 px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-navy-900"
+              class="inline-flex items-center border border-navy-900/15 bg-ivory-50 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-navy-900"
             >
               Showing {products.length} of {products.length} products
             </span>
           </div>
-        </div>
-
-        <div
-          class="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-900/10 pt-5"
-          role="tablist"
-          aria-label="Filter products by category"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected="true"
-            data-catalogue-category="all"
-            class="catalogue-cat-btn min-h-[38px] rounded-sm border border-navy-900 bg-navy-900 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-ivory-50 transition-colors"
-          >
-            All ({products.length})
-          </button>
-          {
-            productCategories.map((cat) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-catalogue-category={cat.slug}
-                class="catalogue-cat-btn min-h-[38px] rounded-sm border border-navy-900/15 bg-ivory-50 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-gold-600"
-              >
-                {cat.title} ({cat.productCount})
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
-      <!-- Category & Representation Notices -->
-      <div class="mt-6 grid gap-4 md:grid-cols-2">
-        <div class="flex items-start gap-3 border border-navy-900/10 bg-white px-5 py-4 text-xs leading-relaxed text-slate-700">
-          <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-          <p>
-            <strong class="font-semibold text-navy-900">Category Note — Chickpeas:</strong>{' '}
-            Chickpeas (<em>Cicer arietinum</em>) are botanically a dry legume / pulse rather than a
-            cereal rice grain, and are grouped under <strong>Rice and Pulses</strong> for wholesale
-            trade navigation.
-          </p>
-        </div>
-
-        <div class="flex items-start gap-3 border border-navy-900/10 bg-white px-5 py-4 text-xs leading-relaxed text-slate-700">
-          <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
-          <p>
-            <strong class="font-semibold text-navy-900">Product Representation:</strong>{' '}
-            Catalogue photography is representative of each trade item. Specific cultivars, size
-            grades, forms, and export packing are confirmed per buyer quotation.
-          </p>
         </div>
       </div>
 
       <!-- Empty State -->
       <div
         data-catalogue-empty
-        class="mt-10 hidden border border-navy-900/15 bg-white p-10 text-center"
+        class="mt-8 hidden rounded-xl border border-navy-900/15 bg-white p-10 text-center"
         role="status"
       >
         <p class="font-mono text-xs uppercase tracking-[0.16em] text-gold-600">
@@ -208,13 +181,13 @@ const catalogueSchema: Record<string, unknown> = {
         </button>
       </div>
 
-      <!-- 27-Product Editorial Grid -->
+      <!-- 6-Product Editorial Grid -->
       <div
         data-catalogue-grid
-        class="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3"
+        class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         {
-          products.map((product) => {
+          products.map((product, idx) => {
             const searchHaystack = [
               product.name,
               product.categoryLabel,
@@ -229,7 +202,7 @@ const catalogueSchema: Record<string, unknown> = {
                 data-catalogue-card
                 data-category={product.categorySlug}
                 data-search={searchHaystack}
-                class="group flex flex-col justify-between border border-navy-900/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.2)]"
+                class="group flex flex-col justify-between overflow-hidden rounded-xl border border-navy-900/12 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.2)]"
               >
                 <div>
                   <a
@@ -243,21 +216,17 @@ const catalogueSchema: Record<string, unknown> = {
                       sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 420px"
                       format="webp"
                       quality={78}
-                      loading="lazy"
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      fetchpriority={idx < 3 ? 'high' : 'auto'}
                       decoding="async"
-                      class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      class="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <span class="absolute top-3.5 left-3.5 bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-gold-400">
+                    <span class="absolute top-3.5 left-3.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-400">
                       {product.categoryLabel}
                     </span>
-                    {product.slug === 'chickpeas' && (
-                      <span class="absolute right-3.5 bottom-3.5 bg-ivory-50/95 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-navy-900">
-                        Legume / Pulse
-                      </span>
-                    )}
                   </a>
 
-                  <div class="p-6">
+                  <div class="p-5">
                     <h2 class="font-display text-2xl font-semibold text-navy-900">
                       <a
                         href={`/products/${product.slug}`}
@@ -266,18 +235,11 @@ const catalogueSchema: Record<string, unknown> = {
                         {product.name}
                       </a>
                     </h2>
-                    <p class="mt-2.5 text-sm leading-relaxed text-slate-700">{product.summary}</p>
-                    {
-                      product.slug === 'chickpeas' && product.botanicalNote && (
-                        <p class="mt-3 border-l-2 border-gold-500 bg-ivory-50 px-3 py-2 text-xs leading-relaxed text-navy-900">
-                          Legume / Pulse (<em>Cicer arietinum</em>) — grouped under Rice and Pulses.
-                        </p>
-                      )
-                    }
+                    <p class="mt-1.5 text-sm leading-relaxed text-slate-700">{product.summary}</p>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 border-t border-navy-900/10 px-6 py-4">
+                <div class="flex items-center justify-between gap-3 border-t border-navy-900/10 px-5 py-3.5">
                   <a
                     href={`/products/${product.slug}`}
                     class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
@@ -290,7 +252,7 @@ const catalogueSchema: Record<string, unknown> = {
                   </a>
                   <a
                     href={`/?product=${encodeURIComponent(product.slug)}#contact`}
-                    class="font-mono text-[11px] uppercase tracking-[0.12em] text-gold-600 hover:text-navy-900"
+                    class="py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-gold-600 transition-colors hover:text-navy-900"
                   >
                     Quote &rarr;
                   </a>
@@ -299,6 +261,18 @@ const catalogueSchema: Record<string, unknown> = {
             );
           })
         }
+      </div>
+
+      <!-- Product Representation Notice -->
+      <div class="mt-8">
+        <div class="flex items-start gap-3 rounded-xl border border-navy-900/12 bg-white px-5 py-4 text-[13px] leading-relaxed text-slate-700">
+          <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+          <p>
+            <strong class="font-semibold text-navy-900">Product Representation:</strong>{' '}
+            Catalogue photography is representative of each trade item. Specific cultivars, origin
+            grades, whole or ground formats, and export packing are confirmed per buyer quotation.
+          </p>
+        </div>
       </div>
     </div>
   </section>

@@ -18,7 +18,7 @@ import { globalTradeReadiness } from '@/data/globalReach';
       <!-- Destination Coordination Summary Panel -->
       <div
         data-reveal-map
-        class="relative flex flex-col justify-between border border-navy-900/15 bg-navy-950 p-7 text-ivory-50 sm:p-9 lg:col-span-5"
+        class="relative flex flex-col justify-between rounded-2xl border border-navy-900/15 bg-navy-950 p-7 text-ivory-50 shadow-[0_26px_60px_-28px_rgba(0,21,46,0.48)] sm:p-9 lg:col-span-5"
       >
         <div>
           <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -41,8 +41,8 @@ import { globalTradeReadiness } from '@/data/globalReach';
         </div>
 
         <div class="mt-8 space-y-5 border-t border-white/10 pt-6">
-          <div class="flex items-start gap-3 text-xs leading-relaxed text-ivory-100/75">
-            <ArrowRight class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+          <div class="flex items-start gap-3 text-[13px] leading-relaxed text-ivory-100/80">
+            <ArrowRight class="mt-1 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
             <span>
               Share your destination country, port or airport of discharge, and target timeline in
               the enquiry form below to verify feasibility and documentation.
@@ -59,13 +59,13 @@ import { globalTradeReadiness } from '@/data/globalReach';
       <div class="grid gap-5 sm:grid-cols-2 lg:col-span-7">
         {
           globalTradeReadiness.pillars.map((pillar) => (
-            <article class="flex flex-col justify-between border border-navy-900/15 bg-white p-6 transition-colors duration-300 hover:border-gold-500">
+            <article class="flex flex-col justify-between rounded-xl border border-navy-900/12 bg-white p-6 shadow-[0_14px_34px_-26px_rgba(0,21,46,0.25)] transition-[border-color,box-shadow] duration-300 hover:border-gold-500 hover:shadow-[0_20px_42px_-24px_rgba(0,21,46,0.22)]">
               <div>
                 <div class="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-3">
                   <span class="font-mono text-xs font-semibold tracking-[0.18em] text-gold-600">
                     {pillar.code}
                   </span>
-                  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                  <span class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
                     Destination Scope
                   </span>
                 </div>
@@ -75,7 +75,7 @@ import { globalTradeReadiness } from '@/data/globalReach';
                 <p class="mt-2.5 text-sm leading-relaxed text-slate-700">{pillar.summary}</p>
               </div>
 
-              <p class="mt-5 border-t border-navy-900/10 pt-3.5 font-mono text-[11px] text-navy-900">
+              <p class="mt-5 border-t border-navy-900/10 pt-3.5 font-mono text-xs text-navy-900">
                 <span class="text-gold-600">Scope:</span> {pillar.buyerParameter}
               </p>
             </article>

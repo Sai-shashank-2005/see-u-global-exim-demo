@@ -11,7 +11,6 @@ interface Props {
   fetchpriority?: 'high' | 'low' | 'auto';
   class?: string;
   imgClass?: string;
-  transitionName?: string;
   curtain?: boolean;
 }
 
@@ -24,7 +23,6 @@ const {
   fetchpriority = 'auto',
   class: className = '',
   imgClass = 'w-full object-cover',
-  transitionName: _transitionName,
   curtain = true,
 } = Astro.props;
 ---

@@ -28,30 +28,30 @@ export interface ExportCredential {
 export const trustPillars: ReadonlyArray<TrustPillar> = [
   {
     id: 'product-scope',
-    code: '27 PRODUCTS',
-    label: '7 Food & Agro Categories',
-    detail: 'Fruits, onions, vegetables, spices, coconut, rice, pulses, and eggs.',
+    code: '06 PRODUCTS',
+    label: 'Spices & Agro Products',
+    detail: 'Chillies, turmeric, black pepper, cumin, coriander, tamarind & coconut.',
     icon: 'globe',
   },
   {
     id: 'enquiry-alignment',
     code: 'DIRECT QUOTES',
     label: 'Clear Specs Before Order',
-    detail: 'Product grade, packing, and volume agreed directly with you.',
+    detail: 'Product grade, pack size, and volume agreed directly with you.',
     icon: 'shield-check',
   },
   {
     id: 'documentation-readiness',
     code: 'EXPORT DOCS',
     label: 'Ready Export Paperwork',
-    detail: 'Invoices, packing lists, and customs papers prepared before shipping.',
+    detail: 'Invoices, packing lists, and customs paperwork prepared pre-dispatch.',
     icon: 'file-check',
   },
   {
     id: 'dispatch-readiness',
     code: 'GLOBAL PORTS',
     label: 'Shipped to Your Port',
-    detail: 'Quotations and schedules planned for your destination port.',
+    detail: 'FOB, CIF, CFR, or EXW quotes planned for your destination port.',
     icon: 'ship',
   },
 ];

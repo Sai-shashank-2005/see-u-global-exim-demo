@@ -8,6 +8,7 @@ export interface CompanyValue {
   readonly title: string;
   readonly description: string;
   readonly tag: string;
+  readonly commitment: string;
 }
 
 export interface SupportingHighlight {
@@ -31,7 +32,7 @@ export const supportingHighlights: ReadonlyArray<SupportingHighlight> = [
   },
   {
     label: 'Farm Direct',
-    detail: 'Sourced directly across 7 categories',
+    detail: 'Sourced directly from Indian origins',
     icon: 'sprout',
   },
   {
@@ -53,6 +54,7 @@ export const companyValues: ReadonlyArray<CompanyValue> = [
     description:
       'Uncompromising quality standards with rigorous testing and certification processes.',
     tag: 'Quality Checked',
+    commitment: 'Pre-dispatch grade verification',
   },
   {
     code: '02',
@@ -60,6 +62,7 @@ export const companyValues: ReadonlyArray<CompanyValue> = [
     description:
       'Clear specifications, transparent pricing and documentation shared before you pay.',
     tag: 'Open Pricing',
+    commitment: 'Written specs before payment',
   },
   {
     code: '03',
@@ -67,6 +70,7 @@ export const companyValues: ReadonlyArray<CompanyValue> = [
     description:
       'Serving international markets through reliable export coordination and supply relationships.',
     tag: 'Worldwide Supply',
+    commitment: 'Port-aligned export planning',
   },
   {
     code: '04',
@@ -74,5 +78,6 @@ export const companyValues: ReadonlyArray<CompanyValue> = [
     description:
       'Building lasting relationships through transparency, communication and exceptional service.',
     tag: 'Direct Support',
+    commitment: 'Direct desk communication',
   },
 ];

@@ -10,6 +10,7 @@ interface Props {
 
 const { transparentOverHero = false } = Astro.props;
 const currentPath = Astro.url.pathname;
+const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
 ---
 
 <header
@@ -40,24 +41,25 @@ const currentPath = Astro.url.pathname;
     <nav aria-label="Primary Navigation" class="hidden items-center gap-8 lg:flex">
       {
         siteConfig.headerNavigation.map((item) => {
+          const isHomeActive = item.sectionId === 'home' && normalizedPath === '/';
+          const isAboutActive = item.sectionId === 'about' && normalizedPath === '/about';
           const isProductsActive =
             item.sectionId === 'products' &&
-            (currentPath === '/products' || currentPath.startsWith('/products/'));
-          const isContactActive =
-            item.sectionId === 'contact' &&
-            (currentPath === '/contact' || currentPath === '/contact/');
-          const isActive = isProductsActive || isContactActive;
+            (normalizedPath === '/products' || normalizedPath.startsWith('/products/'));
+          const isContactActive = item.sectionId === 'contact' && normalizedPath === '/contact';
+          const isActive = isHomeActive || isAboutActive || isProductsActive || isContactActive;
           return (
             <a
               href={item.href}
+              data-astro-prefetch="load"
               data-nav-link={item.sectionId ?? ''}
               data-active={isActive ? 'true' : 'false'}
               aria-current={isActive ? 'page' : undefined}
-              class="nav-link relative py-1.5 text-sm font-medium tracking-wide transition-colors"
+              class="nav-link relative py-2 text-sm font-medium tracking-wide transition-colors"
             >
               <span>{item.label}</span>
               <span
-                class="nav-underline absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold-500 transition-transform duration-300"
+                class="nav-underline absolute inset-x-0 bottom-0 h-[3px] origin-left rounded-full transition-transform duration-300"
                 aria-hidden="true"
               />
             </a>
@@ -102,8 +104,12 @@ const currentPath = Astro.url.pathname;
     opacity: 0;
     pointer-events: none;
   }
-  #site-header[data-transparent='true'][data-scrolled='false'] .nav-link:hover {
+  #site-header[data-transparent='true'][data-scrolled='false'] .nav-link:hover,
+  #site-header[data-transparent='true'][data-scrolled='false'] .nav-link[data-active='true'] {
     color: #e4cfaf;
+  }
+  #site-header[data-transparent='true'][data-scrolled='false'] .nav-underline {
+    background-color: #d2b48c;
   }
 
   #site-header[data-transparent='false'],
@@ -112,6 +118,19 @@ const currentPath = Astro.url.pathname;
     color: #002147;
     border-bottom-color: rgba(0, 33, 71, 0.1);
     box-shadow: 0 10px 30px -20px rgba(0, 21, 46, 0.22);
+  }
+  #site-header[data-transparent='false'] .nav-underline,
+  #site-header[data-scrolled='true'] .nav-underline {
+    background-color: #0b5555;
+  }
+  #site-header[data-transparent='false'] .nav-link:hover,
+  #site-header[data-scrolled='true'] .nav-link:hover {
+    color: #0b5555;
+  }
+  #site-header[data-transparent='false'] .nav-link[data-active='true'],
+  #site-header[data-scrolled='true'] .nav-link[data-active='true'] {
+    color: #002147;
+    font-weight: 600;
   }
 
   #site-header[data-transparent='false'] .logo-light-wrap,
@@ -137,6 +156,9 @@ const currentPath = Astro.url.pathname;
     border-color: #0a2e5c;
   }
 
+  .nav-underline {
+    transform: scaleX(0);
+  }
   .nav-link[data-active='true'] .nav-underline,
   .nav-link:hover .nav-underline {
     transform: scaleX(1);

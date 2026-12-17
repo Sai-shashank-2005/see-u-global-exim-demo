@@ -16,7 +16,7 @@ export interface EnquiryProductGroup {
 }
 
 /**
- * Grouped catalog options covering all 7 agri-food categories and 27 supplied products
+ * Grouped catalog options covering all 2 categories and 6 supplied products
  * for use in enquiry selects and URL query preselection (?product= / ?division=).
  */
 export const enquiryProductGroups: ReadonlyArray<EnquiryProductGroup> = productCategories.map(

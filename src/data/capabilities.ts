@@ -26,10 +26,10 @@ export const capabilitiesOverview = {
 export const capabilities: ReadonlyArray<CapabilityItem> = [
   {
     code: '01',
-    title: 'Focused 7-Category Agri-Food Desk',
+    title: 'Focused Spices & Agro Export Desk',
     scopeStatus: 'Direct Coordination',
     summary:
-      'Send single or mixed-product enquiries across fruits, onions, vegetables, spices, coconut, rice, pulses, and eggs.',
+      'Send single or mixed-product enquiries across dried red chillies, turmeric, black pepper, cumin & coriander, tamarind, and coconut products.',
     deliverables: [
       'Single or mixed enquiries',
       'Direct team reply',

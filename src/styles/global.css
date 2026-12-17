@@ -246,18 +246,13 @@ html.seeu-swapping #site-header * {
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-line],
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-rule],
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-copy],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-subtitle],
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-actions],
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-hero-ready) [data-hero-panel] {
     opacity: 0;
   }
 
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-detail-ready) [data-detail-hero] > * {
-    opacity: 0;
-  }
-
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-logo],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-skip-preloader):not(.seeu-preloader-ready) [data-preloader-percent] {
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-preloader-ready) [data-preloader-logo],
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-preloader-ready) [data-preloader-percent] {
     opacity: 0;
   }
 }

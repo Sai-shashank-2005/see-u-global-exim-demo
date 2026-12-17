@@ -105,6 +105,7 @@ function initCapabilityTabs(): void {
   );
   const codeEl = document.querySelector<HTMLElement>('[data-cap-active-code]');
   const titleEl = document.querySelector<HTMLElement>('[data-cap-active-title]');
+  const summaryEl = document.querySelector<HTMLElement>('[data-cap-active-summary]');
   const scopeEl = document.querySelector<HTMLElement>('[data-cap-active-scope]');
   const noteEl = document.querySelector<HTMLElement>('[data-cap-active-note]');
   const listEl = document.querySelector<HTMLElement>('[data-cap-active-deliverables]');
@@ -116,19 +117,38 @@ function initCapabilityTabs(): void {
       const active = t === btn;
       t.setAttribute('aria-selected', active ? 'true' : 'false');
       t.classList.toggle('border-gold-400/75', active);
-      t.classList.toggle('bg-navy-900/90', active);
-      t.classList.toggle('border-white/10', !active);
-      t.classList.toggle('bg-navy-900/65', !active);
+      t.classList.toggle('bg-navy-900/95', active);
+      t.classList.toggle('shadow-[0_20px_44px_-24px_rgba(0,12,28,0.75)]', active);
+      t.classList.toggle('border-white/12', !active);
+      t.classList.toggle('bg-navy-900/55', !active);
+
+      const badge = t.querySelector<HTMLElement>('.cap-badge');
+      if (badge) {
+        badge.classList.toggle('border-gold-400', active);
+        badge.classList.toggle('bg-gold-400', active);
+        badge.classList.toggle('text-navy-950', active);
+        badge.classList.toggle('border-white/15', !active);
+        badge.classList.toggle('bg-navy-950/75', !active);
+        badge.classList.toggle('text-gold-300', !active);
+      }
+
+      const titleNode = t.querySelector<HTMLElement>('.cap-title');
+      if (titleNode) {
+        titleNode.classList.toggle('text-gold-300', active);
+        titleNode.classList.toggle('text-ivory-50', !active);
+      }
     });
 
     const code = btn.dataset.capTrigger ?? '01';
     const title = btn.dataset.capTitle ?? '';
+    const summary = btn.dataset.capSummary ?? '';
     const scope = btn.dataset.capScope ?? '';
     const note = btn.dataset.capNote ?? '';
     const deliverables = parseDeliverables(btn.dataset.capDeliverables);
 
     codeEl.textContent = `PILLAR ${code}`;
     titleEl.textContent = title;
+    if (summaryEl && summary) summaryEl.textContent = summary;
     if (scopeEl && scope) scopeEl.textContent = scope;
     if (noteEl && note) noteEl.textContent = note;
     listEl.replaceChildren();
@@ -184,22 +204,37 @@ function initProcessSelector(): void {
     const idx = btns.indexOf(activeBtn);
     if (idx >= 0) activeIndex = idx;
 
-    btns.forEach((btn) => {
+    btns.forEach((btn, i) => {
       const active = btn === activeBtn;
+      const completed = i < activeIndex;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.classList.toggle('border-navy-900', active);
-      btn.classList.toggle('bg-white', active);
-      btn.classList.toggle('shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]', active);
-      btn.classList.toggle('border-navy-900/12', !active);
-      btn.classList.toggle('bg-white/75', !active);
+
+      const card = btn.querySelector<HTMLElement>('.process-card') ?? btn;
+      card.classList.toggle('border-navy-900', active);
+      card.classList.toggle('bg-white', active);
+      card.classList.toggle('shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]', active);
+      card.classList.toggle('border-navy-900/12', !active);
+      card.classList.toggle('bg-white/90', !active);
 
       const badge = btn.querySelector<HTMLElement>('.process-badge');
       if (badge) {
+        badge.classList.toggle('border-navy-900', active);
         badge.classList.toggle('bg-navy-900', active);
         badge.classList.toggle('text-gold-400', active);
         badge.classList.toggle('shadow-sm', active);
-        badge.classList.toggle('bg-ivory-100', !active);
-        badge.classList.toggle('text-navy-900', !active);
+        badge.classList.toggle('border-teal-700/40', completed);
+        badge.classList.toggle('bg-teal-800', completed);
+        badge.classList.toggle('text-ivory-50', completed);
+        badge.classList.toggle('border-navy-900/15', !active && !completed);
+        badge.classList.toggle('bg-white', !active && !completed);
+        badge.classList.toggle('text-navy-900', !active && !completed);
+      }
+
+      const chevron = btn.querySelector<HTMLElement>('.process-chevron');
+      if (chevron) {
+        chevron.classList.toggle('translate-x-0.5', active);
+        chevron.classList.toggle('text-navy-900', active);
+        chevron.classList.toggle('text-slate-500/60', !active);
       }
     });
 
@@ -216,11 +251,7 @@ function initProcessSelector(): void {
     if (buyerInputEl) buyerInputEl.textContent = buyerInput;
     if (deskActionEl) deskActionEl.textContent = deskAction;
 
-    detailEl.replaceChildren();
-    const strong = document.createElement('strong');
-    strong.className = 'font-semibold text-ivory-50';
-    strong.textContent = `${title}: `;
-    detailEl.append(strong, document.createTextNode(summary));
+    detailEl.textContent = summary;
     outputEl.textContent = `Deliverable: ${output}`;
 
     if (prevBtn) prevBtn.disabled = activeIndex <= 0;
@@ -438,7 +469,7 @@ function initEnquiryForm(): void {
   const showFeedback = (variant: 'success' | 'info' | 'error', text: string) => {
     if (!feedback) return;
     feedback.classList.remove('hidden');
-    feedback.className = 'mt-5 border p-4 text-sm leading-relaxed';
+    feedback.className = 'mt-5 rounded-lg border p-4 text-sm leading-relaxed';
     if (variant === 'success') {
       feedback.classList.add('border-emerald-700/30', 'bg-emerald-50', 'text-emerald-900');
     } else if (variant === 'info') {
