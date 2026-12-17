@@ -37,13 +37,13 @@ import { globalTradeReadiness } from '@/data/globalReach';
             Every shipment plan begins with your target destination port and import requirements.
           </h3>
 
-          <p class="mt-4 text-sm leading-relaxed text-ivory-100/80">
+          <p class="mt-4 text-[15px] leading-relaxed text-ivory-100/85">
             {globalTradeReadiness.verificationNote}
           </p>
         </div>
 
         <div class="mt-8 space-y-5 border-t border-white/10 pt-6">
-          <div class="flex items-start gap-3 text-[13px] leading-relaxed text-ivory-100/80">
+          <div class="flex items-start gap-3 text-sm leading-relaxed text-ivory-100/85">
             <ArrowRight class="mt-1 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
             <span>
               Share your destination country, port or airport of discharge, and target timeline in
@@ -67,17 +67,17 @@ import { globalTradeReadiness } from '@/data/globalReach';
                   <span class="font-mono text-xs font-semibold tracking-[0.18em] text-gold-600">
                     {pillar.code}
                   </span>
-                  <span class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                  <span class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-slate-500">
                     Destination Scope
                   </span>
                 </div>
                 <h3 class="font-display mt-4 text-2xl font-semibold text-navy-900">
                   {pillar.title}
                 </h3>
-                <p class="mt-2.5 text-sm leading-relaxed text-slate-700">{pillar.summary}</p>
+                <p class="mt-2.5 text-[15px] leading-relaxed text-slate-700">{pillar.summary}</p>
               </div>
 
-              <p class="mt-5 border-t border-navy-900/10 pt-3.5 font-mono text-xs text-navy-900">
+              <p class="mt-5 border-t border-navy-900/10 pt-3.5 font-mono text-[13px] text-navy-900">
                 <span class="text-gold-600">Scope:</span> {pillar.buyerParameter}
               </p>
             </article>
