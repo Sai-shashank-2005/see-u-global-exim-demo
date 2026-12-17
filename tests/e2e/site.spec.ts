@@ -504,6 +504,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
 
     const preloader = page.locator('#seeu-preloader');
     await expect(preloader).toBeVisible();
+    await expect(preloader.locator('[data-preloader-bar-fill]')).toBeVisible();
 
     await page.waitForTimeout(220);
     await expect(preloader).toBeVisible();

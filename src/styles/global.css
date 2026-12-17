@@ -252,7 +252,7 @@ html.seeu-swapping #site-header * {
   }
 
   html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-preloader-ready) [data-preloader-logo],
-  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-preloader-ready) [data-preloader-percent] {
+  html.seeu-js:not(.seeu-reduced-motion):not(.seeu-motion-fallback):not(.seeu-preloader-ready) [data-preloader-progress] {
     opacity: 0;
   }
 }

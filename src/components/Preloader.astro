@@ -12,12 +12,24 @@ import BrandLogo from './BrandLogo.astro';
     <div data-preloader-logo class="w-[min(74vw,380px)] sm:w-[min(62vw,420px)]">
       <BrandLogo variant="light-ink" class="h-auto w-full" decorative={true} />
     </div>
-    <span
-      data-preloader-percent
-      class="mt-6 font-mono text-xs font-medium tracking-[0.24em] text-gold-400/90 tabular-nums select-none"
+    <div
+      data-preloader-progress
+      class="mt-6 flex w-[min(74vw,320px)] flex-col items-center gap-2.5 sm:w-[min(62vw,340px)]"
     >
-      0%
-    </span>
+      <div class="relative h-[3px] w-full overflow-hidden rounded-full bg-white/15">
+        <div
+          data-preloader-bar-fill
+          class="h-full w-full origin-left rounded-full bg-gradient-to-r from-teal-500 via-gold-400 to-gold-300"
+          style="transform: scaleX(0);"
+        />
+      </div>
+      <span
+        data-preloader-percent
+        class="font-mono text-[11px] font-medium tracking-[0.24em] text-gold-400/90 tabular-nums select-none"
+      >
+        0%
+      </span>
+    </div>
   </div>
 </div>
 

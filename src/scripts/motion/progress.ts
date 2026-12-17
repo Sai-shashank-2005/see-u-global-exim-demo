@@ -6,13 +6,15 @@ import { gsap } from './tokens';
  */
 export class ProgressController {
   private readonly selector: string;
+  private readonly barSelector: string | null;
   private readonly state = { value: 0 };
   private targetValue = 0;
   private lastRendered = -1;
   private activeTween: gsap.core.Tween | null = null;
 
-  constructor(selector: string) {
+  constructor(selector: string, barSelector: string | null = null) {
     this.selector = selector;
+    this.barSelector = barSelector;
   }
 
   get current(): number {
@@ -24,7 +26,16 @@ export class ProgressController {
   }
 
   private render(): void {
-    const rounded = Math.min(100, Math.max(0, Math.round(this.state.value)));
+    const clamped = Math.min(100, Math.max(0, this.state.value));
+    const rounded = Math.round(clamped);
+
+    if (this.barSelector) {
+      const barEl = document.querySelector<HTMLElement>(this.barSelector);
+      if (barEl) {
+        barEl.style.transform = `scaleX(${clamped / 100})`;
+      }
+    }
+
     if (rounded === this.lastRendered) return;
     this.lastRendered = rounded;
 
