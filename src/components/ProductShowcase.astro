@@ -76,10 +76,10 @@ import { getProductImage } from '@/lib/productImages';
                 <Image
                   src={getProductImage(product.slug)}
                   alt={product.imageAlt}
-                  widths={[400, 640, 860]}
-                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 430px"
+                  widths={[400, 640]}
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 420px"
                   format="webp"
-                  quality={82}
+                  quality={78}
                   loading="lazy"
                   decoding="async"
                   class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"

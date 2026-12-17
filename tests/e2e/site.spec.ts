@@ -236,6 +236,16 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
     await page.goto('/', { waitUntil: 'networkidle' });
 
+    // Navigate internally via ClientRouter to /about
+    await page.locator('#site-header a[href="/about"]').click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.locator('h1')).toContainText('About SEEU Global Exim');
+    await expect(page.locator('#site-header a[data-nav-link="about"]')).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+    await expect(page.locator('#seeu-preloader')).toBeHidden();
+
     // Navigate internally via ClientRouter to /products
     await page.locator('#site-header a[href="/products"]').click();
     await expect(page).toHaveURL(/\/products$/);
@@ -249,9 +259,11 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await expect(page.locator('h1')).toContainText('Turmeric');
     await expect(page.locator('#seeu-preloader')).toBeHidden();
 
-    // Browser back button returns to /products, then homepage
+    // Browser back button returns to /products, /about, then homepage
     await page.goBack();
     await expect(page).toHaveURL(/\/products$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('h1')).toContainText('From Indian Soil to Global Markets');
@@ -430,6 +442,12 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
       );
       expect(homeOverflow, `Horizontal overflow on / at ${width}px`).toBeLessThanOrEqual(0);
 
+      await page.goto('/about', { waitUntil: 'networkidle' });
+      const aboutOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(aboutOverflow, `Horizontal overflow on /about at ${width}px`).toBeLessThanOrEqual(0);
+
       await page.goto('/products', { waitUntil: 'networkidle' });
       const productsOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -598,7 +616,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    for (const route of ['/', '/products', '/products/tamarind', '/contact', '/privacy', '/terms']) {
+    for (const route of ['/', '/about', '/products', '/products/tamarind', '/contact', '/privacy', '/terms']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

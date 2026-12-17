@@ -187,7 +187,7 @@ const catalogueSchema: Record<string, unknown> = {
         class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         {
-          products.map((product) => {
+          products.map((product, idx) => {
             const searchHaystack = [
               product.name,
               product.categoryLabel,
@@ -216,7 +216,8 @@ const catalogueSchema: Record<string, unknown> = {
                       sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 420px"
                       format="webp"
                       quality={78}
-                      loading="lazy"
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      fetchpriority={idx < 3 ? 'high' : 'auto'}
                       decoding="async"
                       class="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />

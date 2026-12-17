@@ -42,14 +42,16 @@ const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
       {
         siteConfig.headerNavigation.map((item) => {
           const isHomeActive = item.sectionId === 'home' && normalizedPath === '/';
+          const isAboutActive = item.sectionId === 'about' && normalizedPath === '/about';
           const isProductsActive =
             item.sectionId === 'products' &&
             (normalizedPath === '/products' || normalizedPath.startsWith('/products/'));
           const isContactActive = item.sectionId === 'contact' && normalizedPath === '/contact';
-          const isActive = isHomeActive || isProductsActive || isContactActive;
+          const isActive = isHomeActive || isAboutActive || isProductsActive || isContactActive;
           return (
             <a
               href={item.href}
+              data-astro-prefetch="load"
               data-nav-link={item.sectionId ?? ''}
               data-active={isActive ? 'true' : 'false'}
               aria-current={isActive ? 'page' : undefined}
