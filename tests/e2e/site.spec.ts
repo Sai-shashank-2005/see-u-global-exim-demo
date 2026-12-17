@@ -41,6 +41,12 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
       'false',
     );
 
+    // Top ContactBar displays email, phone, and hours
+    const contactBar = page.locator('[aria-label="Trade Desk Contact Information"]');
+    await expect(contactBar).toContainText('seeuglobalexim@gmail.com');
+    await expect(contactBar).toContainText('+91 99943 52535');
+    await expect(contactBar).toContainText('9 AM - 6 PM IST (Mon-Fri)');
+
     // Hero visible and hero image loaded
     const heroImg = page.locator('#home img').first();
     await expect(heroImg).toBeVisible();
@@ -407,7 +413,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await expect(page.locator('#rfq-feedback')).toBeVisible();
     await expect(page.locator('#rfq-fullName')).toHaveAttribute('aria-invalid', 'true');
 
-    // Valid submit triggers honest handoff (email & endpoint unconfigured by default)
+    // Valid submit triggers honest email & WhatsApp handoff
     await page.fill('#rfq-fullName', 'Arjun Menon');
     await page.fill('#rfq-companyName', 'Meridian Foods Trading LLC');
     await page.fill('#rfq-email', 'arjun@meridiantrade.example');
@@ -423,9 +429,10 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await page.locator('#rfq-submit-btn').click();
     await expect(page.locator('#rfq-handoff-actions')).toBeVisible();
     await expect(page.locator('#rfq-copy-btn')).toBeVisible();
-    await expect(page.locator('#rfq-mailto-btn')).toBeHidden();
+    await expect(page.locator('#rfq-mailto-btn')).toBeVisible();
+    await expect(page.locator('#rfq-wa-btn')).toBeVisible();
     await expect(page.locator('#rfq-feedback')).toContainText(
-      'Direct email and backend transport are awaiting final business-owner configuration',
+      'send your formatted brief via your email client or copy it below',
     );
   });
 
@@ -555,10 +562,10 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await page.waitForTimeout(250);
     await expect(page).toHaveURL(/#contact$/);
 
-    // 2. Cross-page hash navigation from product detail back to /#contact
+    // 2. Cross-page hash navigation from product detail back to /#process
     await page.goto('/products/black-pepper', { waitUntil: 'networkidle' });
-    await page.locator('a[href="/#contact"]').first().click();
-    await expect(page).toHaveURL(/\/#contact/);
+    await page.locator('footer a[href="/#process"]').first().click();
+    await expect(page).toHaveURL(/\/#process/);
     await expect(page.locator('#seeu-preloader')).toBeHidden();
     expect(errors).toEqual([]);
   });
