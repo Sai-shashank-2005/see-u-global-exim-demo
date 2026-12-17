@@ -105,6 +105,7 @@ function initCapabilityTabs(): void {
   );
   const codeEl = document.querySelector<HTMLElement>('[data-cap-active-code]');
   const titleEl = document.querySelector<HTMLElement>('[data-cap-active-title]');
+  const summaryEl = document.querySelector<HTMLElement>('[data-cap-active-summary]');
   const scopeEl = document.querySelector<HTMLElement>('[data-cap-active-scope]');
   const noteEl = document.querySelector<HTMLElement>('[data-cap-active-note]');
   const listEl = document.querySelector<HTMLElement>('[data-cap-active-deliverables]');
@@ -116,19 +117,38 @@ function initCapabilityTabs(): void {
       const active = t === btn;
       t.setAttribute('aria-selected', active ? 'true' : 'false');
       t.classList.toggle('border-gold-400/75', active);
-      t.classList.toggle('bg-navy-900/90', active);
-      t.classList.toggle('border-white/10', !active);
-      t.classList.toggle('bg-navy-900/65', !active);
+      t.classList.toggle('bg-navy-900/95', active);
+      t.classList.toggle('shadow-[0_20px_44px_-24px_rgba(0,12,28,0.75)]', active);
+      t.classList.toggle('border-white/12', !active);
+      t.classList.toggle('bg-navy-900/55', !active);
+
+      const badge = t.querySelector<HTMLElement>('.cap-badge');
+      if (badge) {
+        badge.classList.toggle('border-gold-400', active);
+        badge.classList.toggle('bg-gold-400', active);
+        badge.classList.toggle('text-navy-950', active);
+        badge.classList.toggle('border-white/15', !active);
+        badge.classList.toggle('bg-navy-950/75', !active);
+        badge.classList.toggle('text-gold-300', !active);
+      }
+
+      const titleNode = t.querySelector<HTMLElement>('.cap-title');
+      if (titleNode) {
+        titleNode.classList.toggle('text-gold-300', active);
+        titleNode.classList.toggle('text-ivory-50', !active);
+      }
     });
 
     const code = btn.dataset.capTrigger ?? '01';
     const title = btn.dataset.capTitle ?? '';
+    const summary = btn.dataset.capSummary ?? '';
     const scope = btn.dataset.capScope ?? '';
     const note = btn.dataset.capNote ?? '';
     const deliverables = parseDeliverables(btn.dataset.capDeliverables);
 
     codeEl.textContent = `PILLAR ${code}`;
     titleEl.textContent = title;
+    if (summaryEl && summary) summaryEl.textContent = summary;
     if (scopeEl && scope) scopeEl.textContent = scope;
     if (noteEl && note) noteEl.textContent = note;
     listEl.replaceChildren();
