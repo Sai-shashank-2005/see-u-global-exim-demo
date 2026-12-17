@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ClipboardCheck, FileText } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, ChevronRight, ClipboardCheck, FileText } from '@lucide/astro';
 import SectionHeading from './ui/SectionHeading.astro';
 import PremiumButton from './ui/PremiumButton.astro';
 import { processStages, processWorkflowMeta } from '@/data/process';
@@ -17,11 +17,11 @@ const initialStage = processStages[0]!;
     />
 
     <!-- Interactive Architectural Workflow Console -->
-    <div class="mt-12 grid items-start gap-8 lg:grid-cols-12 lg:gap-10" data-process-timeline>
+    <div class="mt-10 grid items-start gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10" data-process-timeline>
       <!-- Left Rail: Connected 6-Stage Stepper -->
       <div class="relative lg:col-span-5">
         <div
-          class="pointer-events-none absolute top-7 bottom-7 left-[23px] hidden w-[2px] bg-navy-900/10 lg:block"
+          class="pointer-events-none absolute top-9 bottom-9 left-[21px] w-[2px] bg-navy-900/15"
           aria-hidden="true"
         >
           <div
@@ -30,7 +30,7 @@ const initialStage = processStages[0]!;
           ></div>
         </div>
 
-        <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+        <ol class="grid grid-cols-1 gap-3">
           {
             processStages.map((stage, idx) => (
               <li data-process-step class="relative">
@@ -44,33 +44,44 @@ const initialStage = processStages[0]!;
                   data-process-buyer-input={stage.buyerInput}
                   data-process-desk-action={stage.tradeDeskAction}
                   aria-pressed={idx === 0 ? 'true' : 'false'}
-                  class:list={[
-                    'process-step-btn group relative flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-250',
-                    idx === 0
-                      ? 'border-navy-900 bg-white shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]'
-                      : 'border-navy-900/12 bg-white/75 hover:border-teal-700/50 hover:bg-white',
-                  ]}
+                  class="process-step-btn group relative flex w-full items-center gap-4 text-left focus-visible:outline-none"
                 >
                   <span
                     class:list={[
-                      'process-badge relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-semibold transition-colors',
+                      'process-badge relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-semibold ring-4 ring-ivory-50 transition-colors duration-200',
                       idx === 0
-                        ? 'bg-navy-900 text-gold-400 shadow-sm'
-                        : 'bg-ivory-100 text-navy-900 group-hover:bg-teal-800 group-hover:text-ivory-50',
+                        ? 'border-navy-900 bg-navy-900 text-gold-400 shadow-sm'
+                        : 'border-navy-900/15 bg-white text-navy-900 group-hover:border-teal-700 group-hover:bg-teal-800 group-hover:text-ivory-50',
                     ]}
                   >
                     {stage.step}
                   </span>
 
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <h3 class="truncate font-display text-lg font-semibold text-navy-900 sm:text-xl">
+                  <div
+                    class:list={[
+                      'process-card flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-[background-color,border-color,box-shadow] duration-200 group-focus-visible:ring-2 group-focus-visible:ring-gold-500 group-focus-visible:ring-offset-2 sm:px-5 sm:py-4',
+                      idx === 0
+                        ? 'border-navy-900 bg-white shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]'
+                        : 'border-navy-900/12 bg-white/90 group-hover:border-teal-700/50 group-hover:bg-white',
+                    ]}
+                  >
+                    <div class="min-w-0 flex-1">
+                      <h3 class="font-display text-lg font-semibold leading-snug text-navy-900 sm:text-xl">
                         {stage.title}
                       </h3>
+                      <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-teal-800">
+                        {stage.output}
+                      </p>
                     </div>
-                    <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-teal-800">
-                      {stage.output}
-                    </p>
+                    <ChevronRight
+                      class:list={[
+                        'process-chevron h-4 w-4 shrink-0 transition-transform duration-200',
+                        idx === 0
+                          ? 'translate-x-0.5 text-navy-900'
+                          : 'text-slate-500/60 group-hover:translate-x-0.5 group-hover:text-teal-800',
+                      ]}
+                      aria-hidden="true"
+                    />
                   </div>
                 </button>
               </li>
@@ -118,7 +129,6 @@ const initialStage = processStages[0]!;
             </div>
 
             <p data-process-active-detail class="mt-4 text-base leading-relaxed text-ivory-100/85">
-              <strong class="font-semibold text-ivory-50">{initialStage.title}:</strong>{' '}
               {initialStage.summary}
             </p>
 

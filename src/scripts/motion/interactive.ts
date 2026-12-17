@@ -204,22 +204,37 @@ function initProcessSelector(): void {
     const idx = btns.indexOf(activeBtn);
     if (idx >= 0) activeIndex = idx;
 
-    btns.forEach((btn) => {
+    btns.forEach((btn, i) => {
       const active = btn === activeBtn;
+      const completed = i < activeIndex;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.classList.toggle('border-navy-900', active);
-      btn.classList.toggle('bg-white', active);
-      btn.classList.toggle('shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]', active);
-      btn.classList.toggle('border-navy-900/12', !active);
-      btn.classList.toggle('bg-white/75', !active);
+
+      const card = btn.querySelector<HTMLElement>('.process-card') ?? btn;
+      card.classList.toggle('border-navy-900', active);
+      card.classList.toggle('bg-white', active);
+      card.classList.toggle('shadow-[0_18px_40px_-24px_rgba(0,21,46,0.28)]', active);
+      card.classList.toggle('border-navy-900/12', !active);
+      card.classList.toggle('bg-white/90', !active);
 
       const badge = btn.querySelector<HTMLElement>('.process-badge');
       if (badge) {
+        badge.classList.toggle('border-navy-900', active);
         badge.classList.toggle('bg-navy-900', active);
         badge.classList.toggle('text-gold-400', active);
         badge.classList.toggle('shadow-sm', active);
-        badge.classList.toggle('bg-ivory-100', !active);
-        badge.classList.toggle('text-navy-900', !active);
+        badge.classList.toggle('border-teal-700/40', completed);
+        badge.classList.toggle('bg-teal-800', completed);
+        badge.classList.toggle('text-ivory-50', completed);
+        badge.classList.toggle('border-navy-900/15', !active && !completed);
+        badge.classList.toggle('bg-white', !active && !completed);
+        badge.classList.toggle('text-navy-900', !active && !completed);
+      }
+
+      const chevron = btn.querySelector<HTMLElement>('.process-chevron');
+      if (chevron) {
+        chevron.classList.toggle('translate-x-0.5', active);
+        chevron.classList.toggle('text-navy-900', active);
+        chevron.classList.toggle('text-slate-500/60', !active);
       }
     });
 
@@ -236,11 +251,7 @@ function initProcessSelector(): void {
     if (buyerInputEl) buyerInputEl.textContent = buyerInput;
     if (deskActionEl) deskActionEl.textContent = deskAction;
 
-    detailEl.replaceChildren();
-    const strong = document.createElement('strong');
-    strong.className = 'font-semibold text-ivory-50';
-    strong.textContent = `${title}: `;
-    detailEl.append(strong, document.createTextNode(summary));
+    detailEl.textContent = summary;
     outputEl.textContent = `Deliverable: ${output}`;
 
     if (prevBtn) prevBtn.disabled = activeIndex <= 0;
