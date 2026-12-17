@@ -1,5 +1,7 @@
 ---
-import { X, Mail, Phone } from '@lucide/astro';
+import X from '@lucide/astro/icons/x';
+import Mail from '@lucide/astro/icons/mail';
+import Phone from '@lucide/astro/icons/phone';
 import BrandLogo from './BrandLogo.astro';
 import { siteConfig } from '@/config/site';
 ---
@@ -38,6 +40,7 @@ import { siteConfig } from '@/config/site';
           siteConfig.navigation.map((item, idx) => (
             <a
               href={item.href}
+              data-astro-prefetch="load"
               data-mobile-nav-link
               class="flex items-center justify-between border-b border-white/10 py-3.5 text-lg font-medium text-ivory-50 transition-colors hover:text-gold-400"
             >

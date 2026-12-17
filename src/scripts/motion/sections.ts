@@ -162,13 +162,14 @@ export function playDetailHeroEntrance(delay = 0): void {
 
       gsap.fromTo(
         '[data-detail-hero] > *',
-        { y: 8 },
+        { y: 6 },
         {
           y: 0,
           delay,
-          duration: 0.22,
-          stagger: 0.03,
+          duration: 0.18,
+          stagger: 0.025,
           ease: MOTION_TOKENS.easeOut,
+          force3D: true,
           immediateRender: false,
           clearProps: 'transform',
         },
@@ -384,11 +385,12 @@ export function initSectionAnimations(): boolean {
             {
               scaleY: 1,
               ease: 'none',
+              force3D: true,
               scrollTrigger: {
                 trigger: '[data-process-timeline]',
                 start: 'top 76%',
                 end: 'bottom 58%',
-                scrub: true,
+                scrub: 0.45,
               },
             },
           );
@@ -452,11 +454,12 @@ export function initSectionAnimations(): boolean {
         gsap.to('[data-hero-parallax]', {
           yPercent: 7,
           ease: 'none',
+          force3D: true,
           scrollTrigger: {
             trigger: '#home',
             start: 'top top',
             end: 'bottom top',
-            scrub: true,
+            scrub: 0.5,
           },
         });
       }

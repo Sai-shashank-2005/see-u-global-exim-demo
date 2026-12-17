@@ -37,8 +37,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   prefetch: {
-    prefetchAll: true,
-    defaultStrategy: 'viewport',
+    prefetchAll: false,
+    defaultStrategy: 'hover',
   },
   integrations: [sitemap()],
   vite: {

@@ -39,13 +39,14 @@ function initDivisionFilter(): void {
     if (!prefersReducedMotion() && visibleCards.length) {
       gsap.fromTo(
         visibleCards,
-        { y: 12, autoAlpha: 0.5 },
+        { y: 10, autoAlpha: 0.6 },
         {
           y: 0,
           autoAlpha: 1,
-          duration: 0.35,
-          stagger: 0.06,
+          duration: 0.28,
+          stagger: 0.04,
           ease: MOTION_TOKENS.easeOut,
+          force3D: true,
           overwrite: 'auto',
           clearProps: 'transform,opacity,visibility',
         },
