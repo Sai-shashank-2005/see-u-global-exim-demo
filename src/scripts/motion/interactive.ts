@@ -469,7 +469,7 @@ function initEnquiryForm(): void {
   const showFeedback = (variant: 'success' | 'info' | 'error', text: string) => {
     if (!feedback) return;
     feedback.classList.remove('hidden');
-    feedback.className = 'mt-5 border p-4 text-sm leading-relaxed';
+    feedback.className = 'mt-5 rounded-lg border p-4 text-sm leading-relaxed';
     if (variant === 'success') {
       feedback.classList.add('border-emerald-700/30', 'bg-emerald-50', 'text-emerald-900');
     } else if (variant === 'info') {

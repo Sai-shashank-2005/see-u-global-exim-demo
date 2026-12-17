@@ -7,10 +7,10 @@ export const MOTION_TOKENS = {
   easeOut: 'power3.out',
   easeInOut: 'power3.inOut',
   duration: {
-    fast: 0.24,
-    medium: 0.58,
-    reveal: 0.78,
-    curtain: 0.9,
+    fast: 0.22,
+    medium: 0.5,
+    reveal: 0.58,
+    curtain: 0.52,
   },
   stagger: {
     tight: 0.06,

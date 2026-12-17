@@ -1,6 +1,5 @@
 import { ScrollTrigger, prefersReducedMotion } from './tokens';
 import { runInitialPreloader, cleanupPreloader } from './preloader';
-import { revealDestinationFromOverlay } from './transitions';
 import { initNavigation, cleanupNavigation, syncScrollChrome } from './navigation';
 import { initMicroInteractions, cleanupMicroInteractions } from './microinteractions';
 import {
@@ -80,10 +79,8 @@ function mountPageFeatures(): void {
         playDetailHeroEntrance(heroDelay);
       });
     } else {
-      revealDestinationFromOverlay(() => {
-        playHeroEntrance(0);
-        playDetailHeroEntrance(0);
-      });
+      playHeroEntrance(0);
+      playDetailHeroEntrance(0);
       if (hasTriggers) {
         window.requestAnimationFrame(() => {
           ScrollTrigger.refresh();

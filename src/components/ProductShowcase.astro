@@ -84,7 +84,7 @@ import { getProductImage } from '@/lib/productImages';
                   decoding="async"
                   class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <span class="absolute top-3.5 left-3.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-gold-400">
+                <span class="absolute top-3.5 left-3.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-400">
                   {product.categoryLabel}
                 </span>
               </a>
@@ -115,7 +115,7 @@ import { getProductImage } from '@/lib/productImages';
               </a>
               <a
                 href={`/?product=${encodeURIComponent(product.slug)}#contact`}
-                class="font-mono text-[11px] uppercase tracking-[0.12em] text-gold-600 hover:text-navy-900"
+                class="py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-gold-600 transition-colors hover:text-navy-900"
               >
                 Quote &rarr;
               </a>
@@ -126,7 +126,7 @@ import { getProductImage } from '@/lib/productImages';
     </div>
 
     <!-- Prominent CTA to Complete Product Catalogue -->
-    <div class="mt-12 flex flex-col items-start justify-between gap-6 border border-navy-900/15 bg-navy-950 p-7 text-ivory-50 sm:flex-row sm:items-center sm:p-9">
+    <div class="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-navy-900/15 bg-navy-950 p-7 text-ivory-50 shadow-[0_24px_54px_-28px_rgba(0,21,46,0.45)] sm:flex-row sm:items-center sm:p-9">
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.16em] text-gold-400">
           Full Catalogue
