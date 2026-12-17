@@ -33,8 +33,6 @@ const { product } = Astro.props;
 
 const photo = getProductImage(product.slug);
 const relatedProducts = getRelatedProducts(product.slug, 4);
-const isRepresentativeCultivarPhoto =
-  product.slug === 'jeera-samba-rice' || product.slug === 'ir64-rice';
 
 const productUrl = new URL(`/products/${product.slug}`, siteConfig.siteUrl).toString();
 const productsIndexUrl = new URL('/products', siteConfig.siteUrl).toString();
@@ -93,7 +91,6 @@ const productSchema: Record<string, unknown> = {
   description={product.seoDescription}
   canonicalPath={`/products/${product.slug}`}
   transparentHeader={false}
-  includePreloader={false}
   ogImage={photo.src}
   schema={productSchema}
 >
@@ -164,14 +161,6 @@ const productSchema: Record<string, unknown> = {
               class="aspect-[4/3] w-full object-cover"
             />
           </div>
-          {
-            isRepresentativeCultivarPhoto && (
-              <p class="mt-2.5 font-mono text-[11px] leading-relaxed text-ivory-100/70">
-                Representative rice photography shown; exact cultivar specification and milling
-                grade are confirmed upon enquiry.
-              </p>
-            )
-          }
         </div>
       </div>
     </div>

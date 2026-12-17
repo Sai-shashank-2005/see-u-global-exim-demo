@@ -1,10 +1,6 @@
 import { ScrollTrigger, prefersReducedMotion } from './tokens';
 import { runInitialPreloader, cleanupPreloader } from './preloader';
-import {
-  wrapClientRouterPreparation,
-  revealDestinationFromOverlay,
-  markNavigationDomSwapped,
-} from './transitions';
+import { revealDestinationFromOverlay } from './transitions';
 import { initNavigation, cleanupNavigation, syncScrollChrome } from './navigation';
 import { initMicroInteractions, cleanupMicroInteractions } from './microinteractions';
 import {
@@ -18,6 +14,10 @@ import { initInteractiveModules, cleanupInteractiveModules } from './interactive
 
 interface TransitionBeforeSwapEvent extends Event {
   newDocument?: Document;
+  viewTransition?: {
+    ready?: Promise<void>;
+    finished?: Promise<void>;
+  };
 }
 
 declare global {
@@ -106,6 +106,8 @@ function unmountPageFeatures(): void {
 
 function handleBeforeSwap(event: Event): void {
   const swapEvent = event as TransitionBeforeSwapEvent;
+  swapEvent.viewTransition?.ready?.catch(() => {});
+  swapEvent.viewTransition?.finished?.catch(() => {});
 
   // Stamp root classes onto both current and incoming <html> before swapRootAttributes runs,
   // preventing #seeu-preloader or hero FOUC from ever flashing during DOM replacement.
@@ -123,13 +125,11 @@ function handleBeforeSwap(event: Event): void {
 if (!window.__seeuLifecycleBound) {
   window.__seeuLifecycleBound = true;
 
-  document.addEventListener('astro:before-preparation', wrapClientRouterPreparation);
   document.addEventListener('astro:before-swap', handleBeforeSwap);
   document.addEventListener('astro:after-swap', () => {
     ensurePreloaderSynced(false);
-    // Sync header transparent/solid state synchronously behind the curtain before paint
+    // Sync header transparent/solid state synchronously before paint
     syncScrollChrome();
-    markNavigationDomSwapped();
   });
   document.addEventListener('astro:page-load', mountPageFeatures);
   window.addEventListener('load', () => {

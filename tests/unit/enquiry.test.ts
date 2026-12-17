@@ -78,16 +78,16 @@ test('submitEnquiry generates WhatsApp handoff link when verified number is conf
   }
 });
 
-test('enquiryProductGroups covers all 7 categories and 27 supplied products', () => {
-  assert.equal(enquiryProductGroups.length, 7);
+test('enquiryProductGroups covers all 2 categories and 6 supplied products', () => {
+  assert.equal(enquiryProductGroups.length, 2);
   const totalItems = enquiryProductGroups.reduce((sum, group) => sum + group.items.length, 0);
-  assert.equal(totalItems, 27);
+  assert.equal(totalItems, 6);
 });
 
 test('resolveEnquiryProductValue resolves product slugs, category slugs, names, and custom option', () => {
-  assert.equal(resolveEnquiryProductValue('basmati-rice'), 'Basmati Rice');
-  assert.equal(resolveEnquiryProductValue('MORINGA-DRUMSTICK'), 'Moringa (Drumstick)');
-  assert.equal(resolveEnquiryProductValue('rice-and-pulses'), 'Rice and Pulses');
+  assert.equal(resolveEnquiryProductValue('dried-red-chillies'), 'Dried Red Chillies');
+  assert.equal(resolveEnquiryProductValue('COCONUT-PRODUCTS'), 'Coconut Products');
+  assert.equal(resolveEnquiryProductValue('agro-products'), 'Agro Products');
   assert.equal(resolveEnquiryProductValue('Spices'), 'Spices');
   assert.equal(
     resolveEnquiryProductValue('custom multi-product enquiry'),

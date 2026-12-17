@@ -28,9 +28,9 @@ export interface ExportCredential {
 export const trustPillars: ReadonlyArray<TrustPillar> = [
   {
     id: 'product-scope',
-    code: '27 PRODUCTS',
-    label: '7 Food & Agro Categories',
-    detail: 'Fruits, onions, vegetables, spices, coconut, rice, pulses, and eggs.',
+    code: '06 PRODUCTS',
+    label: 'Spices & Agro Products',
+    detail: 'Dried red chillies, turmeric, black pepper, cumin & coriander, tamarind, and coconut products.',
     icon: 'globe',
   },
   {

@@ -31,7 +31,7 @@ export const supportingHighlights: ReadonlyArray<SupportingHighlight> = [
   },
   {
     label: 'Farm Direct',
-    detail: 'Sourced directly across 7 categories',
+    detail: 'Sourced directly from Indian origins',
     icon: 'sprout',
   },
   {

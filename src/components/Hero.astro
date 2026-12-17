@@ -4,17 +4,17 @@ import { ArrowDown, ArrowUpRight, MessageSquare, Globe, ShieldCheck } from '@luc
 import PremiumButton from './ui/PremiumButton.astro';
 import { siteConfig } from '@/config/site';
 import { productCategories, products } from '@/data/products';
-import { getCategoryImage, heroTradeImage } from '@/lib/productImages';
+import { getProductImage, heroTradeImage } from '@/lib/productImages';
 
 const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
 const whatsappHref = cleanWhatsapp
   ? `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-      'Hello SEEU Global Exim Trade Desk, I would like to discuss an agricultural product export enquiry.',
+      'Hello SEEU Global Exim Trade Desk, I would like to discuss a spices and agro product export enquiry.',
     )}`
   : null;
 
-const coconutShowcaseImg = getCategoryImage('coconut');
-const spicesShowcaseImg = getCategoryImage('spices');
+const coconutShowcaseImg = getProductImage('coconut-products');
+const spicesShowcaseImg = getProductImage('dried-red-chillies');
 ---
 
 <section
@@ -72,7 +72,7 @@ const spicesShowcaseImg = getCategoryImage('spices');
             <span class="hero-line block">From Indian Soil to Global Markets:</span>
           </span>
           <span class="block overflow-hidden pb-1.5 -mb-1.5">
-            <span class="hero-line block text-gold-300">Coconuts, Spices &amp; Agro Products</span>
+            <span class="hero-line block text-gold-300">Spices &amp; Agro Products</span>
           </span>
         </h1>
 
@@ -86,8 +86,8 @@ const spicesShowcaseImg = getCategoryImage('spices');
           data-hero-copy
           class="mt-6 max-w-xl text-base leading-relaxed text-ivory-100/85 sm:text-[17px]"
         >
-          Connecting quality Indian coconuts, spices, fresh produce, rice, pulses, and eggs with
-          international buyers.
+          Connecting quality Indian dried red chillies, turmeric, black pepper, cumin &amp;
+          coriander, tamarind, and coconut products with international buyers.
         </p>
 
         <div data-hero-actions class="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
@@ -144,28 +144,28 @@ const spicesShowcaseImg = getCategoryImage('spices');
             <div class="relative col-span-7 overflow-hidden rounded-lg border border-white/10 bg-navy-900">
               <Image
                 src={coconutShowcaseImg}
-                alt="Fresh and mature agricultural coconuts prepared for export trade"
+                alt="Split raw coconuts alongside desiccated coconut and coconut powder for export trade"
                 widths={[360, 640]}
                 sizes="(max-width: 1023px) 60vw, 320px"
                 format="webp"
                 quality={80}
                 loading="eager"
                 decoding="async"
-                class="aspect-[16/10] h-full w-full object-cover object-top"
+                class="aspect-[16/10] h-full w-full object-cover object-center"
               />
               <div
                 class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-navy-950/95 via-navy-950/60 to-transparent"
                 aria-hidden="true"
               />
               <span class="absolute bottom-2.5 left-2.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
-                Coconut &amp; Produce
+                Coconut Products
               </span>
             </div>
 
             <div class="relative col-span-5 overflow-hidden rounded-lg border border-white/10 bg-navy-900">
               <Image
                 src={spicesShowcaseImg}
-                alt="Assorted whole culinary spices for international B2B sourcing"
+                alt="Whole dried Indian red chillies and ground red chilli powder for international B2B sourcing"
                 widths={[280, 480]}
                 sizes="(max-width: 1023px) 40vw, 220px"
                 format="webp"
@@ -174,8 +174,12 @@ const spicesShowcaseImg = getCategoryImage('spices');
                 decoding="async"
                 class="aspect-[4/3] h-full w-full object-cover"
               />
+              <div
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy-950/95 via-navy-950/55 to-transparent"
+                aria-hidden="true"
+              />
               <span class="absolute bottom-2.5 left-2.5 rounded-sm bg-navy-950/88 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
-                10 Spices
+                Red Chillies
               </span>
             </div>
           </div>
@@ -188,10 +192,10 @@ const spicesShowcaseImg = getCategoryImage('spices');
             >
               <div>
                 <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400">
-                  Spices &amp; Coconut
+                  Spices
                 </p>
-                <p class="mt-1 text-sm font-semibold text-ivory-50">11 Supplied Items</p>
-                <p class="mt-0.5 text-[11px] text-ivory-100/70">Turmeric, Pepper, Cumin, Cardamom</p>
+                <p class="mt-1 text-sm font-semibold text-ivory-50">04 Core Spices</p>
+                <p class="mt-0.5 text-[11px] text-ivory-100/70">Red Chillies, Turmeric, Pepper, Cumin &amp; Coriander</p>
               </div>
               <ArrowUpRight
                 class="h-4 w-4 shrink-0 text-gold-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -200,15 +204,15 @@ const spicesShowcaseImg = getCategoryImage('spices');
             </a>
 
             <a
-              href="/products?category=rice-and-pulses"
+              href="/products?category=agro-products"
               class="group flex items-start justify-between gap-2 rounded-lg border border-white/12 bg-navy-900/65 p-3.5 transition-colors hover:border-gold-400/60 hover:bg-navy-800/80"
             >
               <div>
                 <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400">
-                  Rice &amp; Pulses
+                  Agro Products
                 </p>
-                <p class="mt-1 text-sm font-semibold text-ivory-50">07 Varieties</p>
-                <p class="mt-0.5 text-[11px] text-ivory-100/70">Basmati, Ponni, Sona Masoori, Chickpeas</p>
+                <p class="mt-1 text-sm font-semibold text-ivory-50">02 Product Lines</p>
+                <p class="mt-0.5 text-[11px] text-ivory-100/70">Tamarind Blocks &amp; Coconut Products</p>
               </div>
               <ArrowUpRight
                 class="h-4 w-4 shrink-0 text-gold-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
