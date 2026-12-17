@@ -17,6 +17,7 @@ interface TransitionBeforeSwapEvent extends Event {
   viewTransition?: {
     ready?: Promise<void>;
     finished?: Promise<void>;
+    skipTransition?: () => void;
   };
 }
 
@@ -108,6 +109,7 @@ function handleBeforeSwap(event: Event): void {
   const swapEvent = event as TransitionBeforeSwapEvent;
   swapEvent.viewTransition?.ready?.catch(() => {});
   swapEvent.viewTransition?.finished?.catch(() => {});
+  swapEvent.viewTransition?.skipTransition?.();
 
   // Stamp root classes onto both current and incoming <html> before swapRootAttributes runs,
   // preventing #seeu-preloader or hero FOUC from ever flashing during DOM replacement.

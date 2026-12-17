@@ -162,16 +162,15 @@ export function playDetailHeroEntrance(delay = 0): void {
 
       gsap.fromTo(
         '[data-detail-hero] > *',
-        { y: 16, autoAlpha: 0 },
+        { y: 8 },
         {
           y: 0,
-          autoAlpha: 1,
           delay,
-          duration: 0.5,
-          stagger: 0.07,
+          duration: 0.22,
+          stagger: 0.03,
           ease: MOTION_TOKENS.easeOut,
-          immediateRender: true,
-          clearProps: 'opacity,visibility,transform',
+          immediateRender: false,
+          clearProps: 'transform',
         },
       );
 

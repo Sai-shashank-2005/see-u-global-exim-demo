@@ -36,6 +36,10 @@ export default defineConfig({
   site: siteUrl,
   output: 'static',
   trailingSlash: 'ignore',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   integrations: [sitemap()],
   vite: {
     plugins: [resolvePnpmSharp(), tailwindcss()],

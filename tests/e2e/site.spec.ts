@@ -23,9 +23,23 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     const response = await page.goto('/', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
 
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(220);
     await page.screenshot({ path: path.join(screenshotDir, 'v2-preloader.png') });
-    await expect(page.locator('#seeu-preloader')).toBeHidden({ timeout: 4500 });
+    await expect(page.locator('#seeu-preloader')).toBeHidden({ timeout: 2200 });
+
+    // Home link highlighted immediately on / with visible underline bar
+    await expect(page.locator('#site-header a[data-nav-link="home"]')).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+    const homeUnderlineBox = await page
+      .locator('#site-header a[data-nav-link="home"] .nav-underline')
+      .boundingBox();
+    expect(homeUnderlineBox?.width).toBeGreaterThan(20);
+    await expect(page.locator('#site-header a[data-nav-link="about"]')).toHaveAttribute(
+      'data-active',
+      'false',
+    );
 
     // Hero visible and hero image loaded
     const heroImg = page.locator('#home img').first();
@@ -45,8 +59,8 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     for (const [id, file] of [
       ['trust-strip', 'v2-section-trust.png'],
       ['about', 'v2-section-about.png'],
-      ['products', 'v2-section-products.png'],
       ['values', 'v2-section-values.png'],
+      ['products', 'v2-section-products.png'],
       ['capabilities', 'v2-section-capabilities.png'],
       ['process', 'v2-section-process.png'],
       ['global-reach', 'v2-section-global-reach.png'],
@@ -55,7 +69,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
       await page.evaluate((sectionId) => {
         document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant', block: 'start' });
       }, id);
-      await page.waitForTimeout(750);
+      await page.waitForTimeout(550);
       await page.screenshot({ path: path.join(screenshotDir, file) });
     }
 
@@ -93,6 +107,22 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
 
     await expect(page.locator('[data-catalogue-card]')).toHaveCount(6);
     await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 6 of 6 products');
+
+    // First row of product cards must be clearly visible above the fold at 1440x900 without scrolling
+    const firstCardBox = await page.locator('[data-catalogue-card]').first().boundingBox();
+    expect(firstCardBox).not.toBeNull();
+    expect(firstCardBox!.y).toBeLessThan(500);
+    expect(firstCardBox!.y + firstCardBox!.height).toBeLessThanOrEqual(900);
+
+    // Products nav item highlighted on /products with visible underline bar
+    await expect(page.locator('#site-header a[data-nav-link="products"]')).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+    const productsUnderlineBox = await page
+      .locator('#site-header a[data-nav-link="products"] .nav-underline')
+      .boundingBox();
+    expect(productsUnderlineBox?.width).toBeGreaterThan(20);
     await page.screenshot({ path: path.join(screenshotDir, 'v2-products-catalogue.png') });
 
     // Scroll through catalogue so lazy images load, then verify all 6 product images rendered
@@ -273,14 +303,44 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await expect(page.locator('#values')).toContainText('The Pillars of Our Promise');
     await expect(page.locator('#values [data-reveal-value-card]')).toHaveCount(4);
 
-    // Dedicated Contact page navigation & form verification
+    // Values section must be placed directly under About Us and BEFORE Products while scrolling
+    const sectionOrderOk = await page.evaluate(() => {
+      const about = document.getElementById('about');
+      const values = document.getElementById('values');
+      const productsEl = document.getElementById('products');
+      if (!about || !values || !productsEl) return false;
+      const aboutY = about.getBoundingClientRect().top;
+      const valuesY = values.getBoundingClientRect().top;
+      const productsY = productsEl.getBoundingClientRect().top;
+      return aboutY < valuesY && valuesY < productsY;
+    });
+    expect(sectionOrderOk).toBe(true);
+
+    // Scroll to #values -> About Us header nav stays highlighted
+    await page.evaluate(() => {
+      document.getElementById('values')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    await page.waitForTimeout(150);
+    await expect(page.locator('#site-header a[data-nav-link="about"]')).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+
+    // Dedicated Contact page navigation: 2 cards (WhatsApp Contact + Direct Enquiry Mail) & active Contact header
     await page.locator('#site-header a[href="/contact"]').first().click();
     await expect(page).toHaveURL(/\/contact$/);
+    await expect(page.locator('#site-header a[data-nav-link="contact"]')).toHaveAttribute(
+      'data-active',
+      'true',
+    );
     await expect(page.locator('h1')).toContainText('Start a Conversation');
+    await expect(page.locator('aside[aria-label="WhatsApp and Direct Trade Contact"]')).toBeVisible();
+    await expect(page.locator('text=Send Direct Enquiry Mail')).toBeVisible();
     await expect(page.locator('#seeu-enquiry-form')).toBeVisible();
+    await page.screenshot({ path: path.join(screenshotDir, 'v2-contact-page.png') });
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
 
     // 6 products showcased on homepage with category filter
     await expect(page.locator('[data-division-card]')).toHaveCount(6);
@@ -427,10 +487,10 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     const preloader = page.locator('#seeu-preloader');
     await expect(preloader).toBeVisible();
 
-    await page.waitForTimeout(750);
+    await page.waitForTimeout(220);
     await expect(preloader).toBeVisible();
 
-    await expect(preloader).toBeHidden({ timeout: 4500 });
+    await expect(preloader).toBeHidden({ timeout: 2200 });
     await expect(preloader).toHaveCSS('pointer-events', 'none');
     await expect(page.locator('html')).toHaveClass(/seeu-skip-preloader/);
 
