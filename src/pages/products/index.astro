@@ -60,26 +60,20 @@ const catalogueSchema: Record<string, unknown> = {
   ogImage={heroTradeImage.src}
   schema={catalogueSchema}
 >
-  <section class="bg-hero-oceanic border-b border-white/10 py-4 text-ivory-50 lg:py-5">
+  <section class="bg-hero-oceanic border-b border-white/10 py-6 text-ivory-50 lg:py-8">
     <div class="container-editorial">
-      <nav aria-label="Breadcrumb" class="mb-1.5 flex items-center gap-2 font-mono text-[11px] text-ivory-100/70">
-        <a href="/" class="hover:text-gold-400">Home</a>
-        <span aria-hidden="true">/</span>
-        <span class="text-gold-400">Products</span>
-      </nav>
-
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-detail-hero>
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between" data-detail-hero>
         <div>
-          <h1 class="font-display text-[clamp(1.65rem,2.7vw,2.35rem)] font-semibold leading-[1.08] text-ivory-50">
+          <h1 class="font-display text-[clamp(2rem,3.2vw,2.95rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ivory-50">
             Spices &amp; Agro Products Catalogue
           </h1>
-          <p class="mt-1 max-w-2xl text-sm leading-relaxed text-ivory-100/85">
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ivory-100/85">
             Browse all {products.length} export products across {productCategories.length} categories. Select any item to view specifications or request a quote.
           </p>
         </div>
 
         <div class="shrink-0">
-          <PremiumButton href="/contact" variant="gold" size="sm" icon="arrow-right">
+          <PremiumButton href="/contact" variant="gold" size="md" icon="arrow-right">
             Send Custom Enquiry
           </PremiumButton>
         </div>
@@ -239,7 +233,7 @@ const catalogueSchema: Record<string, unknown> = {
                         {product.name}
                       </a>
                     </h2>
-                    <p class="mt-1.5 text-sm leading-relaxed text-slate-700">{product.summary}</p>
+                    <p class="mt-2 text-[15px] leading-relaxed text-slate-700">{product.summary}</p>
                   </div>
                 </div>
 
@@ -269,7 +263,7 @@ const catalogueSchema: Record<string, unknown> = {
 
       <!-- Product Representation Notice -->
       <div class="mt-8">
-        <div class="flex items-start gap-3 rounded-xl border border-navy-900/12 bg-white px-5 py-4 text-[13px] leading-relaxed text-slate-700">
+        <div class="flex items-start gap-3 rounded-xl border border-navy-900/12 bg-white px-5 py-4 text-sm leading-relaxed text-slate-700">
           <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
           <p>
             <strong class="font-semibold text-navy-900">Product Representation:</strong>{' '}

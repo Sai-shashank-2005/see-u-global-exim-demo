@@ -62,20 +62,32 @@ const rawIcegate = import.meta.env.PUBLIC_ICEGATE_AUTHORISED?.trim().toLowerCase
 const rawFssai = import.meta.env.PUBLIC_FSSAI_LICENSE?.trim() || '';
 const rawApeda = import.meta.env.PUBLIC_APEDA_RCMC?.trim() || '';
 
+const DEFAULT_CONTACT_EMAIL = 'seeuglobalexim@gmail.com';
+const DEFAULT_CONTACT_PHONE = '+91 99943 52535';
+const DEFAULT_WHATSAPP_NUMBER = '+91 99943 52535';
+const DEFAULT_OFFICE_ADDRESS = 'SEEU GLOBAL EXIM, Tiruchirappalli, Tamil Nadu, India';
+const DEFAULT_TRADE_DESK_HOURS = '9 AM - 6 PM IST (Mon-Fri)';
+
+const resolvedEmail = rawEmail || DEFAULT_CONTACT_EMAIL;
+const resolvedPhone = rawPhone || DEFAULT_CONTACT_PHONE;
+const resolvedWhatsapp = rawWhatsapp || DEFAULT_WHATSAPP_NUMBER;
+const resolvedAddress = rawAddress || DEFAULT_OFFICE_ADDRESS;
+const resolvedHours = rawHours || DEFAULT_TRADE_DESK_HOURS;
+
 export const siteConfig: SiteConfig = {
   brandName: 'SEEU Global Exim',
   legalName: 'SEEU Global Exim',
   tagline: 'Indian Agricultural & Food Exporter — Direct Global Supply',
   siteUrl: rawSiteUrl || 'https://seeuglobalexim.com',
   siteUrlVerified: Boolean(rawSiteUrl),
-  tradeDeskHours: rawHours || null,
+  tradeDeskHours: resolvedHours,
   tradeDeskHoursVerified: Boolean(rawHours),
   contact: {
-    email: rawEmail || null,
+    email: resolvedEmail,
     emailVerified: Boolean(rawEmail),
-    phone: rawPhone || null,
-    whatsappNumber: rawWhatsapp || null,
-    officeAddress: rawAddress || null,
+    phone: resolvedPhone,
+    whatsappNumber: resolvedWhatsapp,
+    officeAddress: resolvedAddress,
     officeAddressVerified: Boolean(rawAddress),
   },
   registrations: {
@@ -106,7 +118,7 @@ export const siteConfig: SiteConfig = {
     { label: 'LinkedIn', href: rawLinkedin || null },
     {
       label: 'WhatsApp Trade Desk',
-      href: rawWhatsapp ? `https://wa.me/${rawWhatsapp.replace(/[^\d]/g, '')}` : null,
+      href: `https://wa.me/${resolvedWhatsapp.replace(/[^\d]/g, '')}`,
     },
   ],
 };

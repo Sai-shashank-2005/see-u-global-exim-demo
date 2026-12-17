@@ -8,7 +8,7 @@ const FONTS_TIMEOUT_MS = 250;
 let activeRunId = 0;
 let preloaderTl: gsap.core.Timeline | null = null;
 let failsafeTimer: number | null = null;
-const progress = new ProgressController('[data-preloader-percent]');
+const progress = new ProgressController('[data-preloader-percent]', '[data-preloader-bar-fill]');
 
 function markSessionSeen(): void {
   document.documentElement.classList.add('seeu-skip-preloader', 'seeu-preloader-ready');
@@ -29,14 +29,14 @@ function clearPreloaderTimers(): void {
 function markPreloaderComplete(preloader: HTMLElement): void {
   progress.destroy();
   const logo = preloader.querySelector<HTMLElement>('[data-preloader-logo]');
-  const percent = preloader.querySelector<HTMLElement>('[data-preloader-percent]');
+  const progressWrap = preloader.querySelector<HTMLElement>('[data-preloader-progress]');
   if (logo) {
     gsap.killTweensOf(logo);
     gsap.set(logo, { clearProps: 'transform,opacity,visibility,clipPath' });
   }
-  if (percent) {
-    gsap.killTweensOf(percent);
-    gsap.set(percent, { clearProps: 'transform,opacity,visibility' });
+  if (progressWrap) {
+    gsap.killTweensOf(progressWrap);
+    gsap.set(progressWrap, { clearProps: 'transform,opacity,visibility' });
   }
   gsap.killTweensOf(preloader);
   preloader.style.pointerEvents = 'none';
@@ -115,7 +115,7 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
   }
 
   const logo = preloader.querySelector<HTMLElement>('[data-preloader-logo]');
-  const percent = preloader.querySelector<HTMLElement>('[data-preloader-percent]');
+  const progressWrap = preloader.querySelector<HTMLElement>('[data-preloader-progress]');
 
   const refreshIfNeeded = () => {
     if (ScrollTrigger.getAll().length > 0) {
@@ -145,8 +145,8 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
       transformOrigin: 'center center',
     });
   }
-  if (percent) {
-    gsap.set(percent, { autoAlpha: 0, y: 6 });
+  if (progressWrap) {
+    gsap.set(progressWrap, { autoAlpha: 0, y: 6 });
   }
   document.documentElement.classList.add('seeu-preloader-ready');
 
@@ -186,9 +186,9 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
         );
     }
 
-    if (percent) {
+    if (progressWrap) {
       entranceTl.to(
-        percent,
+        progressWrap,
         {
           autoAlpha: 1,
           y: 0,
@@ -241,9 +241,9 @@ export function runInitialPreloader(onHeroStart: (delaySeconds: number) => void)
         0.06,
       );
     }
-    if (percent) {
+    if (progressWrap) {
       exitTl.to(
-        percent,
+        progressWrap,
         {
           autoAlpha: 0,
           y: -6,

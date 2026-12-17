@@ -73,7 +73,7 @@ const initialStage = processStages[0]!;
                       <h3 class="font-display text-lg font-semibold leading-snug text-navy-900 sm:text-xl">
                         {stage.title}
                       </h3>
-                      <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-teal-800">
+                      <p class="mt-0.5 font-mono text-xs uppercase tracking-[0.12em] text-teal-800">
                         {stage.output}
                       </p>
                     </div>
@@ -104,12 +104,12 @@ const initialStage = processStages[0]!;
           />
 
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-5">
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-400">
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-400">
               Stage Checkpoint · <span data-process-active-step>{initialStage.step}</span> / 06
             </p>
             <span
               data-process-active-output
-              class="inline-flex items-center rounded-full border border-gold-400/40 bg-navy-950/75 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-gold-300"
+              class="inline-flex items-center rounded-full border border-gold-400/40 bg-navy-950/75 px-3.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-gold-300"
             >
               Deliverable: {initialStage.output}
             </span>
@@ -139,21 +139,21 @@ const initialStage = processStages[0]!;
             <!-- Structured Buyer Input vs Trade Desk Action Split -->
             <div class="mt-8 grid gap-4 sm:grid-cols-2">
               <div class="rounded-xl border border-white/12 bg-navy-950/60 p-5">
-                <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-400">
+                <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-gold-400">
                   <ClipboardCheck class="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Buyer Input</span>
                 </div>
-                <p data-process-buyer-input-text class="mt-2.5 text-sm leading-relaxed text-ivory-100/85">
+                <p data-process-buyer-input-text class="mt-2.5 text-[15px] leading-relaxed text-ivory-100/85">
                   {initialStage.buyerInput}
                 </p>
               </div>
 
               <div class="rounded-xl border border-teal-600/35 bg-teal-900/45 p-5">
-                <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-300">
+                <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-gold-300">
                   <FileText class="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Trade Desk Action</span>
                 </div>
-                <p data-process-desk-action-text class="mt-2.5 text-sm leading-relaxed text-ivory-100/90">
+                <p data-process-desk-action-text class="mt-2.5 text-[15px] leading-relaxed text-ivory-100/90">
                   {initialStage.tradeDeskAction}
                 </p>
               </div>
