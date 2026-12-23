@@ -1,14 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import ArrowDown from '@lucide/astro/icons/arrow-down';
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import MessageSquare from '@lucide/astro/icons/message-square';
-import Globe from '@lucide/astro/icons/globe';
 import ShieldCheck from '@lucide/astro/icons/shield-check';
+import FileText from '@lucide/astro/icons/file-text';
+import Award from '@lucide/astro/icons/award';
+import BadgeCheck from '@lucide/astro/icons/badge-check';
 import PremiumButton from './ui/PremiumButton.astro';
 import { siteConfig } from '@/config/site';
-import { productCategories, products } from '@/data/products';
-import { getProductImage, heroTradeImage } from '@/lib/productImages';
+import { exportCredentials } from '@/data/trust';
+import { heroTradeImage } from '@/lib/productImages';
 
 const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
 const whatsappHref = cleanWhatsapp
@@ -17,13 +18,17 @@ const whatsappHref = cleanWhatsapp
     )}`
   : null;
 
-const coconutShowcaseImg = getProductImage('coconut-products');
-const spicesShowcaseImg = getProductImage('dried-red-chillies');
+const credIconMap = {
+  'shield-check': ShieldCheck,
+  'file-text': FileText,
+  award: Award,
+  'badge-check': BadgeCheck,
+} as const;
 ---
 
 <section
   id="home"
-  class="bg-hero-oceanic relative flex min-h-[min(92vh,860px)] items-center overflow-hidden text-ivory-50"
+  class="bg-hero-oceanic relative flex min-h-[calc(100svh-6.75rem)] items-center overflow-hidden text-ivory-50 lg:min-h-[calc(100svh-7.125rem)]"
 >
   <!-- Blended maritime horizon & subtle directional editorial depth -->
   <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" data-hero-media>
@@ -130,147 +135,55 @@ const spicesShowcaseImg = getProductImage('dried-red-chillies');
             )
           }
         </div>
-
-        <!-- Subtle verified scope summary row -->
-        <div
-          data-hero-copy
-          class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2.5 border-t border-white/15 pt-5 text-sm text-ivory-100/90"
-        >
-          <span class="inline-flex items-center gap-2">
-            <ShieldCheck class="h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
-            <span>{String(productCategories.length).padStart(2, '0')} Export Categories · {products.length} Items</span>
-          </span>
-          <span class="inline-flex items-center gap-2">
-            <Globe class="h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
-            <span>Buyer-Nominated Destination Ports</span>
-          </span>
-        </div>
       </div>
 
-      <!-- Right Column: Curated Agricultural Trade Visual & Commodity Cards -->
+      <!-- Right Column: Floating White Credential Ribbons Matching the Maritime Hero -->
       <div class="lg:col-span-5" data-hero-panel>
-        <div class="relative rounded-2xl border border-white/15 bg-navy-950/75 p-4 shadow-[0_32px_80px_-28px_rgba(0,12,28,0.85)] backdrop-blur-md sm:p-5">
-          <div class="mb-3.5 flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-gold-400 sm:text-[11px] sm:tracking-[0.16em]">
-              India Origin · Export Desk
-            </span>
-            <span class="shrink-0 whitespace-nowrap rounded-full border border-gold-400/30 bg-gold-500/12 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
-              0{products.length} Core Items
-            </span>
-          </div>
-
-          <!-- Primary Agricultural Trade Imagery Pair -->
-          <div class="grid grid-cols-2 gap-3">
-            <div class="relative overflow-hidden rounded-xl border border-white/12 bg-navy-900">
-              <Image
-                src={coconutShowcaseImg}
-                alt="Split raw coconuts alongside desiccated coconut and coconut powder for export trade"
-                widths={[400, 640]}
-                sizes="(max-width: 1023px) 46vw, 250px"
-                format="webp"
-                quality={78}
-                loading="eager"
-                decoding="async"
-                class="aspect-[4/3] w-full object-cover object-center"
-              />
-              <div
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy-950/95 via-navy-950/60 to-transparent"
-                aria-hidden="true"
-              />
-              <span class="absolute bottom-2.5 left-2.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
-                Coconut Products
-              </span>
-            </div>
-
-            <div class="relative overflow-hidden rounded-xl border border-white/12 bg-navy-900">
-              <Image
-                src={spicesShowcaseImg}
-                alt="Whole dried Indian red chillies and ground red chilli powder for international B2B sourcing"
-                widths={[400, 640]}
-                sizes="(max-width: 1023px) 46vw, 250px"
-                format="webp"
-                quality={78}
-                loading="eager"
-                decoding="async"
-                class="aspect-[4/3] w-full object-cover object-center"
-              />
-              <div
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy-950/95 via-navy-950/60 to-transparent"
-                aria-hidden="true"
-              />
-              <span class="absolute bottom-2.5 left-2.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-300">
-                Red Chillies
-              </span>
-            </div>
-          </div>
-
-          <!-- Subtle Verified Commodity Highlight Cards -->
-          <div class="mt-3.5 grid gap-2.5 sm:grid-cols-2">
-            <a
-              href="/products?category=spices"
-              class="group flex items-start justify-between gap-2 rounded-xl border border-white/12 bg-teal-900/55 p-3.5 transition-colors hover:border-gold-400/60 hover:bg-teal-800/75"
+        <section aria-labelledby="hero-credentials-heading" class="w-full max-w-md lg:ml-auto">
+          <div class="mb-3.5 rounded-lg border border-white/15 bg-navy-950/82 px-5 py-3.5 shadow-[0_18px_38px_-18px_rgba(0,12,28,0.62)] backdrop-blur-md">
+            <h2
+              id="hero-credentials-heading"
+              class="font-display text-[clamp(1.6rem,2vw,1.9rem)] font-semibold leading-[1.12] tracking-[-0.015em] text-ivory-50"
             >
-              <div>
-                <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-gold-400">
-                  Spices
-                </p>
-                <p class="mt-1 text-sm font-semibold text-ivory-50">04 Core Spices</p>
-                <p class="mt-1 text-[13px] leading-snug text-ivory-100/80">
-                  Red Chillies, Turmeric, Pepper, Cumin &amp; Coriander
-                </p>
-              </div>
-              <ArrowUpRight
-                class="h-4 w-4 shrink-0 text-gold-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </a>
-
-            <a
-              href="/products?category=agro-products"
-              class="group flex items-start justify-between gap-2 rounded-xl border border-white/12 bg-navy-900/65 p-3.5 transition-colors hover:border-gold-400/60 hover:bg-navy-800/80"
-            >
-              <div>
-                <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-gold-400">
-                  Agro Products
-                </p>
-                <p class="mt-1 text-sm font-semibold text-ivory-50">02 Product Lines</p>
-                <p class="mt-1 text-[13px] leading-snug text-ivory-100/80">
-                  Tamarind Blocks &amp; Coconut Products
-                </p>
-              </div>
-              <ArrowUpRight
-                class="h-4 w-4 shrink-0 text-gold-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </a>
+              Licenses &amp; Certifications
+            </h2>
           </div>
 
-          <!-- Verified Scope Footer inside Panel -->
-          <div class="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-gold-500/25 bg-navy-950/90 px-4 py-3">
-            <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-gold-400">
-                Specs &amp; Packing
-              </p>
-              <p class="mt-0.5 text-sm font-medium text-ivory-100/90">
-                Confirmed Upon Buyer Enquiry
-              </p>
-            </div>
-            <a
-              href="/products"
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-gold-400/45 bg-gold-500/15 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-300 transition-colors hover:bg-gold-500 hover:text-navy-950"
-            >
-              <span>All {products.length} Items</span>
-              <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
+          <ul class="space-y-3">
+            {
+              exportCredentials.map((cred) => {
+                const Icon = credIconMap[cred.icon];
+                return (
+                  <li class="flex items-center gap-4 rounded-lg border border-white/70 bg-white/95 px-4 py-3.5 shadow-[0_18px_38px_-18px_rgba(0,12,28,0.58)] backdrop-blur-sm sm:px-5">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-navy-900 text-gold-300">
+                      <Icon class="h-[18px] w-[18px]" aria-hidden="true" />
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-navy-900">
+                        {cred.title}
+                      </h3>
+                      <p class="mt-0.5 text-[13px] leading-snug text-slate-500">
+                        {cred.subtitle}
+                      </p>
+                      {cred.licenseNumber && (
+                        <p class="mt-1 font-mono text-[11px] font-medium text-teal-800 tabular-nums">
+                          {cred.licenseNumber}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </section>
       </div>
     </div>
   </div>
 
   <a
-    href="#trust-strip"
-    aria-label="Scroll to export credentials and trade commitments"
+    href="#about"
+    aria-label="Scroll to About Us"
     class="group absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-100/80 transition-colors hover:text-gold-400 md:inline-flex"
   >
     <span>Scroll</span>

@@ -87,7 +87,7 @@ export const exportCredentials: ReadonlyArray<ExportCredential> = [
     note: 'Food safety and handling compliance for agricultural and food exports.',
     licenseNumber: regs.fssaiLicense ? `FSSAI: ${regs.fssaiLicense}` : null,
     tone: 'gold',
-    icon: 'shield-check',
+    icon: 'award',
   },
   {
     id: 'apeda-registered',

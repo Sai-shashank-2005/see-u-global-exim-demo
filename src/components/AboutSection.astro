@@ -1,98 +1,118 @@
 ---
-import Check from '@lucide/astro/icons/check';
+import MessageSquare from '@lucide/astro/icons/message-square';
+import Sprout from '@lucide/astro/icons/sprout';
+import FileCheck2 from '@lucide/astro/icons/file-check-2';
+import Ship from '@lucide/astro/icons/ship';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import ImageReveal from './ui/ImageReveal.astro';
 import SectionHeading from './ui/SectionHeading.astro';
-import { aboutTradeImage, aboutSecondaryImage } from '@/lib/productImages';
+
+const pillars = [
+  {
+    title: 'Direct Communication',
+    detail: 'Transparent dialogue straight with our export desk and zero middlemen.',
+    icon: MessageSquare,
+  },
+  {
+    title: 'Focused Sourcing',
+    detail: 'Quality-focused supply across 6 core Indian spice and agro products.',
+    icon: Sprout,
+  },
+  {
+    title: 'Clear Specifications',
+    detail: 'Product variety, grade, and pack weights confirmed in writing before order.',
+    icon: FileCheck2,
+  },
+  {
+    title: 'Port Coordination',
+    detail: 'Customer-oriented handling and export paperwork aligned to your port.',
+    icon: Ship,
+  },
+] as const;
 ---
 
-<section id="about" class="section-pad scroll-mt-24 bg-ivory-50">
+<section id="about" class="section-pad scroll-mt-24 border-b border-navy-900/10 bg-ivory-50">
   <div class="container-editorial">
-    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-5" data-reveal-about-text>
-        <SectionHeading
-          eyebrow="About Us"
-          title="A Focused Exporter You Can Talk To Directly"
-        />
+    <div data-reveal-about-text>
+      <SectionHeading
+        eyebrow="About Us"
+        title="A Focused Exporter You Can Talk To Directly"
+        description="We export Indian agricultural and food products directly to global buyers. You work straight with our team from first enquiry to final dispatch."
+        layout="split"
+      />
+    </div>
 
-        <p class="mt-5 text-base leading-relaxed text-slate-700">
-          We export Indian agricultural and food products directly to global buyers. You work
-          straight with our team from first enquiry to final dispatch.
-        </p>
+    <div class="mt-10 grid items-stretch gap-6 lg:mt-12 lg:grid-cols-12 lg:gap-7">
+      <!-- Left: Midnight Navy Principle Monolith -->
+      <div
+        data-reveal-about-card
+        class="flex flex-col justify-between rounded-2xl border border-gold-500/25 bg-navy-950 p-7 text-ivory-50 shadow-[0_26px_60px_-28px_rgba(0,21,46,0.45)] sm:p-9 lg:col-span-5"
+      >
+        <div>
+          <p class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-gold-400">
+            Clear Agreement First
+          </p>
+          <p class="font-display mt-4 text-[clamp(1.65rem,2.4vw,2.15rem)] font-medium leading-[1.24] text-ivory-50">
+            Every product variety, pack weight, and export document is confirmed in writing before
+            shipping.
+          </p>
+          <p class="mt-4 text-[15px] leading-relaxed text-ivory-100/75">
+            No vague timelines or hand-offs — every step stays transparent from your initial
+            product enquiry through final port handover.
+          </p>
+        </div>
 
-        <ul class="mt-6 space-y-3 border-t border-navy-900/10 pt-6 text-[15px] text-navy-900">
-          <li class="flex items-start gap-3">
-            <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
-            <span>Transparent communication with zero middlemen</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
-            <span>Quality-focused sourcing across 6 core spice &amp; agro products</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
-            <span>Clear specifications confirmed before order</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
-            <span>Customer-oriented coordination to your port</span>
-          </li>
-        </ul>
-
-        <div class="mt-8 flex flex-wrap items-center gap-6">
+        <div class="mt-8 flex flex-wrap items-center gap-6 border-t border-white/12 pt-6">
           <a
             href="/contact"
-            class="link-editorial text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:text-teal-700"
+            class="link-editorial text-xs font-semibold uppercase tracking-[0.16em] text-gold-300 transition-colors hover:text-gold-400"
           >
             <span>Talk to Our Team</span>
             <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
           </a>
           <a
             href="/#process"
-            class="py-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-gold-600 transition-colors hover:text-navy-900"
+            class="py-1 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ivory-100/80 transition-colors hover:text-ivory-50"
           >
-            See How It Works &rarr;
+            How It Works &rarr;
           </a>
         </div>
       </div>
 
-      <div class="relative lg:col-span-7">
-        <div class="grid gap-5 sm:grid-cols-12 sm:items-end">
-          <div class="sm:col-span-8">
-            <ImageReveal
-              src={aboutTradeImage}
-              alt="Bulk sacks of spices, dried fruits, and agricultural commodities at Khari Baoli wholesale market"
-              widths={[480, 768, 1152]}
-              sizes="(max-width: 1023px) 100vw, 560px"
-              imgClass="aspect-[4/3] w-full object-cover"
-              class="rounded-xl border border-navy-900/10 shadow-[0_24px_60px_-24px_rgba(0,21,46,0.28)]"
-            />
-          </div>
+      <!-- Right: Single Elevated White Panel with Hairline 2×2 Grid -->
+      <div class="overflow-hidden rounded-2xl border border-navy-900/12 bg-white shadow-[0_18px_48px_-30px_rgba(0,21,46,0.2)] lg:col-span-7">
+        <ul class="grid h-full grid-cols-1 sm:grid-cols-2">
+          {
+            pillars.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              const borderClasses = [
+                idx < pillars.length - 1 ? 'border-b border-navy-900/10' : '',
+                idx < 2 ? 'sm:border-b' : 'sm:border-b-0',
+                idx % 2 === 0 ? 'sm:border-r sm:border-navy-900/10' : 'sm:border-r-0',
+              ];
 
-          <div class="hidden sm:col-span-4 sm:block" data-reveal-about-secondary>
-            <ImageReveal
-              src={aboutSecondaryImage}
-              alt="Assorted whole and ground culinary spices presented for agricultural inspection"
-              widths={[360, 560]}
-              sizes="(max-width: 639px) 0px, (max-width: 1023px) 33vw, 280px"
-              imgClass="aspect-[4/5] w-full object-cover"
-              class="rounded-xl border border-navy-900/10 shadow-lg"
-            />
-          </div>
-        </div>
-
-        <div
-          data-reveal-about-card
-          class="relative z-10 mt-5 rounded-xl border border-gold-500/30 bg-navy-950 p-6 text-ivory-50 shadow-xl lg:-mt-14 lg:ml-8 lg:max-w-lg"
-        >
-          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">
-            Clear Agreement First
-          </p>
-          <p class="mt-2 font-display text-xl font-medium leading-snug text-ivory-50">
-            Every product variety, pack weight, and export document is confirmed in writing before
-            shipping.
-          </p>
-        </div>
+              return (
+                <li
+                  class:list={[
+                    'flex flex-col justify-between p-7 sm:p-8',
+                    ...borderClasses,
+                  ]}
+                >
+                  <div>
+                    <div class="flex h-11 w-11 items-center justify-center rounded-lg border border-gold-500/30 bg-ivory-100 text-navy-900">
+                      <Icon class="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 class="font-display mt-5 text-[1.45rem] font-semibold leading-snug text-navy-900">
+                      {pillar.title}
+                    </h3>
+                    <p class="mt-2 text-[15px] leading-relaxed text-slate-500">
+                      {pillar.detail}
+                    </p>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
       </div>
     </div>
   </div>
