@@ -15,14 +15,6 @@ const whatsappHref = cleanWhatsapp
       'Hello SEEU Global Exim, I would like to discuss a spices and agro export enquiry.',
     )}`
   : null;
-
-const contactSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'ContactPage',
-  name: 'Contact SEEU Global Exim',
-  description: 'Connect directly with SEEU Global Exim via WhatsApp or Direct Enquiry Mail.',
-  url: new URL('/contact', siteConfig.siteUrl).toString(),
-};
 ---
 
 <BaseLayout
@@ -31,7 +23,6 @@ const contactSchema: Record<string, unknown> = {
   canonicalPath="/contact"
   transparentHeader={false}
   ogImage={heroTradeImage.src}
-  schema={contactSchema}
 >
   <section class="bg-ivory-50 py-10 lg:py-14">
     <div class="container-editorial">
@@ -48,10 +39,10 @@ const contactSchema: Record<string, unknown> = {
       </div>
 
       <!-- Minimal 2-Column Layout: Left Stacked Cards (WhatsApp + Contact Info), Right Enquiry Form -->
-      <div class="grid items-start gap-7 lg:grid-cols-12 lg:gap-8">
+      <div class="grid items-stretch gap-7 lg:grid-cols-12 lg:gap-8">
         <aside
           aria-label="WhatsApp and Direct Trade Contact"
-          class="space-y-5 lg:col-span-5"
+          class="flex flex-col gap-5 lg:col-span-5"
         >
           <!-- Top Card: Chat Directly on WhatsApp (soft ivory card matching reference) -->
           <div class="rounded-2xl border border-gold-500/25 bg-ivory-100 px-6 py-8 text-center sm:px-8">
@@ -109,7 +100,7 @@ const contactSchema: Record<string, unknown> = {
           </div>
 
           <!-- Bottom Card: Minimal Contact Us Card (clean white card matching reference) -->
-          <div class="rounded-2xl border border-navy-900/12 bg-white p-6 shadow-[0_18px_42px_-28px_rgba(0,21,46,0.16)] sm:p-8">
+          <div class="flex flex-1 flex-col justify-center rounded-2xl border border-navy-900/12 bg-white p-6 shadow-[0_18px_42px_-28px_rgba(0,21,46,0.16)] sm:p-8">
             <h2 class="font-display text-[1.65rem] font-semibold leading-tight text-navy-900">
               Contact Us
             </h2>

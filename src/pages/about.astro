@@ -2,18 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AboutSection from '@/components/AboutSection.astro';
 import PremiumButton from '@/components/ui/PremiumButton.astro';
-import { siteConfig } from '@/config/site';
 import { heroTradeImage } from '@/lib/productImages';
 import { products } from '@/data/products';
-
-const aboutSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'AboutPage',
-  name: 'About Us | SEEU Global Exim',
-  description:
-    'Learn about SEEU Global Exim, our direct Indian agricultural and spice sourcing approach, and our core export commitments.',
-  url: new URL('/about', siteConfig.siteUrl).toString(),
-};
 ---
 
 <BaseLayout
@@ -22,7 +12,6 @@ const aboutSchema: Record<string, unknown> = {
   canonicalPath="/about"
   transparentHeader={false}
   ogImage={heroTradeImage.src}
-  schema={aboutSchema}
 >
   <section class="bg-hero-oceanic border-b border-white/10 py-10 text-ivory-50 lg:py-14">
     <div class="container-editorial">

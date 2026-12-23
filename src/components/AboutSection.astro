@@ -9,26 +9,27 @@ import { companyValues } from '@/data/values';
 const valueIcons = [ShieldCheck, Eye, Globe, Handshake] as const;
 ---
 
-<section id="about" class="scroll-mt-24 border-b border-navy-900/10 bg-ivory-50 py-14 lg:py-16">
+<section id="about" class="scroll-mt-24 border-b border-navy-900/10 bg-ivory-50 py-16 lg:py-20">
   <div class="container-editorial">
     <div
       data-reveal-about-text
-      class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
+      class="grid gap-5 border-b border-navy-900/10 pb-8 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-10"
     >
-      <div>
+      <div class="lg:col-span-7">
         <p class="eyebrow-rule text-gold-600">About Us</p>
-        <h2 class="font-display mt-2.5 text-[clamp(2rem,3.3vw,3rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900">
+        <h2 class="font-display mt-3 text-[clamp(2.15rem,3.6vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.02em] text-navy-900">
           A Focused Exporter You Can Talk To Directly
         </h2>
       </div>
-      <div class="max-w-md lg:pb-1">
-        <p class="text-[15px] leading-relaxed text-slate-500">
+
+      <div class="lg:col-span-5 lg:pb-1">
+        <p class="text-base leading-relaxed text-slate-500">
           We export Indian agricultural and food products directly to global buyers. You work
           straight with our team from first enquiry to final dispatch.
         </p>
         <a
           href="/contact"
-          class="link-editorial mt-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:text-teal-700"
+          class="link-editorial mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:text-teal-700"
         >
           <span>Talk to Our Team</span>
           <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
@@ -43,7 +44,7 @@ const valueIcons = [ShieldCheck, Eye, Globe, Handshake] as const;
           return (
             <li
               data-reveal-value-card
-              class="group relative flex min-h-[164px] flex-col justify-between overflow-hidden rounded-2xl border border-navy-950 bg-navy-950 p-7 transition-[transform,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-gold-500/75 hover:bg-white hover:shadow-[0_26px_54px_-22px_rgba(0,21,46,0.3)] lg:min-h-[180px] lg:p-8"
+              class="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-navy-950 bg-navy-950 p-7 transition-[transform,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-gold-500/75 hover:bg-white hover:shadow-[0_26px_54px_-22px_rgba(0,21,46,0.3)] lg:min-h-[225px] lg:p-8"
             >
               <span
                 class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gold-500 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
@@ -51,15 +52,15 @@ const valueIcons = [ShieldCheck, Eye, Globe, Handshake] as const;
               />
 
               <Icon
-                class="pointer-events-none absolute -right-5 -bottom-5 h-28 w-28 text-white/[0.045] transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:text-navy-900/[0.055]"
+                class="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 text-white/[0.045] transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:text-navy-900/[0.055]"
                 aria-hidden="true"
               />
 
-              <div class="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border border-gold-400/25 bg-navy-900 text-gold-300 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-navy-900 group-hover:bg-navy-900 group-hover:text-gold-300">
-                <Icon class="h-5 w-5" aria-hidden="true" />
+              <div class="relative z-10 flex h-13 w-13 items-center justify-center rounded-xl border border-gold-400/25 bg-navy-900 text-gold-300 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-navy-900 group-hover:bg-navy-900 group-hover:text-gold-300">
+                <Icon class="h-5.5 w-5.5" aria-hidden="true" />
               </div>
 
-              <h3 class="font-display relative z-10 mt-8 text-[1.65rem] font-semibold leading-[1.12] text-ivory-50 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-navy-900 lg:text-[1.8rem]">
+              <h3 class="font-display relative z-10 mt-10 text-[1.75rem] font-semibold leading-[1.12] text-ivory-50 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-navy-900 lg:text-[1.95rem]">
                 {val.title}
               </h3>
             </li>

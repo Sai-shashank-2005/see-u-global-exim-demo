@@ -9,47 +9,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import PremiumButton from '@/components/ui/PremiumButton.astro';
 import { productCategories, products } from '@/data/products';
 import { getProductImage, heroTradeImage } from '@/lib/productImages';
-import { siteConfig } from '@/config/site';
-
-const catalogueSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'CollectionPage',
-      name: 'Spices & Agro Products Catalogue | SEEU Global Exim',
-      description:
-        '6-product Indian spices and agro export catalogue covering Dried Red Chillies, Turmeric, Black Pepper, Cumin & Coriander, Tamarind, and Coconut Products.',
-      url: new URL('/products', siteConfig.siteUrl).toString(),
-      mainEntity: {
-        '@type': 'ItemList',
-        numberOfItems: products.length,
-        itemListElement: products.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: product.name,
-          url: new URL(`/products/${product.slug}`, siteConfig.siteUrl).toString(),
-        })),
-      },
-    },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: new URL('/', siteConfig.siteUrl).toString(),
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Products',
-          item: new URL('/products', siteConfig.siteUrl).toString(),
-        },
-      ],
-    },
-  ],
-};
 ---
 
 <BaseLayout
@@ -58,7 +17,6 @@ const catalogueSchema: Record<string, unknown> = {
   canonicalPath="/products"
   transparentHeader={false}
   ogImage={heroTradeImage.src}
-  schema={catalogueSchema}
 >
   <section class="bg-hero-oceanic border-b border-white/10 py-6 text-ivory-50 lg:py-8">
     <div class="container-editorial">
