@@ -97,7 +97,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     expect(errors).toEqual([]);
   });
 
-  test('/products directory covers all 2 categories, 6 items, search, URL sync, and images', async ({
+  test('/products directory covers all 2 categories, 5 items, search, URL sync, and images', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -111,8 +111,8 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     const res = await page.goto('/products', { waitUntil: 'networkidle' });
     expect(res?.status()).toBe(200);
 
-    await expect(page.locator('[data-catalogue-card]')).toHaveCount(6);
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 6 of 6 products');
+    await expect(page.locator('[data-catalogue-card]')).toHaveCount(5);
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 5 of 5 products');
 
     // First row of product cards must be clearly visible above the fold at 1440x900 without scrolling
     const firstCardBox = await page.locator('[data-catalogue-card]').first().boundingBox();
@@ -131,7 +131,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     expect(productsUnderlineBox?.width).toBeGreaterThan(20);
     await page.screenshot({ path: path.join(screenshotDir, 'v2-products-catalogue.png') });
 
-    // Scroll through catalogue so lazy images load, then verify all 6 product images rendered
+    // Scroll through catalogue so lazy images load, then verify all 5 product images rendered
     await page.evaluate(async () => {
       const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-catalogue-card]'));
       for (const card of cards) {
@@ -152,7 +152,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
       await page.locator(`[data-catalogue-category="${cat.slug}"]`).click();
       await expect(page).toHaveURL(new RegExp(`category=${cat.slug}`));
       await expect(page.locator('[data-catalogue-count]')).toContainText(
-        `Showing ${cat.productCount} of 6`,
+        `Showing ${cat.productCount} of 5`,
       );
       const visibleCards = await page.evaluate(
         () =>
@@ -166,25 +166,25 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     // Reset back to All
     await page.locator('[data-catalogue-category="all"]').click();
     await expect(page).toHaveURL(/\/products$/);
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 6 of 6');
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 5 of 5');
 
     // Keyword search across botanical note and product name
     const searchInput = page.locator('[data-catalogue-search]');
-    await searchInput.fill('Tamarind');
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 1 of 6');
-    await expect(page.locator('a[href="/products/tamarind"]').first()).toBeVisible();
+    await searchInput.fill('Coconut');
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 1 of 5');
+    await expect(page.locator('a[href="/products/coconut-products"]').first()).toBeVisible();
 
     await searchInput.fill('Curcuma longa');
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 1 of 6');
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 1 of 5');
     await expect(page.locator('a[href="/products/turmeric"]').first()).toBeVisible();
 
     // Empty search state and reset button
     await searchInput.fill('nonexistent-commodity-xyz');
     await expect(page.locator('[data-catalogue-empty]')).toBeVisible();
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 0 of 6');
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 0 of 5');
     await page.locator('[data-catalogue-reset]').click();
     await expect(page.locator('[data-catalogue-empty]')).toBeHidden();
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 6 of 6');
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 5 of 5');
 
     // Direct URL entry with ?category= query parameter
     await page.goto('/products?category=spices', { waitUntil: 'networkidle' });
@@ -192,12 +192,12 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
       'aria-selected',
       'true',
     );
-    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 4 of 6');
+    await expect(page.locator('[data-catalogue-count]')).toContainText('Showing 4 of 5');
 
     expect(errors).toEqual([]);
   });
 
-  test('all 6 product detail routes return 200, load imagery, and link to prefilled RFQ', async ({
+  test('all 5 product detail routes return 200, load imagery, and link to prefilled RFQ', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -360,8 +360,8 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await expect(page).toHaveURL(/\/$/);
     await page.waitForTimeout(250);
 
-    // 6 products showcased on homepage with category filter
-    await expect(page.locator('[data-division-card]')).toHaveCount(6);
+    // 5 products showcased on homepage with category filter
+    await expect(page.locator('[data-division-card]')).toHaveCount(5);
     await page.locator('[data-division-filter="spices"]').click();
     await expect(page.locator('[data-division-card="spices"]')).toHaveCount(4);
     await expect(page.locator('[data-division-card="spices"]').first()).toBeVisible();
@@ -528,13 +528,13 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     const h1Opacity = await page.locator('#home h1').evaluate((el) => window.getComputedStyle(el).opacity);
     expect(Number(h1Opacity)).toBe(1);
 
-    // Navigating to /products, /products/tamarind, and /contact does NOT show preloader or any loading overlay
+    // Navigating to /products, /products/coconut-products, and /contact does NOT show preloader or any loading overlay
     await page.locator('#site-header a[href="/products"]').click();
     await expect(page).toHaveURL(/\/products$/);
     await expect(preloader).toBeHidden();
 
-    await page.locator('a[href="/products/tamarind"]').first().click();
-    await expect(page).toHaveURL(/\/products\/tamarind/);
+    await page.locator('a[href="/products/coconut-products"]').first().click();
+    await expect(page).toHaveURL(/\/products\/coconut-products/);
     await expect(preloader).toBeHidden();
 
     await page.locator('#site-header a[href="/contact"]').first().click();
@@ -624,7 +624,7 @@ test.describe('SEEU Global Exim — Spices & Agro Products E2E & Visual QA Suite
     await page.addInitScript(() => sessionStorage.setItem('seeu_intro_seen', '1'));
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    for (const route of ['/', '/about', '/products', '/products/tamarind', '/contact', '/privacy', '/terms']) {
+    for (const route of ['/', '/about', '/products', '/products/coconut-products', '/contact', '/privacy', '/terms']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

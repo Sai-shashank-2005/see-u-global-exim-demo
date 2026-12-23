@@ -67,9 +67,9 @@ const rawApeda = import.meta.env.PUBLIC_APEDA_RCMC?.trim() || '';
 const DEFAULT_CONTACT_EMAIL = 'seeuglobalexim@gmail.com';
 const DEFAULT_CONTACT_PHONE = '+91 99943 52535';
 const DEFAULT_WHATSAPP_NUMBER = '+91 99943 52535';
+const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/seeu_global_exim/';
 const DEFAULT_OFFICE_ADDRESS = 'SEEU GLOBAL EXIM, Tiruchirappalli, Tamil Nadu, India';
 const DEFAULT_TRADE_DESK_HOURS = '9 AM - 6 PM IST (Mon-Fri)';
-const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/seeu_global_exim/';
 
 const resolvedEmail = rawEmail || DEFAULT_CONTACT_EMAIL;
 const resolvedPhone = rawPhone || DEFAULT_CONTACT_PHONE;

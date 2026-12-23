@@ -105,7 +105,7 @@ export function playHeroEntrance(delay = 0): void {
             immediateRender: true,
             clearProps: 'opacity,visibility,transform',
           },
-          0.42,
+          0.36,
         )
         .fromTo(
           '[data-hero-panel]',
@@ -117,7 +117,7 @@ export function playHeroEntrance(delay = 0): void {
             immediateRender: true,
             clearProps: 'opacity,visibility,transform',
           },
-          0.38,
+          0.34,
         );
 
       document.documentElement.classList.add('seeu-hero-ready');

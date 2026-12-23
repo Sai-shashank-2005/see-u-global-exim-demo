@@ -28,9 +28,9 @@ export interface ExportCredential {
 export const trustPillars: ReadonlyArray<TrustPillar> = [
   {
     id: 'product-scope',
-    code: '06 PRODUCTS',
+    code: '05 PRODUCTS',
     label: 'Spices & Agro Products',
-    detail: 'Chillies, turmeric, black pepper, cumin, coriander, tamarind & coconut.',
+    detail: 'Coconut products, chillies, turmeric, black pepper, cumin & coriander.',
     icon: 'globe',
   },
   {

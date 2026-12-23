@@ -51,32 +51,28 @@ export const companyValues: ReadonlyArray<CompanyValue> = [
   {
     code: '01',
     title: 'Quality Excellence',
-    description:
-      'Uncompromising quality standards with rigorous testing and certification processes.',
+    description: 'Tested and verified before every dispatch.',
     tag: 'Quality Checked',
     commitment: 'Pre-dispatch grade verification',
   },
   {
     code: '02',
     title: 'Transparency',
-    description:
-      'Clear specifications, transparent pricing and documentation shared before you pay.',
+    description: 'Clear specs and pricing before payment.',
     tag: 'Open Pricing',
     commitment: 'Written specs before payment',
   },
   {
     code: '03',
     title: 'Global Reach',
-    description:
-      'Serving international markets through reliable export coordination and supply relationships.',
+    description: 'Reliable export coordination to buyer ports.',
     tag: 'Worldwide Supply',
     commitment: 'Port-aligned export planning',
   },
   {
     code: '04',
     title: 'Customer First',
-    description:
-      'Building lasting relationships through transparency, communication and exceptional service.',
+    description: 'Direct communication from enquiry to handover.',
     tag: 'Direct Support',
     commitment: 'Direct desk communication',
   },
