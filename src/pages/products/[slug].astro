@@ -14,7 +14,6 @@ import {
   type Product,
 } from '@/data/products';
 import { getProductImage } from '@/lib/productImages';
-import { siteConfig } from '@/config/site';
 
 export function getStaticPaths() {
   return products.map((product) => ({
@@ -31,57 +30,6 @@ const { product } = Astro.props;
 
 const photo = getProductImage(product.slug);
 const relatedProducts = getRelatedProducts(product.slug, 4);
-
-const productUrl = new URL(`/products/${product.slug}`, siteConfig.siteUrl).toString();
-const productsIndexUrl = new URL('/products', siteConfig.siteUrl).toString();
-const categoryUrl = new URL(`/products?category=${product.categorySlug}`, siteConfig.siteUrl).toString();
-
-const productSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Product',
-      name: product.name,
-      description: product.description,
-      category: product.categoryLabel,
-      image: new URL(photo.src, siteConfig.siteUrl).toString(),
-      url: productUrl,
-      brand: {
-        '@type': 'Brand',
-        name: siteConfig.legalName,
-      },
-    },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: new URL('/', siteConfig.siteUrl).toString(),
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Products',
-          item: productsIndexUrl,
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: product.categoryLabel,
-          item: categoryUrl,
-        },
-        {
-          '@type': 'ListItem',
-          position: 4,
-          name: product.name,
-          item: productUrl,
-        },
-      ],
-    },
-  ],
-};
 ---
 
 <BaseLayout
@@ -90,7 +38,6 @@ const productSchema: Record<string, unknown> = {
   canonicalPath={`/products/${product.slug}`}
   transparentHeader={false}
   ogImage={photo.src}
-  schema={productSchema}
 >
   <section class="border-b border-navy-900/10 bg-navy-950 py-14 text-ivory-50 lg:py-20">
     <div class="container-editorial">
@@ -123,7 +70,7 @@ const productSchema: Record<string, unknown> = {
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
             <PremiumButton
-              href={`/?product=${encodeURIComponent(product.slug)}#contact`}
+              href={`/contact?product=${encodeURIComponent(product.slug)}`}
               variant="gold"
               size="lg"
               icon="arrow-up-right"
@@ -261,7 +208,7 @@ const productSchema: Record<string, unknown> = {
             </p>
 
             <PremiumButton
-              href={`/?product=${encodeURIComponent(product.slug)}#contact`}
+              href={`/contact?product=${encodeURIComponent(product.slug)}`}
               variant="navy"
               size="lg"
               icon="arrow-up-right"

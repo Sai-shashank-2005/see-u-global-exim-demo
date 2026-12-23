@@ -29,6 +29,7 @@ export interface SiteConfig {
     readonly emailVerified: boolean;
     readonly phone: string | null;
     readonly whatsappNumber: string | null;
+    readonly instagramUrl: string | null;
     readonly officeAddress: string | null;
     readonly officeAddressVerified: boolean;
   };
@@ -55,6 +56,7 @@ const rawEmail = import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || '';
 const rawAddress = import.meta.env.PUBLIC_OFFICE_ADDRESS?.trim() || '';
 const rawEndpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT?.trim() || '';
 const rawLinkedin = import.meta.env.PUBLIC_LINKEDIN_URL?.trim() || '';
+const rawInstagram = import.meta.env.PUBLIC_INSTAGRAM_URL?.trim() || '';
 
 const rawGovtReg = import.meta.env.PUBLIC_GOVT_REGISTERED?.trim().toLowerCase() === 'true';
 const rawIecCode = import.meta.env.PUBLIC_IEC_CODE?.trim() || '';
@@ -65,12 +67,14 @@ const rawApeda = import.meta.env.PUBLIC_APEDA_RCMC?.trim() || '';
 const DEFAULT_CONTACT_EMAIL = 'seeuglobalexim@gmail.com';
 const DEFAULT_CONTACT_PHONE = '+91 99943 52535';
 const DEFAULT_WHATSAPP_NUMBER = '+91 99943 52535';
+const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/seeu_global_exim/';
 const DEFAULT_OFFICE_ADDRESS = 'SEEU GLOBAL EXIM, Tiruchirappalli, Tamil Nadu, India';
 const DEFAULT_TRADE_DESK_HOURS = '9 AM - 6 PM IST (Mon-Fri)';
 
 const resolvedEmail = rawEmail || DEFAULT_CONTACT_EMAIL;
 const resolvedPhone = rawPhone || DEFAULT_CONTACT_PHONE;
 const resolvedWhatsapp = rawWhatsapp || DEFAULT_WHATSAPP_NUMBER;
+const resolvedInstagram = rawInstagram || DEFAULT_INSTAGRAM_URL;
 const resolvedAddress = rawAddress || DEFAULT_OFFICE_ADDRESS;
 const resolvedHours = rawHours || DEFAULT_TRADE_DESK_HOURS;
 
@@ -87,6 +91,7 @@ export const siteConfig: SiteConfig = {
     emailVerified: Boolean(rawEmail),
     phone: resolvedPhone,
     whatsappNumber: resolvedWhatsapp,
+    instagramUrl: resolvedInstagram,
     officeAddress: resolvedAddress,
     officeAddressVerified: Boolean(rawAddress),
   },
@@ -110,11 +115,10 @@ export const siteConfig: SiteConfig = {
     { label: 'Home', href: '/', sectionId: 'home' },
     { label: 'About Us', href: '/about', sectionId: 'about' },
     { label: 'Products', href: '/products', sectionId: 'products' },
-    { label: 'Our Values', href: '/#values', sectionId: 'values' },
-    { label: 'Process', href: '/#process', sectionId: 'process' },
     { label: 'Contact', href: '/contact', sectionId: 'contact' },
   ],
   socialLinks: [
+    { label: 'Instagram', href: resolvedInstagram },
     { label: 'LinkedIn', href: rawLinkedin || null },
     {
       label: 'WhatsApp Trade Desk',

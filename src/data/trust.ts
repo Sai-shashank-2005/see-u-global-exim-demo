@@ -28,9 +28,9 @@ export interface ExportCredential {
 export const trustPillars: ReadonlyArray<TrustPillar> = [
   {
     id: 'product-scope',
-    code: '06 PRODUCTS',
+    code: '05 PRODUCTS',
     label: 'Spices & Agro Products',
-    detail: 'Chillies, turmeric, black pepper, cumin, coriander, tamarind & coconut.',
+    detail: 'Coconut products, chillies, turmeric, black pepper, cumin & coriander.',
     icon: 'globe',
   },
   {
@@ -87,7 +87,7 @@ export const exportCredentials: ReadonlyArray<ExportCredential> = [
     note: 'Food safety and handling compliance for agricultural and food exports.',
     licenseNumber: regs.fssaiLicense ? `FSSAI: ${regs.fssaiLicense}` : null,
     tone: 'gold',
-    icon: 'shield-check',
+    icon: 'award',
   },
   {
     id: 'apeda-registered',

@@ -96,18 +96,6 @@ export function playHeroEntrance(delay = 0): void {
           0.3,
         )
         .fromTo(
-          '[data-hero-copy]',
-          { y: 16, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.65,
-            immediateRender: true,
-            clearProps: 'opacity,visibility,transform',
-          },
-          0.34,
-        )
-        .fromTo(
           '[data-hero-actions]',
           { y: 14, autoAlpha: 0 },
           {
@@ -117,7 +105,7 @@ export function playHeroEntrance(delay = 0): void {
             immediateRender: true,
             clearProps: 'opacity,visibility,transform',
           },
-          0.42,
+          0.36,
         )
         .fromTo(
           '[data-hero-panel]',
@@ -129,7 +117,7 @@ export function playHeroEntrance(delay = 0): void {
             immediateRender: true,
             clearProps: 'opacity,visibility,transform',
           },
-          0.38,
+          0.34,
         );
 
       document.documentElement.classList.add('seeu-hero-ready');
@@ -484,22 +472,24 @@ export function initSectionAnimations(): boolean {
           },
         );
 
-        gsap.fromTo(
-          '[data-reveal-about-card]',
-          { y: shift },
-          {
-            y: 0,
-            duration: 0.65,
-            ease: MOTION_TOKENS.easeOut,
-            immediateRender: true,
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: '#about',
-              start: 'top 68%',
-              once: true,
+        if (document.querySelector('[data-reveal-about-card]')) {
+          gsap.fromTo(
+            '[data-reveal-about-card]',
+            { y: shift },
+            {
+              y: 0,
+              duration: 0.65,
+              ease: MOTION_TOKENS.easeOut,
+              immediateRender: true,
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: '#about',
+                start: 'top 68%',
+                once: true,
+              },
             },
-          },
-        );
+          );
+        }
       }
 
       // Capabilities layered slide-in

@@ -14,7 +14,7 @@ International B2B agricultural and food export website for **SEEU Global Exim**,
 
 ## Overview
 
-- **Categories & Catalogue:** 2 core categories (`Spices`, `Agro Products`) across 6 supplied products — Dried Red Chillies, Turmeric, Black Pepper, Cumin & Coriander, Tamarind, and Coconut Products.
+- **Categories & Catalogue:** 2 core categories (`Spices`, `Agro Products`) across 5 supplied products — Coconut Products, Dried Red Chillies, Turmeric, Black Pepper, and Cumin & Coriander.
 - **Routes:** `/` (homepage), `/about`, `/products`, `/products/[slug]`, `/contact`, `/privacy`, `/terms`, and `/404`.
 - **Enquiry Flow:** Zod-validated RFQ form supporting `PUBLIC_ENQUIRY_ENDPOINT` submission or structured brief handoff (`Copy RFQ`, optional `mailto:`, and WhatsApp).
 - **Compliance & Assets:** Self-hosted `@fontsource` fonts, Sharp-optimized WebP imagery, direct `@lucide/astro/icons/*` imports, and accessible focus/reduced-motion support.

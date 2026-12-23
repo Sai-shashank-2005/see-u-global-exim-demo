@@ -12,24 +12,24 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-white/10 bg-navy-950 text-ivory-100" data-reveal-footer>
-  <div class="container-editorial py-16 lg:py-20">
-    <div class="grid gap-12 lg:grid-cols-12">
+  <div class="container-editorial py-6 lg:py-7">
+    <div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
       <div class="lg:col-span-4">
         <a href="/" aria-label={`${siteConfig.brandName} — Home`} class="inline-block">
-          <BrandLogo variant="light-ink" class="h-12 w-auto" />
+          <BrandLogo variant="light-ink" class="h-9 w-auto" />
         </a>
-        <p class="mt-5 max-w-sm text-sm leading-relaxed text-ivory-100/75">
-          Connecting Indian dried red chillies, turmeric, black pepper, cumin &amp; coriander,
-          tamarind, and coconut products with international buyers.
+        <p class="mt-2 max-w-xs text-xs leading-relaxed text-ivory-100/75">
+          Connecting Indian coconut products, dried red chillies, turmeric, black pepper, and
+          cumin &amp; coriander with international buyers.
         </p>
       </div>
 
-      <div class="grid gap-8 sm:grid-cols-3 lg:col-span-8">
+      <div class="grid gap-5 sm:grid-cols-3 lg:col-span-8">
         <div>
-          <h3 class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-gold-400">
+          <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-gold-400">
             Navigation
           </h3>
-          <ul class="mt-4 space-y-2.5 text-sm">
+          <ul class="mt-2 space-y-1 text-[13px]">
             {
               siteConfig.navigation.map((item) => (
                 <li>
@@ -46,10 +46,10 @@ const year = new Date().getFullYear();
         </div>
 
         <div>
-          <h3 class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-gold-400">
+          <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-gold-400">
             Product Categories
           </h3>
-          <ul class="mt-4 space-y-2.5 text-sm">
+          <ul class="mt-2 space-y-1 text-[13px]">
             <li>
               <a
                 href="/products"
@@ -76,15 +76,15 @@ const year = new Date().getFullYear();
         </div>
 
         <div>
-          <h3 class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-gold-400">
+          <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-gold-400">
             Trade Desk
           </h3>
-          <ul class="mt-4 space-y-3 text-sm text-ivory-100/80">
-            <li class="flex items-start gap-2.5">
-              <Mail class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+          <ul class="mt-2 space-y-1 text-[13px] text-ivory-100/80">
+            <li class="flex items-start gap-2">
+              <Mail class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" aria-hidden="true" />
               {
                 siteConfig.contact.email ? (
-                  <a href={`mailto:${siteConfig.contact.email}`} class="hover:text-gold-300">
+                  <a href={`mailto:${siteConfig.contact.email}`} class="break-all hover:text-gold-300">
                     {siteConfig.contact.email}
                   </a>
                 ) : (
@@ -96,8 +96,8 @@ const year = new Date().getFullYear();
             </li>
             {
               siteConfig.contact.phone && (
-                <li class="flex items-start gap-2.5">
-                  <Phone class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+                <li class="flex items-start gap-2">
+                  <Phone class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" aria-hidden="true" />
                   <a
                     href={`tel:${siteConfig.contact.phone.replace(/\s+/g, '')}`}
                     class="hover:text-gold-300"
@@ -109,14 +109,14 @@ const year = new Date().getFullYear();
             }
             {
               siteConfig.tradeDeskHours && (
-                <li class="flex items-start gap-2.5">
-                  <Clock class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+                <li class="flex items-start gap-2">
+                  <Clock class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" aria-hidden="true" />
                   <span>{siteConfig.tradeDeskHours}</span>
                 </li>
               )
             }
-            <li class="flex items-start gap-2.5">
-              <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+            <li class="flex items-start gap-2">
+              <MapPin class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-400" aria-hidden="true" />
               <span>
                 {
                   siteConfig.contact.officeAddress ??
@@ -130,18 +130,18 @@ const year = new Date().getFullYear();
     </div>
 
     <div
-      class="mt-14 space-y-4 border-t border-white/10 pt-8 text-xs text-ivory-100/75"
+      class="mt-5 space-y-1.5 border-t border-white/10 pt-3.5 text-[11px] text-ivory-100/75"
     >
-      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
         <p>&copy; {year} {siteConfig.legalName}. All rights reserved.</p>
-        <div class="flex flex-wrap items-center gap-6">
-          <a href="/products" class="hover:text-gold-300">Product Catalogue</a>
-          <a href="/privacy" class="hover:text-gold-300">Privacy Policy</a>
-          <a href="/terms" class="hover:text-gold-300">Terms of Trade</a>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="/products" class="transition-colors hover:text-gold-300">Product Catalogue</a>
+          <a href="/privacy" class="transition-colors hover:text-gold-300">Privacy Policy</a>
+          <a href="/terms" class="transition-colors hover:text-gold-300">Terms of Trade</a>
         </div>
       </div>
 
-      <p class="text-xs leading-relaxed text-ivory-100/65">
+      <p class="leading-relaxed text-ivory-100/60">
         Photography credits: Selected market and maritime photos sourced from Wikimedia Commons
         under Creative Commons licenses — Yogabrata Chakraborty (CC BY-SA 4.0); Frank C.
         M&uuml;ller (CC BY-SA 3.0).

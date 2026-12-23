@@ -78,10 +78,10 @@ test('submitEnquiry generates WhatsApp handoff link when verified number is conf
   }
 });
 
-test('enquiryProductGroups covers all 2 categories and 6 supplied products', () => {
+test('enquiryProductGroups covers all 2 categories and 5 supplied products', () => {
   assert.equal(enquiryProductGroups.length, 2);
   const totalItems = enquiryProductGroups.reduce((sum, group) => sum + group.items.length, 0);
-  assert.equal(totalItems, 6);
+  assert.equal(totalItems, 5);
 });
 
 test('resolveEnquiryProductValue resolves product slugs, category slugs, names, and custom option', () => {

@@ -1,17 +1,16 @@
 /**
  * Authoritative Spices & Agro Products Export Catalog for SEEU Global Exim.
- * Contains the 6 core export products across 2 categories (Spices and Agro Products).
+ * Contains the 5 core export products across 2 categories (Agro Products and Spices).
  */
 
 export type ProductCategorySlug = 'spices' | 'agro-products';
 
 export type ProductSlug =
+  | 'coconut-products'
   | 'dried-red-chillies'
   | 'turmeric'
   | 'black-pepper'
-  | 'cumin-coriander'
-  | 'tamarind'
-  | 'coconut-products';
+  | 'cumin-coriander';
 
 export type ProductImageKey = ProductSlug;
 
@@ -50,6 +49,37 @@ export interface ProductCategory {
 
 export const products: ReadonlyArray<Product> = [
   {
+    slug: 'coconut-products',
+    name: 'Coconut Products',
+    categorySlug: 'agro-products',
+    categoryLabel: 'Agro Products',
+    botanicalNote:
+      'Botanical Classification: Cocos nucifera — desiccated coconut, coconut powder, raw coconut.',
+    summary: 'Desiccated coconut, coconut powder, raw coconut',
+    description:
+      'SEEU Global Exim coordinates B2B export enquiries across Coconut Products including desiccated coconut, coconut powder, and raw mature coconuts. Grade cut (fine or medium), fat content, moisture limits, multi-layer craft or ventilated sack packing, and destination transit schedules are confirmed directly upon enquiry.',
+    enquiryGuidance: {
+      leadNote:
+        'Indicate whether you are sourcing desiccated coconut, coconut powder, or raw coconuts.',
+      specifyInEnquiry: [
+        'Product line (desiccated coconut, coconut powder, or raw semi-husked/mature coconut)',
+        'Grade cut (fine/medium), fat preference, or nut weight/count per bag',
+        'Estimated shipment quantity and preferred kraft bag or ventilated sack weight',
+        'Destination port and importing-country inspection requirements',
+      ],
+      commercialNote:
+        'Supply availability, grading specifications, and commercial quotation are confirmed upon enquiry.',
+    },
+    imageKey: 'coconut-products',
+    imageAssetPath: null,
+    imageAlt:
+      'Split raw coconuts alongside bowls of desiccated coconut and coconut powder',
+    relatedSlugs: ['dried-red-chillies', 'turmeric', 'black-pepper', 'cumin-coriander'],
+    seoTitle: 'Coconut Products Export | Desiccated, Powder & Raw | SEEU Global Exim',
+    seoDescription:
+      'B2B export enquiries for Coconut Products (desiccated coconut, coconut powder, raw coconut) with SEEU Global Exim.',
+  },
+  {
     slug: 'dried-red-chillies',
     name: 'Dried Red Chillies',
     categorySlug: 'spices',
@@ -75,7 +105,7 @@ export const products: ReadonlyArray<Product> = [
     imageAssetPath: null,
     imageAlt:
       'Vibrant whole Indian dried red chillies and ground red chilli powder arranged for spice export',
-    relatedSlugs: ['turmeric', 'black-pepper', 'cumin-coriander', 'tamarind'],
+    relatedSlugs: ['coconut-products', 'turmeric', 'black-pepper', 'cumin-coriander'],
     seoTitle: 'Dried Red Chillies Export | Teja & Guntur | SEEU Global Exim',
     seoDescription:
       'B2B export enquiries for Dried Red Chillies (Teja & Guntur varieties, whole & powder, high ASTA color value) with SEEU Global Exim.',
@@ -106,7 +136,7 @@ export const products: ReadonlyArray<Product> = [
     imageAssetPath: null,
     imageAlt:
       'Whole cured Erode dried turmeric fingers beside rich golden turmeric powder',
-    relatedSlugs: ['dried-red-chillies', 'black-pepper', 'cumin-coriander', 'tamarind'],
+    relatedSlugs: ['coconut-products', 'dried-red-chillies', 'black-pepper', 'cumin-coriander'],
     seoTitle: 'Turmeric Export | Erode Origin 3–5% Curcumin | SEEU Global Exim',
     seoDescription:
       'B2B export enquiries for Erode-origin Turmeric (3–5% curcumin, whole fingers & powder) with SEEU Global Exim.',
@@ -137,7 +167,7 @@ export const products: ReadonlyArray<Product> = [
     imageAssetPath: null,
     imageAlt:
       'Whole Malabar grade black peppercorns alongside freshly ground black pepper',
-    relatedSlugs: ['turmeric', 'dried-red-chillies', 'cumin-coriander', 'tamarind'],
+    relatedSlugs: ['coconut-products', 'turmeric', 'dried-red-chillies', 'cumin-coriander'],
     seoTitle: 'Black Pepper Export | Malabar Grade 550GL+ | SEEU Global Exim',
     seoDescription:
       'International B2B export enquiries for Malabar grade Black Pepper (550GL+, whole & ground) with SEEU Global Exim.',
@@ -168,72 +198,10 @@ export const products: ReadonlyArray<Product> = [
     imageAssetPath: null,
     imageAlt:
       'Machine-cleaned whole cumin seeds and coriander seeds in dual export presentation',
-    relatedSlugs: ['turmeric', 'black-pepper', 'dried-red-chillies', 'tamarind'],
+    relatedSlugs: ['coconut-products', 'turmeric', 'black-pepper', 'dried-red-chillies'],
     seoTitle: 'Cumin & Coriander Export | Gujarat & Rajasthan Origin | SEEU Global Exim',
     seoDescription:
       'B2B export enquiries for Gujarat & Rajasthan origin Cumin & Coriander (machine cleaned, dual format) with SEEU Global Exim.',
-  },
-  {
-    slug: 'tamarind',
-    name: 'Tamarind',
-    categorySlug: 'agro-products',
-    categoryLabel: 'Agro Products',
-    botanicalNote:
-      'Botanical Classification: Tamarindus indica — seedless & with seed blocks, raw & processed.',
-    summary: 'Seedless & with seed blocks, raw & processed',
-    description:
-      'SEEU Global Exim facilitates international B2B enquiries for Indian Tamarind across seedless and with-seed compressed blocks, supplied in raw and processed grades. Block weight, pulp color, moisture profile, protective poly-lined carton packing, and destination import paperwork are aligned directly with buyers.',
-    enquiryGuidance: {
-      leadNote:
-        'Clarify whether you require seedless or with-seed tamarind blocks and raw or processed grade.',
-      specifyInEnquiry: [
-        'Product format (seedless blocks, with-seed blocks, raw, or processed tamarind)',
-        'Preferred block unit weight (e.g. 500g, 1kg, 5kg, 10kg, or bulk) and pulp grade',
-        'Estimated order quantity and master carton packing preferences',
-        'Destination port and food-import documentation requirements',
-      ],
-      commercialNote:
-        'Seasonal crop availability, block weights, and shipment schedules are confirmed upon enquiry.',
-    },
-    imageKey: 'tamarind',
-    imageAssetPath: null,
-    imageAlt:
-      'Pressed seedless Indian tamarind blocks beside natural whole tamarind pods',
-    relatedSlugs: ['coconut-products', 'dried-red-chillies', 'turmeric', 'cumin-coriander'],
-    seoTitle: 'Tamarind Export | Seedless & With Seed Blocks | SEEU Global Exim',
-    seoDescription:
-      'Submit B2B export enquiries for Indian Tamarind (seedless & with seed blocks, raw & processed) with SEEU Global Exim.',
-  },
-  {
-    slug: 'coconut-products',
-    name: 'Coconut Products',
-    categorySlug: 'agro-products',
-    categoryLabel: 'Agro Products',
-    botanicalNote:
-      'Botanical Classification: Cocos nucifera — desiccated coconut, coconut powder, raw coconut.',
-    summary: 'Desiccated coconut, coconut powder, raw coconut',
-    description:
-      'SEEU Global Exim coordinates B2B export enquiries across Coconut Products including desiccated coconut, coconut powder, and raw mature coconuts. Grade cut (fine or medium), fat content, moisture limits, multi-layer craft or ventilated sack packing, and destination transit schedules are confirmed directly upon enquiry.',
-    enquiryGuidance: {
-      leadNote:
-        'Indicate whether you are sourcing desiccated coconut, coconut powder, or raw coconuts.',
-      specifyInEnquiry: [
-        'Product line (desiccated coconut, coconut powder, or raw semi-husked/mature coconut)',
-        'Grade cut (fine/medium), fat preference, or nut weight/count per bag',
-        'Estimated shipment quantity and preferred kraft bag or ventilated sack weight',
-        'Destination port and importing-country inspection requirements',
-      ],
-      commercialNote:
-        'Supply availability, grading specifications, and commercial quotation are confirmed upon enquiry.',
-    },
-    imageKey: 'coconut-products',
-    imageAssetPath: null,
-    imageAlt:
-      'Split raw coconuts alongside bowls of desiccated coconut and coconut powder',
-    relatedSlugs: ['tamarind', 'turmeric', 'black-pepper', 'dried-red-chillies'],
-    seoTitle: 'Coconut Products Export | Desiccated, Powder & Raw | SEEU Global Exim',
-    seoDescription:
-      'B2B export enquiries for Coconut Products (desiccated coconut, coconut powder, raw coconut) with SEEU Global Exim.',
   },
 ];
 
@@ -252,11 +220,10 @@ export const productCategories: ReadonlyArray<ProductCategory> = [
     slug: 'agro-products',
     index: '02',
     title: 'Agro Products',
-    summary:
-      'Tamarind blocks (seedless & with seed) and Coconut Products (desiccated, powder, and raw).',
+    summary: 'Coconut Products (desiccated coconut, coconut powder, and raw coconut).',
     productCount: products.filter((p) => p.categorySlug === 'agro-products').length,
     imageKey: 'coconut-products',
-    imageAlt: 'Indian tamarind and coconut agro export products',
+    imageAlt: 'Indian coconut agro export products',
   },
 ];
 

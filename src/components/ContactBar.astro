@@ -6,7 +6,10 @@ import ShieldCheck from '@lucide/astro/icons/shield-check';
 import { siteConfig } from '@/config/site';
 
 const hasDirectContact = Boolean(
-  siteConfig.contact.email || siteConfig.contact.phone || siteConfig.tradeDeskHours,
+  siteConfig.contact.email ||
+    siteConfig.contact.phone ||
+    siteConfig.tradeDeskHours ||
+    siteConfig.contact.instagramUrl,
 );
 ---
 
@@ -44,6 +47,35 @@ const hasDirectContact = Boolean(
       }
 
       {
+        siteConfig.contact.instagramUrl && (
+          <a
+            href={siteConfig.contact.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow seeuglobalexim on Instagram"
+            class="inline-flex items-center gap-1.5 text-ivory-100/90 transition-colors hover:text-gold-400"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-3.5 w-3.5 shrink-0 text-gold-400"
+              aria-hidden="true"
+            >
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            <span>seeuglobalexim</span>
+          </a>
+        )
+      }
+
+      {
         siteConfig.tradeDeskHours && (
           <span class="hidden items-center gap-1.5 text-ivory-100/75 md:inline-flex">
             <Clock class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
@@ -55,7 +87,7 @@ const hasDirectContact = Boolean(
       {
         !hasDirectContact && (
           <a
-            href="/#contact"
+            href="/contact"
             class="inline-flex items-center gap-1.5 text-ivory-100/90 transition-colors hover:text-gold-400"
           >
             <Mail class="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
@@ -71,7 +103,7 @@ const hasDirectContact = Boolean(
         <span>
           {siteConfig.registrations.iecCode
             ? `DGFT IEC: ${siteConfig.registrations.iecCode}`
-            : 'Spices & Agro · 6 Core Products'}
+            : 'Spices & Agro Products'}
         </span>
       </span>
     </div>
