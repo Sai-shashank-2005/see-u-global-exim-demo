@@ -110,8 +110,6 @@ export const siteConfig: SiteConfig = {
     { label: 'Home', href: '/', sectionId: 'home' },
     { label: 'About Us', href: '/about', sectionId: 'about' },
     { label: 'Products', href: '/products', sectionId: 'products' },
-    { label: 'Our Values', href: '/#values', sectionId: 'values' },
-    { label: 'Process', href: '/#process', sectionId: 'process' },
     { label: 'Contact', href: '/contact', sectionId: 'contact' },
   ],
   socialLinks: [

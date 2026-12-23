@@ -123,7 +123,7 @@ const productSchema: Record<string, unknown> = {
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
             <PremiumButton
-              href={`/?product=${encodeURIComponent(product.slug)}#contact`}
+              href={`/contact?product=${encodeURIComponent(product.slug)}`}
               variant="gold"
               size="lg"
               icon="arrow-up-right"
@@ -261,7 +261,7 @@ const productSchema: Record<string, unknown> = {
             </p>
 
             <PremiumButton
-              href={`/?product=${encodeURIComponent(product.slug)}#contact`}
+              href={`/contact?product=${encodeURIComponent(product.slug)}`}
               variant="navy"
               size="lg"
               icon="arrow-up-right"

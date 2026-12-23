@@ -484,22 +484,24 @@ export function initSectionAnimations(): boolean {
           },
         );
 
-        gsap.fromTo(
-          '[data-reveal-about-card]',
-          { y: shift },
-          {
-            y: 0,
-            duration: 0.65,
-            ease: MOTION_TOKENS.easeOut,
-            immediateRender: true,
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: '#about',
-              start: 'top 68%',
-              once: true,
+        if (document.querySelector('[data-reveal-about-card]')) {
+          gsap.fromTo(
+            '[data-reveal-about-card]',
+            { y: shift },
+            {
+              y: 0,
+              duration: 0.65,
+              ease: MOTION_TOKENS.easeOut,
+              immediateRender: true,
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: '#about',
+                start: 'top 68%',
+                once: true,
+              },
             },
-          },
-        );
+          );
+        }
       }
 
       // Capabilities layered slide-in
