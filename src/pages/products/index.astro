@@ -6,7 +6,6 @@ import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Info from '@lucide/astro/icons/info';
 import RotateCcw from '@lucide/astro/icons/rotate-ccw';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PremiumButton from '@/components/ui/PremiumButton.astro';
 import { productCategories, products } from '@/data/products';
 import { getProductImage, heroTradeImage } from '@/lib/productImages';
 ---
@@ -20,21 +19,13 @@ import { getProductImage, heroTradeImage } from '@/lib/productImages';
 >
   <section class="bg-hero-oceanic border-b border-white/10 py-6 text-ivory-50 lg:py-8">
     <div class="container-editorial">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between" data-detail-hero>
-        <div>
-          <h1 class="font-display text-[clamp(2rem,3.2vw,2.95rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ivory-50">
-            Spices &amp; Agro Products Catalogue
-          </h1>
-          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ivory-100/85">
-            Browse all {products.length} export products across {productCategories.length} categories. Select any item to view specifications or request a quote.
-          </p>
-        </div>
-
-        <div class="shrink-0">
-          <PremiumButton href="/contact" variant="gold" size="md" icon="arrow-right">
-            Send Custom Enquiry
-          </PremiumButton>
-        </div>
+      <div data-detail-hero>
+        <h1 class="font-display text-[clamp(2rem,3.2vw,2.95rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ivory-50">
+          Spices &amp; Agro Products Catalogue
+        </h1>
+        <p class="mt-2 max-w-2xl text-base leading-relaxed text-ivory-100/85">
+          Browse all {products.length} export products across {productCategories.length} categories. Select any item to view specifications or request a quote.
+        </p>
       </div>
     </div>
   </section>

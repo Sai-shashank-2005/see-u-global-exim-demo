@@ -96,18 +96,6 @@ export function playHeroEntrance(delay = 0): void {
           0.3,
         )
         .fromTo(
-          '[data-hero-copy]',
-          { y: 16, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.65,
-            immediateRender: true,
-            clearProps: 'opacity,visibility,transform',
-          },
-          0.34,
-        )
-        .fromTo(
           '[data-hero-actions]',
           { y: 14, autoAlpha: 0 },
           {
