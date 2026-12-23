@@ -39,13 +39,13 @@ const whatsappHref = cleanWhatsapp
       </div>
 
       <!-- Minimal 2-Column Layout: Left Stacked Cards (WhatsApp + Contact Info), Right Enquiry Form -->
-      <div class="grid items-stretch gap-7 lg:grid-cols-12 lg:gap-8">
+      <div class="grid items-start gap-7 lg:grid-cols-12 lg:gap-8">
         <aside
           aria-label="WhatsApp and Direct Trade Contact"
-          class="flex flex-col gap-5 lg:col-span-5"
+          class="flex flex-col gap-5 lg:col-span-4"
         >
           <!-- Top Card: Chat Directly on WhatsApp (soft ivory card matching reference) -->
-          <div class="rounded-2xl border border-gold-500/25 bg-ivory-100 px-6 py-8 text-center sm:px-8">
+          <div class="rounded-2xl border border-gold-500/25 bg-ivory-100 px-6 py-7 text-center sm:px-7">
             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-navy-900 shadow-xs ring-1 ring-navy-900/10">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -99,13 +99,13 @@ const whatsappHref = cleanWhatsapp
             }
           </div>
 
-          <!-- Bottom Card: Minimal Contact Us Card (clean white card matching reference) -->
-          <div class="flex flex-1 flex-col justify-center rounded-2xl border border-navy-900/12 bg-white p-6 shadow-[0_18px_42px_-28px_rgba(0,21,46,0.16)] sm:p-8">
-            <h2 class="font-display text-[1.65rem] font-semibold leading-tight text-navy-900">
+          <!-- Bottom Card: Minimal Contact Us Card (compact, no empty vertical stretch) -->
+          <div class="rounded-2xl border border-navy-900/12 bg-white p-6 shadow-[0_18px_42px_-28px_rgba(0,21,46,0.16)] sm:p-7">
+            <h2 class="font-display text-[1.6rem] font-semibold leading-tight text-navy-900">
               Contact Us
             </h2>
 
-            <ul class="mt-5 space-y-4 text-sm text-slate-700">
+            <ul class="mt-4 space-y-3.5 text-sm text-slate-700">
               <li class="flex items-start gap-3">
                 <MapPin class="mt-0.5 h-4.5 w-4.5 shrink-0 text-gold-600" aria-hidden="true" />
                 <span class="leading-relaxed">
@@ -155,12 +155,12 @@ const whatsappHref = cleanWhatsapp
         </aside>
 
         <!-- Right Card: Direct Enquiry Mail Card -->
-        <div class="lg:col-span-7">
+        <div class="lg:col-span-8">
           <EnquiryFormCard
             title="Send Direct Enquiry Mail"
             description="Send us your product requirements and prepare or submit a direct enquiry email to our export team."
             submitLabel="Send Direct Enquiry"
-            cardClass="h-full rounded-2xl border border-navy-900/12 bg-white p-7 shadow-[0_24px_60px_-28px_rgba(0,21,46,0.16)] sm:p-9"
+            cardClass="rounded-2xl border border-navy-900/12 bg-white p-7 shadow-[0_24px_60px_-28px_rgba(0,21,46,0.16)] sm:p-9"
           />
         </div>
       </div>
