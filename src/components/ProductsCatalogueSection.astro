@@ -18,10 +18,10 @@ const { mode = 'page' } = Astro.props;
 <section
   id={mode === 'embedded' ? 'products' : undefined}
   class:list={[
-    'scroll-mt-24 bg-ivory-50',
+    'bg-navy-canvas scroll-mt-24 text-ivory-50',
     mode === 'embedded'
-      ? 'border-b border-navy-900/10 py-14 lg:py-16'
-      : 'pt-6 pb-14 lg:pt-8 lg:pb-20',
+      ? 'border-b border-gold-400/15 py-14 lg:py-16'
+      : 'pt-8 pb-14 lg:pt-10 lg:pb-20',
   ]}
   data-catalogue-root
 >
@@ -29,8 +29,8 @@ const { mode = 'page' } = Astro.props;
     {
       mode === 'embedded' ? (
         <div class="mb-6">
-          <p class="eyebrow-rule text-gold-600">Our Products</p>
-          <h2 class="font-display mt-2.5 text-[clamp(2rem,3.3vw,3rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900">
+          <p class="eyebrow-rule text-gold-400">Our Products</p>
+          <h2 class="font-display mt-2.5 text-[clamp(2rem,3.3vw,3rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-ivory-50">
             Spices &amp; Agro Products
           </h2>
         </div>
@@ -40,29 +40,29 @@ const { mode = 'page' } = Astro.props;
     }
 
     <!-- Compact Single-Row Category Tabs, Search & Count Controls -->
-    <div class="rounded-lg border border-navy-900/15 bg-white p-3.5 sm:p-4">
+    <div class="border-b border-gold-400/15 pb-5">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="relative flex-1 lg:max-w-sm">
           <label for="catalogue-search-input" class="sr-only">
             Search products by name, category, or botanical note
           </label>
           <Search
-            class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+            class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gold-400/85"
             aria-hidden="true"
           />
           <input
             id="catalogue-search-input"
             data-catalogue-search
             type="search"
-            placeholder="Search products (e.g. Coconut, Turmeric, Pepper)..."
+            placeholder="Search products..."
             autocomplete="off"
-            class="w-full rounded-sm border border-navy-900/20 bg-ivory-50 py-2 pr-9 pl-10 text-sm text-navy-900 transition-colors placeholder:text-slate-500/75 focus:border-navy-900 focus:bg-white focus:outline-none"
+            class="w-full rounded-sm border border-gold-400/28 bg-navy-950/65 py-2 pr-9 pl-10 text-sm text-ivory-50 transition-colors placeholder:text-ivory-100/50 focus:border-gold-400 focus:bg-navy-950/90 focus:outline-none"
           />
           <button
             type="button"
             data-catalogue-search-clear
             aria-label="Clear search query"
-            class="hidden absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-1 text-slate-500 hover:text-navy-900"
+            class="hidden absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-1 text-ivory-100/70 hover:text-gold-300"
           >
             <X class="h-4 w-4" aria-hidden="true" />
           </button>
@@ -78,7 +78,7 @@ const { mode = 'page' } = Astro.props;
             role="tab"
             aria-selected="true"
             data-catalogue-category="all"
-            class="catalogue-cat-btn min-h-[36px] rounded-sm border border-navy-900 bg-navy-900 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-ivory-50 transition-colors"
+            class="catalogue-cat-btn min-h-[36px] rounded-sm border border-gold-500 bg-gold-500 px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-navy-950 transition-colors"
           >
             All ({products.length})
           </button>
@@ -89,7 +89,7 @@ const { mode = 'page' } = Astro.props;
                 role="tab"
                 aria-selected="false"
                 data-catalogue-category={cat.slug}
-                class="catalogue-cat-btn min-h-[36px] rounded-sm border border-navy-900/15 bg-ivory-50 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-gold-600"
+                class="catalogue-cat-btn min-h-[36px] rounded-sm border border-gold-400/28 bg-transparent px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-ivory-100/85 transition-colors hover:border-gold-400/70 hover:text-gold-300"
               >
                 {cat.title} ({cat.productCount})
               </button>
@@ -101,7 +101,7 @@ const { mode = 'page' } = Astro.props;
           <span
             data-catalogue-count
             aria-live="polite"
-            class="inline-flex items-center border border-navy-900/15 bg-ivory-50 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-navy-900"
+            class="inline-flex items-center rounded-sm border border-gold-400/22 bg-navy-950/45 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-300"
           >
             Showing {products.length} of {products.length} products
           </span>
@@ -112,16 +112,16 @@ const { mode = 'page' } = Astro.props;
     <!-- Empty State -->
     <div
       data-catalogue-empty
-      class="mt-8 hidden rounded-xl border border-navy-900/15 bg-white p-10 text-center"
+      class="surface-mist-card mt-8 hidden rounded-xl border p-10 text-center"
       role="status"
     >
-      <p class="font-mono text-xs uppercase tracking-[0.16em] text-gold-600">
+      <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#5b4628]">
         No Matching Products
       </p>
       <h2 class="font-display mt-2 text-3xl font-semibold text-navy-900">
         No catalogue items match your current filter.
       </h2>
-      <p class="mt-2 text-sm text-slate-700">
+      <p class="mt-2 text-sm text-[#26384d]">
         Reset your category or keyword search to view all {products.length} agricultural and food
         trade items.
       </p>
@@ -156,7 +156,7 @@ const { mode = 'page' } = Astro.props;
               data-catalogue-card
               data-category={product.categorySlug}
               data-search={searchHaystack}
-              class="group flex flex-col justify-between overflow-hidden rounded-xl border border-navy-900/12 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.2)]"
+              class="surface-mist-card group flex flex-col justify-between overflow-hidden rounded-xl border transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500 hover:shadow-[0_26px_54px_-22px_rgba(0,10,24,0.75)]"
             >
               <div>
                 <a
@@ -175,7 +175,7 @@ const { mode = 'page' } = Astro.props;
                     decoding="async"
                     class="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
-                  <span class="absolute top-3.5 left-3.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-400">
+                  <span class="absolute top-3.5 left-3.5 rounded-sm border border-gold-400/35 bg-navy-950/90 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-300 backdrop-blur-xs">
                     {product.categoryLabel}
                   </span>
                 </a>
@@ -184,19 +184,19 @@ const { mode = 'page' } = Astro.props;
                   <h3 class="font-display text-2xl font-semibold text-navy-900">
                     <a
                       href={`/products/${product.slug}`}
-                      class="transition-colors group-hover:text-gold-600"
+                      class="transition-colors group-hover:text-teal-800"
                     >
                       {product.name}
                     </a>
                   </h3>
-                  <p class="mt-2 text-[15px] leading-relaxed text-slate-700">{product.summary}</p>
+                  <p class="mt-2 text-[15px] leading-relaxed text-[#26384d]">{product.summary}</p>
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-3 border-t border-navy-900/10 px-5 py-3.5">
+              <div class="flex items-center justify-between gap-3 border-t border-navy-900/12 px-5 py-3.5">
                 <a
                   href={`/products/${product.slug}`}
-                  class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+                  class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-teal-800"
                 >
                   <span>Enquiry Guide</span>
                   <ArrowUpRight
@@ -206,7 +206,7 @@ const { mode = 'page' } = Astro.props;
                 </a>
                 <a
                   href={`/contact?product=${encodeURIComponent(product.slug)}`}
-                  class="py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-gold-600 transition-colors hover:text-navy-900"
+                  class="py-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#5b4628] transition-colors hover:text-navy-900"
                 >
                   Quote &rarr;
                 </a>
@@ -219,8 +219,8 @@ const { mode = 'page' } = Astro.props;
 
     <!-- Product Representation Notice -->
     <div class="mt-8">
-      <div class="flex items-start gap-3 rounded-xl border border-navy-900/12 bg-white px-5 py-4 text-sm leading-relaxed text-slate-700">
-        <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+      <div class="surface-mist-panel flex items-start gap-3 rounded-xl border px-5 py-4 text-sm leading-relaxed text-[#26384d]">
+        <Info class="mt-0.5 h-4 w-4 shrink-0 text-[#5b4628]" aria-hidden="true" />
         <p>
           <strong class="font-semibold text-navy-900">Product Representation:</strong>{' '}
           Catalogue photography is representative of each trade item. Specific cultivars, origin

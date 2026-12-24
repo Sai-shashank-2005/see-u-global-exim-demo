@@ -39,7 +39,7 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
   transparentHeader={false}
   ogImage={photo.src}
 >
-  <section class="border-b border-navy-900/10 bg-navy-950 py-14 text-ivory-50 lg:py-20">
+  <section class="bg-hero-oceanic border-b border-gold-400/20 py-14 text-ivory-50 lg:py-20">
     <div class="container-editorial">
       <nav
         aria-label="Breadcrumb"
@@ -111,19 +111,19 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
     </div>
   </section>
 
-  <section class="section-pad bg-ivory-50">
+  <section class="section-pad bg-navy-canvas text-ivory-50">
     <div class="container-editorial">
       <div class="grid gap-12 lg:grid-cols-12">
         <div class="space-y-9 lg:col-span-7">
           {
             product.botanicalNote && (
               <div
-                class="flex items-start gap-3.5 rounded-r-xl border-l-2 border-gold-500 bg-white p-5 shadow-xs"
+                class="surface-mist-panel flex items-start gap-3.5 rounded-r-xl border border-l-2 border-l-gold-500 p-5"
                 role="note"
               >
-                <Info class="mt-0.5 h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
+                <Info class="mt-0.5 h-5 w-5 shrink-0 text-[#5b4628]" aria-hidden="true" />
                 <div>
-                  <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-gold-600">
+                  <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-[#5b4628]">
                     Classification &amp; Trade Note
                   </p>
                   <p class="mt-1 text-sm leading-relaxed text-navy-900">{product.botanicalNote}</p>
@@ -133,23 +133,23 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
           }
 
           <div>
-            <h2 class="font-display text-3xl font-semibold text-navy-900">
+            <h2 class="font-display text-3xl font-semibold text-ivory-50">
               Trade Overview
             </h2>
-            <p class="mt-4 border-t border-navy-900/10 pt-5 text-base leading-relaxed text-slate-700">
+            <p class="mt-4 border-t border-gold-400/15 pt-5 text-base leading-relaxed text-ivory-100/80">
               {product.description}
             </p>
           </div>
 
-          <div class="rounded-2xl border border-navy-900/12 bg-white p-6 sm:p-8">
-            <div class="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-4">
+          <div class="surface-mist-card rounded-2xl border p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-3 border-b border-navy-900/12 pb-4">
               <div class="flex items-center gap-2.5">
-                <ClipboardList class="h-5 w-5 text-gold-600" aria-hidden="true" />
+                <ClipboardList class="h-5 w-5 text-[#5b4628]" aria-hidden="true" />
                 <h2 class="font-display text-2xl font-semibold text-navy-900">
                   What to Include in Your Enquiry
                 </h2>
               </div>
-              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-600">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5b4628]">
                 RFQ Checklist
               </span>
             </div>
@@ -161,8 +161,8 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
             <ul class="mt-5 space-y-3.5">
               {
                 product.enquiryGuidance.specifyInEnquiry.map((item) => (
-                  <li class="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
-                    <Check class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+                  <li class="flex items-start gap-3 text-sm leading-relaxed text-[#26384d]">
+                    <Check class="mt-0.5 h-4 w-4 shrink-0 text-[#5b4628]" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))
@@ -172,29 +172,29 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
         </div>
 
         <aside class="lg:col-span-5">
-          <div class="rounded-2xl border border-navy-900/12 bg-white p-7 shadow-[0_18px_44px_-28px_rgba(0,21,46,0.2)]">
-            <div class="flex items-center justify-between border-b border-navy-900/10 pb-4">
+          <div class="surface-mist-card rounded-2xl border p-7">
+            <div class="flex items-center justify-between border-b border-navy-900/12 pb-4">
               <h2 class="font-display text-2xl font-semibold text-navy-900">
                 Quotation Alignment
               </h2>
-              <ShieldCheck class="h-5 w-5 text-gold-600" aria-hidden="true" />
+              <ShieldCheck class="h-5 w-5 text-[#5b4628]" aria-hidden="true" />
             </div>
 
             <dl class="mt-5 space-y-4">
-              <div class="border-b border-navy-900/10 pb-3.5">
-                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+              <div class="border-b border-navy-900/12 pb-3.5">
+                <dt class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5b4628]">
                   Product Category
                 </dt>
                 <dd class="mt-1 text-sm font-semibold text-navy-900">{product.categoryLabel}</dd>
               </div>
-              <div class="border-b border-navy-900/10 pb-3.5">
-                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+              <div class="border-b border-navy-900/12 pb-3.5">
+                <dt class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5b4628]">
                   Trade Item
                 </dt>
                 <dd class="mt-1 text-sm font-semibold text-navy-900">{product.name}</dd>
               </div>
-              <div class="border-b border-navy-900/10 pb-3.5">
-                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+              <div class="border-b border-navy-900/12 pb-3.5">
+                <dt class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5b4628]">
                   Specs, Packing &amp; Terms
                 </dt>
                 <dd class="mt-1 text-sm font-semibold text-navy-900">
@@ -203,7 +203,7 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
               </div>
             </dl>
 
-            <p class="mt-5 rounded-xl bg-ivory-100 p-4 text-[13px] leading-relaxed text-slate-700">
+            <p class="mt-5 rounded-xl border border-navy-900/12 bg-[#edf2f6] p-4 text-[13px] leading-relaxed text-[#26384d]">
               {product.enquiryGuidance.commercialNote}
             </p>
 
@@ -219,7 +219,7 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
 
             <a
               href="/products"
-              class="mt-4 block text-center font-mono text-xs uppercase tracking-[0.14em] text-slate-500 transition-colors hover:text-navy-900"
+              class="mt-4 block text-center font-mono text-xs uppercase tracking-[0.14em] text-[#26384d] transition-colors hover:text-navy-900"
             >
               Browse All {products.length} Products &rarr;
             </a>
@@ -230,14 +230,14 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
       <!-- Related Products -->
       {
         relatedProducts.length > 0 && (
-          <div class="mt-16 border-t border-navy-900/10 pt-10">
+          <div class="mt-16 border-t border-gold-400/15 pt-10">
             <div class="flex flex-wrap items-center justify-between gap-4">
-              <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-600">
+              <p class="font-mono text-xs uppercase tracking-[0.18em] text-gold-400">
                 Related Agricultural &amp; Food Products
               </p>
               <a
                 href="/products"
-                class="link-editorial font-mono text-xs uppercase tracking-[0.14em] text-navy-900 hover:text-gold-600"
+                class="link-editorial font-mono text-xs uppercase tracking-[0.14em] text-ivory-50 hover:text-gold-300"
               >
                 <span>View Full Catalogue</span>
                 <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
@@ -249,7 +249,7 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
                 relatedProducts.map((other) => (
                   <a
                     href={`/products/${other.slug}`}
-                    class="group flex flex-col justify-between overflow-hidden rounded-xl border border-navy-900/12 bg-white transition-[transform,border-color,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-gold-500 hover:shadow-md"
+                    class="surface-mist-card group flex flex-col justify-between overflow-hidden rounded-xl border transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-gold-500 hover:shadow-[0_22px_44px_-20px_rgba(0,10,24,0.75)]"
                   >
                     <div class="overflow-hidden bg-navy-950">
                       <Image
@@ -266,10 +266,10 @@ const relatedProducts = getRelatedProducts(product.slug, 4);
                     </div>
                     <div class="flex items-center justify-between gap-3 p-4">
                       <div>
-                        <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-600">
+                        <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5b4628]">
                           {other.categoryLabel}
                         </span>
-                        <h3 class="font-display mt-0.5 text-xl font-semibold text-navy-900 group-hover:text-gold-600">
+                        <h3 class="font-display mt-0.5 text-xl font-semibold text-navy-900 group-hover:text-teal-800">
                           {other.name}
                         </h3>
                       </div>

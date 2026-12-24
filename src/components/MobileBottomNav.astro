@@ -46,7 +46,7 @@ const navItems = [
 <nav
   id="mobile-bottom-nav"
   aria-label="Mobile Bottom Navigation"
-  class="fixed inset-x-0 bottom-0 z-40 border-t border-gold-500/30 bg-ivory-50/96 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-16px_rgba(0,21,46,0.28)] backdrop-blur-md lg:hidden"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-gold-400/22 bg-navy-950/96 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-16px_rgba(0,10,24,0.82)] backdrop-blur-md lg:hidden"
 >
   <ul class="grid h-16 grid-cols-5">
     {
@@ -61,10 +61,10 @@ const navItems = [
               data-mobile-bottom-link
               data-active={item.isActive ? 'true' : 'false'}
               aria-current={item.isActive ? 'page' : undefined}
-              class="mobile-bottom-link relative flex h-full min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium leading-none tracking-[0.01em] text-slate-500 transition-colors"
+              class="mobile-bottom-link relative flex h-full min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium leading-none tracking-[0.01em] text-ivory-100/65 transition-colors"
             >
               <span
-                class="mobile-bottom-indicator absolute inset-x-3 top-0 h-[2.5px] origin-center rounded-b-full bg-teal-700 transition-transform duration-200"
+                class="mobile-bottom-indicator absolute inset-x-3 top-0 h-[2.5px] origin-center rounded-b-full bg-gold-400 transition-transform duration-200"
                 aria-hidden="true"
               />
               <Icon class="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -79,7 +79,7 @@ const navItems = [
       <a
         href={callHref}
         aria-label={cleanPhone ? `Call Us at ${siteConfig.contact.phone}` : 'Call Us'}
-        class="flex h-full min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium leading-none tracking-[0.01em] text-teal-800 transition-colors active:text-navy-900"
+        class="flex h-full min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium leading-none tracking-[0.01em] text-gold-300 transition-colors active:text-ivory-50"
       >
         <PhoneCall class="h-5 w-5 shrink-0" aria-hidden="true" />
         <span>Call Us</span>
@@ -93,7 +93,7 @@ const navItems = [
     transform: scaleX(0);
   }
   .mobile-bottom-link[data-active='true'] {
-    color: #002147;
+    color: #e4cfaf;
     font-weight: 600;
   }
   .mobile-bottom-link[data-active='true'] .mobile-bottom-indicator {

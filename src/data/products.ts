@@ -54,17 +54,17 @@ export const products: ReadonlyArray<Product> = [
     categorySlug: 'agro-products',
     categoryLabel: 'Agro Products',
     botanicalNote:
-      'Botanical Classification: Cocos nucifera — desiccated coconut, coconut powder, raw coconut.',
-    summary: 'Desiccated coconut, coconut powder, raw coconut',
+      'Botanical Classification: Cocos nucifera — coconut oil, desiccated coconut, coconut powder, raw coconut.',
+    summary: 'Coconut oil, desiccated coconut, coconut powder, raw coconut',
     description:
-      'SEEU Global Exim coordinates B2B export enquiries across Coconut Products including desiccated coconut, coconut powder, and raw mature coconuts. Grade cut (fine or medium), fat content, moisture limits, multi-layer craft or ventilated sack packing, and destination transit schedules are confirmed directly upon enquiry.',
+      'SEEU Global Exim coordinates B2B export enquiries across Coconut Products including coconut oil, desiccated coconut, coconut powder, and raw mature coconuts. Grade cut (fine or medium), oil processing preference, fat content, moisture limits, multi-layer kraft, drum/bottle, or ventilated sack packing, and destination transit schedules are confirmed directly upon enquiry.',
     enquiryGuidance: {
       leadNote:
-        'Indicate whether you are sourcing desiccated coconut, coconut powder, or raw coconuts.',
+        'Indicate whether you are sourcing coconut oil, desiccated coconut, coconut powder, or raw coconuts.',
       specifyInEnquiry: [
-        'Product line (desiccated coconut, coconut powder, or raw semi-husked/mature coconut)',
-        'Grade cut (fine/medium), fat preference, or nut weight/count per bag',
-        'Estimated shipment quantity and preferred kraft bag or ventilated sack weight',
+        'Product line (coconut oil, desiccated coconut, coconut powder, or raw semi-husked/mature coconut)',
+        'Oil grade/packaging, grade cut (fine/medium), fat preference, or nut weight/count per bag',
+        'Estimated shipment quantity and preferred bottle, drum, kraft bag, or ventilated sack weight',
         'Destination port and importing-country inspection requirements',
       ],
       commercialNote:
@@ -73,11 +73,11 @@ export const products: ReadonlyArray<Product> = [
     imageKey: 'coconut-products',
     imageAssetPath: null,
     imageAlt:
-      'Split raw coconuts alongside bowls of desiccated coconut and coconut powder',
+      'Split raw coconuts alongside a glass bottle of coconut oil and bowls of desiccated coconut and coconut powder',
     relatedSlugs: ['dried-red-chillies', 'turmeric', 'black-pepper', 'cumin-coriander'],
-    seoTitle: 'Coconut Products Export | Desiccated, Powder & Raw | SEEU Global Exim',
+    seoTitle: 'Coconut Products Export | Oil, Desiccated, Powder & Raw | SEEU Global Exim',
     seoDescription:
-      'B2B export enquiries for Coconut Products (desiccated coconut, coconut powder, raw coconut) with SEEU Global Exim.',
+      'B2B export enquiries for Coconut Products (coconut oil, desiccated coconut, coconut powder, raw coconut) with SEEU Global Exim.',
   },
   {
     slug: 'dried-red-chillies',
@@ -220,7 +220,7 @@ export const productCategories: ReadonlyArray<ProductCategory> = [
     slug: 'agro-products',
     index: '02',
     title: 'Agro Products',
-    summary: 'Coconut Products (desiccated coconut, coconut powder, and raw coconut).',
+    summary: 'Coconut Products (coconut oil, desiccated coconut, coconut powder, and raw coconut).',
     productCount: products.filter((p) => p.categorySlug === 'agro-products').length,
     imageKey: 'coconut-products',
     imageAlt: 'Indian coconut agro export products',

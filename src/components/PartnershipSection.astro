@@ -1,8 +1,6 @@
 ---
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
-import ArrowDown from '@lucide/astro/icons/arrow-down';
-import ArrowUp from '@lucide/astro/icons/arrow-up';
 ---
 
 <div
@@ -11,41 +9,39 @@ import ArrowUp from '@lucide/astro/icons/arrow-up';
   aria-label="Let's build a lasting partnership"
   class="mt-10 pt-2 lg:mt-12"
 >
-  <div class="flex flex-col items-center justify-center gap-3 md:flex-row md:gap-4 lg:gap-6">
+  <div class="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-6">
     <!-- Left Circle: Frosted Midnight Navy + Fine Gold Rim -->
-    <div class="flex h-38 w-38 shrink-0 items-center justify-center rounded-full border border-gold-400/55 bg-navy-950/60 px-5 text-center shadow-[0_20px_48px_-20px_rgba(0,12,28,0.75)] ring-1 ring-inset ring-white/5 backdrop-blur-md sm:h-40 sm:w-40 lg:h-[158px] lg:w-[158px]">
-      <p class="font-display text-[1.35rem] font-medium leading-[1.14] text-ivory-50 lg:text-[1.48rem]">
+    <div class="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full border border-gold-400/55 bg-navy-950/60 px-2 text-center shadow-[0_20px_48px_-20px_rgba(0,12,28,0.75)] ring-1 ring-inset ring-white/5 backdrop-blur-md sm:h-32 sm:w-32 sm:px-4 md:h-36 md:w-36 lg:h-[158px] lg:w-[158px] lg:px-5">
+      <p class="font-display text-[0.86rem] font-medium leading-[1.12] text-ivory-50 sm:text-[1.15rem] md:text-[1.35rem] lg:text-[1.48rem]">
         You have<br />the<br />demand
       </p>
     </div>
 
     <!-- Fine Hairline Gold Arrow -->
-    <ArrowDown class="h-4.5 w-4.5 shrink-0 text-gold-400/80 md:hidden" aria-hidden="true" />
-    <div class="hidden items-center text-gold-400/85 md:flex" aria-hidden="true">
-      <span class="h-px w-6 bg-gold-400/50 lg:w-9" />
-      <ArrowRight class="-ml-1.5 h-4 w-4" />
+    <div class="flex shrink-0 items-center text-gold-400/85" aria-hidden="true">
+      <span class="hidden h-px w-6 bg-gold-400/50 md:block lg:w-9" />
+      <ArrowRight class="h-3.5 w-3.5 sm:h-4 sm:w-4 md:-ml-1.5" />
     </div>
 
     <!-- Center Circle: Frosted Deep Oceanic Teal Matching Hero Gradient -->
     <a
       href="/contact"
-      class="group flex h-44 w-44 shrink-0 items-center justify-center rounded-full border border-gold-400/55 bg-[linear-gradient(145deg,rgba(11,85,85,0.92)_0%,rgba(6,43,69,0.94)_100%)] px-6 text-center shadow-[0_26px_58px_-18px_rgba(0,12,28,0.82)] ring-1 ring-inset ring-gold-300/15 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-gold-300/85 hover:shadow-[0_28px_64px_-16px_rgba(11,85,85,0.55)] sm:h-48 sm:w-48 lg:h-[192px] lg:w-[192px]"
+      class="group flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-full border border-gold-400/55 bg-[linear-gradient(145deg,rgba(11,85,85,0.92)_0%,rgba(6,43,69,0.94)_100%)] px-2.5 text-center shadow-[0_26px_58px_-18px_rgba(0,12,28,0.82)] ring-1 ring-inset ring-gold-300/15 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] hover:border-gold-300/85 hover:shadow-[0_28px_64px_-16px_rgba(11,85,85,0.55)] sm:h-40 sm:w-40 sm:px-5 md:h-44 md:w-44 lg:h-[192px] lg:w-[192px] lg:px-6"
     >
-      <h2 class="font-display text-[1.35rem] font-medium leading-[1.15] text-ivory-50 transition-colors duration-300 group-hover:text-gold-300 sm:text-[1.45rem] lg:text-[1.6rem]">
+      <h2 class="font-display text-[0.9rem] font-medium leading-[1.12] text-ivory-50 transition-colors duration-300 group-hover:text-gold-300 sm:text-[1.28rem] md:text-[1.45rem] lg:text-[1.6rem]">
         Let&rsquo;s build<br />a lasting<br />partnership
       </h2>
     </a>
 
     <!-- Fine Hairline Gold Arrow -->
-    <ArrowUp class="h-4.5 w-4.5 shrink-0 text-gold-400/80 md:hidden" aria-hidden="true" />
-    <div class="hidden items-center text-gold-400/85 md:flex" aria-hidden="true">
-      <ArrowLeft class="-mr-1.5 h-4 w-4" />
-      <span class="h-px w-6 bg-gold-400/50 lg:w-9" />
+    <div class="flex shrink-0 items-center text-gold-400/85" aria-hidden="true">
+      <ArrowLeft class="h-3.5 w-3.5 sm:h-4 sm:w-4 md:-mr-1.5" />
+      <span class="hidden h-px w-6 bg-gold-400/50 md:block lg:w-9" />
     </div>
 
     <!-- Right Circle: Frosted Muted Champagne-Gold Glass Matching Get a Quote Button -->
-    <div class="flex h-38 w-38 shrink-0 items-center justify-center rounded-full border border-gold-300/55 bg-[linear-gradient(145deg,rgba(210,180,140,0.88)_0%,rgba(181,154,112,0.84)_100%)] px-5 text-center shadow-[0_20px_48px_-20px_rgba(0,12,28,0.72)] ring-1 ring-inset ring-white/20 backdrop-blur-md sm:h-40 sm:w-40 lg:h-[158px] lg:w-[158px]">
-      <p class="font-display text-[1.35rem] font-medium leading-[1.14] text-navy-950 lg:text-[1.48rem]">
+    <div class="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full border border-gold-300/55 bg-[linear-gradient(145deg,rgba(210,180,140,0.88)_0%,rgba(181,154,112,0.84)_100%)] px-2 text-center shadow-[0_20px_48px_-20px_rgba(0,12,28,0.72)] ring-1 ring-inset ring-white/20 backdrop-blur-md sm:h-32 sm:w-32 sm:px-4 md:h-36 md:w-36 lg:h-[158px] lg:w-[158px] lg:px-5">
+      <p class="font-display text-[0.86rem] font-medium leading-[1.12] text-navy-950 sm:text-[1.15rem] md:text-[1.35rem] lg:text-[1.48rem]">
         We have<br />the<br />supply
       </p>
     </div>
