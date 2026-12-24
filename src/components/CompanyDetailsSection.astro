@@ -1,0 +1,56 @@
+---
+const companyDetails = [
+  { label: 'Nature of Business', value: 'Supplier & Trader', mono: false },
+  { label: 'Number of Employees', value: '10', mono: true },
+  { label: 'Year of Establishment', value: '2025', mono: true },
+  { label: 'Name of Founder', value: 'JEROLD SAGAYARAJ', mono: false },
+  { label: 'GST No', value: '33NWWPS4847A1ZT', mono: true },
+  { label: 'Legal Status of Firm', value: 'Individual (Sole proprietorship)', mono: false },
+] as const;
+---
+
+<section
+  aria-labelledby="company-details-heading"
+  class="border-b border-navy-900/10 bg-ivory-50 py-12 lg:py-14"
+>
+  <div class="container-editorial">
+    <div class="mb-6 flex items-center gap-3.5">
+      <span class="inline-block h-px w-8 bg-gold-500" aria-hidden="true" />
+      <h2
+        id="company-details-heading"
+        class="font-display text-xl font-semibold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl"
+      >
+        Company Details
+      </h2>
+    </div>
+
+    <dl class="grid grid-cols-1 overflow-hidden rounded-sm border border-navy-900/15 bg-ivory-100 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        companyDetails.map((item, idx) => {
+          const borderClasses = [
+            idx > 0 ? 'border-t border-navy-900/10' : '',
+            idx === 1 ? 'sm:border-t-0 sm:border-l' : '',
+            idx === 2 ? 'lg:border-t-0 lg:border-l' : '',
+            idx === 3 ? 'sm:border-l lg:border-l-0' : '',
+            idx === 4 ? 'lg:border-l' : '',
+            idx === 5 ? 'sm:border-l' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          return (
+            <div class={`px-6 py-5 sm:px-7 ${borderClasses}`}>
+              <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-600">
+                {item.label}
+              </dt>
+              <dd
+                class={`mt-1.5 text-[15px] font-semibold leading-snug text-navy-900 ${item.mono ? 'font-mono tabular-nums tracking-[0.02em]' : ''}`}
+              >
+                {item.value}
+              </dd>
+            </div>
+          );
+        })
+      }
+    </dl>
+  </div>
+</section>

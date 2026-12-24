@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/Hero.astro';
+import AboutSection from '@/components/AboutSection.astro';
+import CompanyDetailsSection from '@/components/CompanyDetailsSection.astro';
+import ProductsCatalogueSection from '@/components/ProductsCatalogueSection.astro';
+import ContactSection from '@/components/ContactSection.astro';
 ---
 
 <BaseLayout
@@ -11,4 +15,12 @@ import Hero from '@/components/Hero.astro';
   includePreloader={true}
 >
   <Hero />
+
+  <!-- Mobile & Tablet Seamless Scroll Flow (Desktop uses individual pages) -->
+  <div class="lg:hidden">
+    <AboutSection headingTag="h2" />
+    <CompanyDetailsSection />
+    <ProductsCatalogueSection mode="embedded" />
+    <ContactSection headingTag="h2" />
+  </div>
 </BaseLayout>

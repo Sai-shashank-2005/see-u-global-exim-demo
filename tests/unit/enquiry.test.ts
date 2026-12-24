@@ -90,7 +90,7 @@ test('resolveEnquiryProductValue resolves product slugs, category slugs, names, 
   assert.equal(resolveEnquiryProductValue('agro-products'), 'Agro Products');
   assert.equal(resolveEnquiryProductValue('Spices'), 'Spices');
   assert.equal(
-    resolveEnquiryProductValue('custom multi-product enquiry'),
+    resolveEnquiryProductValue('confused? select this option.'),
     CUSTOM_MULTI_PRODUCT_OPTION,
   );
   assert.equal(resolveEnquiryProductValue('   '), null);

@@ -368,7 +368,7 @@ function initProductCatalogueFilter(): void {
       emptyEl.classList.toggle('hidden', visibleCount > 0);
     }
 
-    if (syncUrl) {
+    if (syncUrl && window.location.pathname.startsWith('/products')) {
       const url = new URL(window.location.href);
       if (activeCategory === 'all') {
         url.searchParams.delete('category');

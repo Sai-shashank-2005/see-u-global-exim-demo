@@ -50,30 +50,30 @@ export const supportingHighlights: ReadonlyArray<SupportingHighlight> = [
 export const companyValues: ReadonlyArray<CompanyValue> = [
   {
     code: '01',
+    title: 'Customer First',
+    description: 'Direct communication from enquiry to handover.',
+    tag: 'Direct Support',
+    commitment: 'Direct desk communication',
+  },
+  {
+    code: '02',
     title: 'Quality Excellence',
     description: 'Tested and verified before every dispatch.',
     tag: 'Quality Checked',
     commitment: 'Pre-dispatch grade verification',
   },
   {
-    code: '02',
+    code: '03',
     title: 'Transparency',
     description: 'Clear specs and pricing before payment.',
     tag: 'Open Pricing',
     commitment: 'Written specs before payment',
   },
   {
-    code: '03',
+    code: '04',
     title: 'Global Reach',
     description: 'Reliable export coordination to buyer ports.',
     tag: 'Worldwide Supply',
     commitment: 'Port-aligned export planning',
-  },
-  {
-    code: '04',
-    title: 'Customer First',
-    description: 'Direct communication from enquiry to handover.',
-    tag: 'Direct Support',
-    commitment: 'Direct desk communication',
   },
 ];

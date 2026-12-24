@@ -1,5 +1,4 @@
 ---
-import Menu from '@lucide/astro/icons/menu';
 import BrandLogo from './BrandLogo.astro';
 import PremiumButton from './ui/PremiumButton.astro';
 import { siteConfig } from '@/config/site';
@@ -68,29 +67,16 @@ const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
       }
     </nav>
 
-    <div class="flex items-center gap-3">
-      <div class="hidden sm:block">
-        <PremiumButton
-          href="/contact"
-          variant="gold"
-          size="sm"
-          icon="arrow-up-right"
-          class="nav-cta-btn"
-        >
-          Get Enquiry
-        </PremiumButton>
-      </div>
-
-      <button
-        id="mobile-menu-open"
-        type="button"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-current/20 transition-colors hover:border-gold-500 lg:hidden"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="mobile-nav-drawer"
+    <div class="hidden items-center gap-3 sm:flex">
+      <PremiumButton
+        href="/contact"
+        variant="gold"
+        size="sm"
+        icon="arrow-up-right"
+        class="nav-cta-btn"
       >
-        <Menu class="h-5 w-5" aria-hidden="true" />
-      </button>
+        Get Enquiry
+      </PremiumButton>
     </div>
   </div>
 </header>

@@ -9,12 +9,13 @@ let lastBackToTopVisible: boolean | null = null;
 let bodyResizeObserver: ResizeObserver | null = null;
 let hashChangeCleanup: (() => void) | null = null;
 let drawerCleanup: (() => void) | null = null;
+let bottomNavCleanup: (() => void) | null = null;
 let backToTopCleanup: (() => void) | null = null;
 
-let cachedSectionTops: { about: number; products: number; contact: number } | null = null;
 let cachedNavLinks: HTMLAnchorElement[] = [];
 
-function getSectionTop(el: HTMLElement): number {
+function getVisibleSectionTop(el: HTMLElement | null): number {
+  if (!el || el.getClientRects().length === 0) return -1;
   return el.getBoundingClientRect().top + window.scrollY;
 }
 
@@ -39,31 +40,18 @@ function resolveActiveSectionId(): string | null {
   const atBottom =
     window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
 
-  if (cachedSectionTops) {
-    if (cachedSectionTops.contact >= 0 && (atBottom || scrollPosition >= cachedSectionTops.contact)) {
-      return 'contact';
-    }
-    if (cachedSectionTops.products >= 0 && scrollPosition >= cachedSectionTops.products) {
-      return 'products';
-    }
-    if (cachedSectionTops.about >= 0 && scrollPosition >= cachedSectionTops.about) {
-      return 'about';
-    }
-    return 'home';
-  }
-
-  const contactEl = document.getElementById('contact');
-  if (contactEl && (atBottom || scrollPosition >= getSectionTop(contactEl))) {
+  const contactTop = getVisibleSectionTop(document.getElementById('contact'));
+  if (contactTop >= 0 && (atBottom || scrollPosition >= contactTop)) {
     return 'contact';
   }
 
-  const productsEl = document.getElementById('products');
-  if (productsEl && scrollPosition >= getSectionTop(productsEl)) {
+  const productsTop = getVisibleSectionTop(document.getElementById('products'));
+  if (productsTop >= 0 && scrollPosition >= productsTop) {
     return 'products';
   }
 
-  const aboutEl = document.getElementById('about');
-  if (aboutEl && scrollPosition >= getSectionTop(aboutEl)) {
+  const aboutTop = getVisibleSectionTop(document.getElementById('about'));
+  if (aboutTop >= 0 && scrollPosition >= aboutTop) {
     return 'about';
   }
 
@@ -93,14 +81,6 @@ function syncActiveNavLinks(): void {
 
 function updateCachedDocHeight(): void {
   cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const aboutEl = document.getElementById('about');
-  const productsEl = document.getElementById('products');
-  const contactEl = document.getElementById('contact');
-  cachedSectionTops = {
-    about: aboutEl ? getSectionTop(aboutEl) : -1,
-    products: productsEl ? getSectionTop(productsEl) : -1,
-    contact: contactEl ? getSectionTop(contactEl) : -1,
-  };
 }
 
 function applyScrollChrome(): void {
@@ -206,6 +186,38 @@ export function initNavigation(): void {
     window.removeEventListener('hashchange', onHashChange);
   };
 
+  // Mobile bottom navigation smooth-scroll on homepage (stays on / below lg)
+  const bottomLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-mobile-bottom-link]'),
+  );
+  if (bottomLinks.length) {
+    const sectionMap: Record<string, string> = {
+      '/': 'home',
+      '/about': 'about',
+      '/products': 'products',
+      '/contact': 'contact',
+    };
+    const onBottomLinkClick = (event: MouseEvent) => {
+      const link = event.currentTarget as HTMLAnchorElement | null;
+      if (!link) return;
+      const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      if (normalizedPath !== '/' || window.innerWidth >= 1024) return;
+      const targetId = sectionMap[link.getAttribute('href') ?? ''];
+      if (!targetId) return;
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+      event.preventDefault();
+      targetEl.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    };
+    bottomLinks.forEach((link) => link.addEventListener('click', onBottomLinkClick));
+    bottomNavCleanup = () => {
+      bottomLinks.forEach((link) => link.removeEventListener('click', onBottomLinkClick));
+    };
+  }
+
   // Mobile navigation drawer (clean rebind per swap)
   const openBtn = document.getElementById('mobile-menu-open');
   const closeBtn = document.getElementById('mobile-menu-close');
@@ -303,7 +315,8 @@ export function initNavigation(): void {
 
   const onBackdropClick = () => closeDrawer(true);
   const onCloseClick = () => closeDrawer(true);
-  const onLinkClick = () => {
+  const onLinkClick = (event: MouseEvent) => {
+    const link = event.currentTarget as HTMLAnchorElement | null;
     clearCloseTimer();
     drawer.classList.add('hidden');
     backdrop?.classList.add('opacity-0');
@@ -311,6 +324,30 @@ export function initNavigation(): void {
     openBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     previouslyFocused = null;
+
+    // On mobile homepage, smoothly scroll to the matching inline section instead of leaving /
+    if (!link) return;
+    const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (normalizedPath !== '/' || window.innerWidth >= 1024) return;
+
+    const href = link.getAttribute('href') ?? '';
+    const sectionMap: Record<string, string> = {
+      '/': 'home',
+      '/about': 'about',
+      '/products': 'products',
+      '/contact': 'contact',
+    };
+    const targetId = sectionMap[href];
+    if (!targetId) return;
+
+    const targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
+
+    event.preventDefault();
+    targetEl.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
   };
 
   openBtn.addEventListener('click', openDrawer);
@@ -355,9 +392,11 @@ export function cleanupNavigation(): void {
   drawerCleanup?.();
   drawerCleanup = null;
 
+  bottomNavCleanup?.();
+  bottomNavCleanup = null;
+
   lastProgress = -1;
   lastBackToTopVisible = null;
   cachedDocHeight = 0;
-  cachedSectionTops = null;
   cachedNavLinks = [];
 }

@@ -25,8 +25,8 @@ const HeadingTag = headingTag;
 
       <div class="lg:col-span-5 lg:pb-1">
         <p class="text-base leading-relaxed text-slate-500">
-          We export Indian agricultural and food products directly to global buyers. You work
-          straight with our team from first enquiry to final dispatch.
+          We are a young, owner-led export house. That means quick replies, honest specifications
+          and one point of contact from first sample to final shipment.
         </p>
         <a
           href="/contact"
@@ -38,24 +38,36 @@ const HeadingTag = headingTag;
       </div>
     </div>
 
-    <div class="mt-8 rounded-sm border border-navy-950/10 bg-[linear-gradient(128deg,#00152e_0%,#062b45_44%,#073d43_76%,#0b5555_100%)] p-4 shadow-[0_26px_58px_-30px_rgba(0,21,46,0.45)] sm:p-6 lg:mt-10 lg:p-7">
+    <div class="mt-9 lg:mt-11">
+      <div class="mb-5 flex items-center gap-3.5">
+        <span class="inline-block h-px w-8 bg-gold-500" aria-hidden="true" />
+        <h2 class="font-display text-xl font-semibold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl">
+          OUR PROMISES
+        </h2>
+      </div>
+
       <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {
           companyValues.map((val) => (
             <li
               data-reveal-value-card
-              class="group relative flex flex-col rounded-lg border border-ivory-200/70 bg-ivory-100 p-6 shadow-[0_14px_30px_-18px_rgba(0,12,28,0.42)] transition-[transform,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-gold-400 hover:bg-ivory-50 hover:shadow-[0_20px_38px_-18px_rgba(0,12,28,0.5)] sm:p-7"
+              class="group relative flex flex-col overflow-hidden rounded-lg border border-gold-400/20 bg-[linear-gradient(155deg,#00152e_0%,#002147_58%,#062b45_100%)] p-6 shadow-[0_18px_38px_-20px_rgba(0,21,46,0.45)] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-[0_24px_46px_-20px_rgba(0,21,46,0.5)] sm:p-7"
             >
-              <div class="border-b border-navy-900/10 pb-4">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-teal-800 font-mono text-xs font-medium text-ivory-50 tabular-nums transition-colors duration-300 group-hover:bg-navy-900">
+              <span
+                class="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,#062b45_0%,#073d43_62%,#0b5555_100%)] opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100"
+                aria-hidden="true"
+              />
+
+              <div class="relative z-10 border-b border-gold-400/20 pb-4">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-gold-400/35 bg-gold-400/12 font-mono text-xs font-medium text-gold-300 tabular-nums transition-colors duration-300 group-hover:border-gold-400/60 group-hover:bg-gold-400/20">
                   {val.code}
                 </span>
               </div>
 
-              <h3 class="font-display mt-5 text-[1.6rem] font-semibold leading-[1.14] tracking-[-0.01em] text-navy-900">
+              <h3 class="font-display relative z-10 mt-5 text-[1.6rem] font-semibold leading-[1.14] tracking-[-0.01em] text-ivory-50 transition-colors duration-300 group-hover:text-gold-300">
                 {val.title}
               </h3>
-              <p class="mt-2.5 text-[14px] leading-relaxed text-slate-700">
+              <p class="relative z-10 mt-2.5 text-[14px] leading-relaxed text-ivory-100/80">
                 {val.description}
               </p>
             </li>
