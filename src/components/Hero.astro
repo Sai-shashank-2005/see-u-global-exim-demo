@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import MessageSquare from '@lucide/astro/icons/message-square';
 import ShieldCheck from '@lucide/astro/icons/shield-check';
 import FileText from '@lucide/astro/icons/file-text';
@@ -9,7 +9,7 @@ import PremiumButton from './ui/PremiumButton.astro';
 import PartnershipSection from './PartnershipSection.astro';
 import { siteConfig } from '@/config/site';
 import { exportCredentials } from '@/data/trust';
-import { heroTradeImage } from '@/lib/productImages';
+import { heroTradeImage, heroMobileImage } from '@/lib/productImages';
 
 const cleanWhatsapp = siteConfig.contact.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
 const whatsappHref = cleanWhatsapp
@@ -24,30 +24,55 @@ const credIconMap = {
   award: Award,
   'badge-check': BadgeCheck,
 } as const;
+
+const desktopHero = await getImage({
+  src: heroTradeImage,
+  widths: [768, 1280, 1600, 1920],
+  format: 'webp',
+  quality: 80,
+});
+
+const mobileHero = await getImage({
+  src: heroMobileImage,
+  widths: [480, 768, 1024],
+  format: 'webp',
+  quality: 80,
+});
 ---
 
 <section
   id="home"
   class="bg-hero-oceanic relative flex min-h-[calc(100svh-6.75rem)] items-center overflow-hidden text-ivory-50 lg:min-h-[calc(100svh-7.125rem)]"
 >
-  <!-- Blended maritime horizon & subtle directional editorial depth -->
+  <!-- Blended spices & coconut hero photography & subtle directional editorial depth -->
   <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" data-hero-media>
-    <div data-hero-parallax class="h-[114%] w-full -translate-y-[7%] opacity-65 contrast-[1.05]">
-      <Image
-        src={heroTradeImage}
-        alt="Ocean cargo vessel underway for international agricultural and food export trade"
-        widths={[480, 768, 1280, 1600]}
-        sizes="100vw"
-        format="webp"
-        quality={76}
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-        class="h-full w-full object-cover object-center"
-      />
+    <div
+      data-hero-parallax
+      class="relative h-full w-full opacity-90 contrast-[1.03] md:h-[114%] md:-translate-y-[7%] md:opacity-85"
+    >
+      <picture class="block h-full w-full">
+        <source
+          media="(max-width: 767px)"
+          srcset={mobileHero.srcSet.attribute}
+          sizes="100vw"
+          type="image/webp"
+        />
+        <img
+          src={desktopHero.src}
+          srcset={desktopHero.srcSet.attribute}
+          sizes="100vw"
+          width={heroTradeImage.width}
+          height={heroTradeImage.height}
+          alt="Indian spices including turmeric, dried red chillies, black pepper, and split coconuts arranged on dark slate"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+          class="h-auto w-full object-contain object-top [mask-image:linear-gradient(to_bottom,black_76%,transparent_100%)] md:h-full md:object-cover md:object-center md:[mask-image:none]"
+        />
+      </picture>
     </div>
     <div
-      class="absolute inset-0 bg-[linear-gradient(108deg,rgba(0,21,46,0.82)_0%,rgba(0,29,62,0.68)_38%,rgba(6,43,69,0.42)_68%,rgba(11,85,85,0.28)_100%)]"
+      class="absolute inset-0 bg-[linear-gradient(108deg,rgba(0,21,46,0.78)_0%,rgba(0,29,62,0.62)_45%,rgba(6,43,69,0.42)_74%,rgba(0,21,46,0.52)_100%)] md:bg-[linear-gradient(108deg,rgba(0,21,46,0.72)_0%,rgba(0,29,62,0.52)_42%,rgba(6,43,69,0.34)_72%,rgba(0,21,46,0.48)_100%)]"
       aria-hidden="true"
     />
     <div
