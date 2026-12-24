@@ -188,7 +188,7 @@ export function initSectionAnimations(): boolean {
 
   mm = gsap.matchMedia();
 
-  // Non-breakpoint scroll reveals (never re-trigger on 1024px resize)
+  // Non-breakpoint scroll reveals (never re-trigger on 960px resize)
   mm.add(
     {
       animate: '(prefers-reduced-motion: no-preference)',

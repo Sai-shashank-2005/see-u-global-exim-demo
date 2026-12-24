@@ -17,8 +17,8 @@ export const MOTION_TOKENS = {
     standard: 0.1,
   },
   queries: {
-    desktop: '(min-width: 1024px)',
-    mobile: '(max-width: 1023px)',
+    desktop: '(min-width: 960px)',
+    mobile: '(max-width: 959px)',
     reduceMotion: '(prefers-reduced-motion: reduce)',
     finePointer: '(pointer: fine)',
   },
