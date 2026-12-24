@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import Search from '@lucide/astro/icons/search';
+import X from '@lucide/astro/icons/x';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Info from '@lucide/astro/icons/info';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import { productCategories, products } from '@/data/products';
+import { getProductImage } from '@/lib/productImages';
+
+interface Props {
+  mode?: 'page' | 'embedded';
+}
+
+const { mode = 'page' } = Astro.props;
+---
+
+<section
+  id={mode === 'embedded' ? 'products' : undefined}
+  class:list={[
+    'scroll-mt-24 bg-ivory-50',
+    mode === 'embedded'
+      ? 'border-b border-navy-900/10 py-14 lg:py-16'
+      : 'pt-6 pb-14 lg:pt-8 lg:pb-20',
+  ]}
+  data-catalogue-root
+>
+  <div class="container-editorial">
+    {
+      mode === 'embedded' ? (
+        <div class="mb-6">
+          <p class="eyebrow-rule text-gold-600">Our Products</p>
+          <h2 class="font-display mt-2.5 text-[clamp(2rem,3.3vw,3rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy-900">
+            Spices &amp; Agro Products
+          </h2>
+        </div>
+      ) : (
+        <h1 class="sr-only">Spices &amp; Agro Products Catalogue</h1>
+      )
+    }
+
+    <!-- Compact Single-Row Category Tabs, Search & Count Controls -->
+    <div class="rounded-lg border border-navy-900/15 bg-white p-3.5 sm:p-4">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div class="relative flex-1 lg:max-w-sm">
+          <label for="catalogue-search-input" class="sr-only">
+            Search products by name, category, or botanical note
+          </label>
+          <Search
+            class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+            aria-hidden="true"
+          />
+          <input
+            id="catalogue-search-input"
+            data-catalogue-search
+            type="search"
+            placeholder="Search products (e.g. Coconut, Turmeric, Pepper)..."
+            autocomplete="off"
+            class="w-full rounded-sm border border-navy-900/20 bg-ivory-50 py-2 pr-9 pl-10 text-sm text-navy-900 transition-colors placeholder:text-slate-500/75 focus:border-navy-900 focus:bg-white focus:outline-none"
+          />
+          <button
+            type="button"
+            data-catalogue-search-clear
+            aria-label="Clear search query"
+            class="hidden absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-1 text-slate-500 hover:text-navy-900"
+          >
+            <X class="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filter products by category"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-catalogue-category="all"
+            class="catalogue-cat-btn min-h-[36px] rounded-sm border border-navy-900 bg-navy-900 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-ivory-50 transition-colors"
+          >
+            All ({products.length})
+          </button>
+          {
+            productCategories.map((cat) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-catalogue-category={cat.slug}
+                class="catalogue-cat-btn min-h-[36px] rounded-sm border border-navy-900/15 bg-ivory-50 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-navy-900 transition-colors hover:border-gold-600"
+              >
+                {cat.title} ({cat.productCount})
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="flex items-center">
+          <span
+            data-catalogue-count
+            aria-live="polite"
+            class="inline-flex items-center border border-navy-900/15 bg-ivory-50 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-navy-900"
+          >
+            Showing {products.length} of {products.length} products
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      data-catalogue-empty
+      class="mt-8 hidden rounded-xl border border-navy-900/15 bg-white p-10 text-center"
+      role="status"
+    >
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-gold-600">
+        No Matching Products
+      </p>
+      <h2 class="font-display mt-2 text-3xl font-semibold text-navy-900">
+        No catalogue items match your current filter.
+      </h2>
+      <p class="mt-2 text-sm text-slate-700">
+        Reset your category or keyword search to view all {products.length} agricultural and food
+        trade items.
+      </p>
+      <button
+        type="button"
+        data-catalogue-reset
+        class="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-navy-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-50 transition-colors hover:bg-navy-800"
+      >
+        <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Reset Catalogue Filters</span>
+      </button>
+    </div>
+
+    <!-- 5-Product Editorial Grid -->
+    <div
+      data-catalogue-grid
+      class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {
+        products.map((product, idx) => {
+          const searchHaystack = [
+            product.name,
+            product.categoryLabel,
+            product.summary,
+            product.botanicalNote ?? '',
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <article
+              data-catalogue-card
+              data-category={product.categorySlug}
+              data-search={searchHaystack}
+              class="group flex flex-col justify-between overflow-hidden rounded-xl border border-navy-900/12 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold-500/80 hover:shadow-[0_22px_48px_-24px_rgba(0,21,46,0.2)]"
+            >
+              <div>
+                <a
+                  href={`/products/${product.slug}`}
+                  class="relative block overflow-hidden bg-navy-950"
+                >
+                  <Image
+                    src={getProductImage(product.slug)}
+                    alt={product.imageAlt}
+                    widths={[400, 640]}
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 420px"
+                    format="webp"
+                    quality={78}
+                    loading={mode === 'page' && idx < 3 ? 'eager' : 'lazy'}
+                    fetchpriority={mode === 'page' && idx < 3 ? 'high' : 'auto'}
+                    decoding="async"
+                    class="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <span class="absolute top-3.5 left-3.5 rounded-sm bg-navy-950/90 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-400">
+                    {product.categoryLabel}
+                  </span>
+                </a>
+
+                <div class="p-5">
+                  <h3 class="font-display text-2xl font-semibold text-navy-900">
+                    <a
+                      href={`/products/${product.slug}`}
+                      class="transition-colors group-hover:text-gold-600"
+                    >
+                      {product.name}
+                    </a>
+                  </h3>
+                  <p class="mt-2 text-[15px] leading-relaxed text-slate-700">{product.summary}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 border-t border-navy-900/10 px-5 py-3.5">
+                <a
+                  href={`/products/${product.slug}`}
+                  class="link-editorial text-xs font-semibold uppercase tracking-[0.14em] text-navy-900 transition-colors group-hover:text-gold-600"
+                >
+                  <span>Enquiry Guide</span>
+                  <ArrowUpRight
+                    class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href={`/contact?product=${encodeURIComponent(product.slug)}`}
+                  class="py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-gold-600 transition-colors hover:text-navy-900"
+                >
+                  Quote &rarr;
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <!-- Product Representation Notice -->
+    <div class="mt-8">
+      <div class="flex items-start gap-3 rounded-xl border border-navy-900/12 bg-white px-5 py-4 text-sm leading-relaxed text-slate-700">
+        <Info class="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+        <p>
+          <strong class="font-semibold text-navy-900">Product Representation:</strong>{' '}
+          Catalogue photography is representative of each trade item. Specific cultivars, origin
+          grades, whole or ground formats, and export packing are confirmed per buyer quotation.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

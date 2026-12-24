@@ -1,0 +1,102 @@
+---
+import House from '@lucide/astro/icons/house';
+import User from '@lucide/astro/icons/user';
+import Package from '@lucide/astro/icons/package';
+import MailOpen from '@lucide/astro/icons/mail-open';
+import PhoneCall from '@lucide/astro/icons/phone-call';
+import { siteConfig } from '@/config/site';
+
+const currentPath = Astro.url.pathname;
+const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
+const cleanPhone = siteConfig.contact.phone?.replace(/\s+/g, '') ?? '';
+const callHref = cleanPhone ? `tel:${cleanPhone}` : '/contact';
+
+const navItems = [
+  {
+    label: 'Home',
+    href: '/',
+    sectionId: 'home',
+    isActive: normalizedPath === '/',
+    icon: House,
+  },
+  {
+    label: 'About',
+    href: '/about',
+    sectionId: 'about',
+    isActive: normalizedPath === '/about',
+    icon: User,
+  },
+  {
+    label: 'Products',
+    href: '/products',
+    sectionId: 'products',
+    isActive: normalizedPath === '/products' || normalizedPath.startsWith('/products/'),
+    icon: Package,
+  },
+  {
+    label: 'Contact',
+    href: '/contact',
+    sectionId: 'contact',
+    isActive: normalizedPath === '/contact',
+    icon: MailOpen,
+  },
+] as const;
+---
+
+<nav
+  id="mobile-bottom-nav"
+  aria-label="Mobile Bottom Navigation"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-gold-500/30 bg-ivory-50/96 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-16px_rgba(0,21,46,0.28)] backdrop-blur-md lg:hidden"
+>
+  <ul class="grid h-16 grid-cols-5">
+    {
+      navItems.map((item) => {
+        const Icon = item.icon;
+        return (
+          <li>
+            <a
+              href={item.href}
+              data-astro-prefetch="load"
+              data-nav-link={item.sectionId}
+              data-mobile-bottom-link
+              data-active={item.isActive ? 'true' : 'false'}
+              aria-current={item.isActive ? 'page' : undefined}
+              class="mobile-bottom-link relative flex h-full min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium leading-none tracking-[0.01em] text-slate-500 transition-colors"
+            >
+              <span
+                class="mobile-bottom-indicator absolute inset-x-3 top-0 h-[2.5px] origin-center rounded-b-full bg-teal-700 transition-transform duration-200"
+                aria-hidden="true"
+              />
+              <Icon class="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{item.label}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+
+    <li>
+      <a
+        href={callHref}
+        aria-label={cleanPhone ? `Call Us at ${siteConfig.contact.phone}` : 'Call Us'}
+        class="flex h-full min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium leading-none tracking-[0.01em] text-teal-800 transition-colors active:text-navy-900"
+      >
+        <PhoneCall class="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span>Call Us</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .mobile-bottom-indicator {
+    transform: scaleX(0);
+  }
+  .mobile-bottom-link[data-active='true'] {
+    color: #002147;
+    font-weight: 600;
+  }
+  .mobile-bottom-link[data-active='true'] .mobile-bottom-indicator {
+    transform: scaleX(1);
+  }
+</style>

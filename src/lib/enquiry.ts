@@ -32,7 +32,7 @@ export const enquiryProductGroups: ReadonlyArray<EnquiryProductGroup> = productC
   }),
 );
 
-export const CUSTOM_MULTI_PRODUCT_OPTION = 'Custom Multi-Product Enquiry';
+export const CUSTOM_MULTI_PRODUCT_OPTION = 'Confused? Select this option.';
 
 export const enquiryIncotermOptions = [
   'To Be Discussed',
