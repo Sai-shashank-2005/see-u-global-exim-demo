@@ -11,24 +11,24 @@ const companyDetails = [
 
 <section
   aria-labelledby="company-details-heading"
-  class="border-b border-navy-900/10 bg-ivory-50 py-12 lg:py-14"
+  class="bg-navy-deep border-b border-gold-400/15 py-12 text-ivory-50 lg:py-14"
 >
   <div class="container-editorial">
     <div class="mb-6 flex items-center gap-3.5">
-      <span class="inline-block h-px w-8 bg-gold-500" aria-hidden="true" />
+      <span class="inline-block h-px w-8 bg-gold-400" aria-hidden="true" />
       <h2
         id="company-details-heading"
-        class="font-display text-xl font-semibold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl"
+        class="font-display text-xl font-semibold uppercase tracking-[0.14em] text-ivory-50 sm:text-2xl"
       >
         Company Details
       </h2>
     </div>
 
-    <dl class="grid grid-cols-1 overflow-hidden rounded-sm border border-navy-900/15 bg-ivory-100 sm:grid-cols-2 lg:grid-cols-3">
+    <dl class="surface-mist-card grid grid-cols-1 overflow-hidden rounded-sm border sm:grid-cols-2 lg:grid-cols-3">
       {
         companyDetails.map((item, idx) => {
           const borderClasses = [
-            idx > 0 ? 'border-t border-navy-900/10' : '',
+            idx > 0 ? 'border-t border-navy-900/14' : '',
             idx === 1 ? 'sm:border-t-0 sm:border-l' : '',
             idx === 2 ? 'lg:border-t-0 lg:border-l' : '',
             idx === 3 ? 'sm:border-l lg:border-l-0' : '',
@@ -39,7 +39,7 @@ const companyDetails = [
             .join(' ');
           return (
             <div class={`px-6 py-5 sm:px-7 ${borderClasses}`}>
-              <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gold-600">
+              <dt class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5b4628]">
                 {item.label}
               </dt>
               <dd

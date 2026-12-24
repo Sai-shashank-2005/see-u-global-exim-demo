@@ -338,12 +338,13 @@ function initProductCatalogueFilter(): void {
     buttons.forEach((btn) => {
       const active = btn.dataset.catalogueCategory === activeCategory;
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      btn.classList.toggle('bg-navy-900', active);
-      btn.classList.toggle('border-navy-900', active);
-      btn.classList.toggle('text-ivory-50', active);
-      btn.classList.toggle('bg-ivory-50', !active);
-      btn.classList.toggle('border-navy-900/15', !active);
-      btn.classList.toggle('text-navy-900', !active);
+      btn.classList.toggle('bg-gold-500', active);
+      btn.classList.toggle('border-gold-500', active);
+      btn.classList.toggle('text-navy-950', active);
+      btn.classList.toggle('font-semibold', active);
+      btn.classList.toggle('bg-transparent', !active);
+      btn.classList.toggle('border-gold-400/28', !active);
+      btn.classList.toggle('text-ivory-100/85', !active);
     });
 
     if (clearSearchBtn) {

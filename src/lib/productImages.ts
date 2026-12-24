@@ -9,7 +9,7 @@ import driedRedChilliesImg from '@/assets/images/products/dried-red-chillies.jpg
 import turmericImg from '@/assets/images/products/turmeric-export.jpg';
 import blackPepperImg from '@/assets/images/products/black-pepper-export.jpg';
 import cuminCorianderImg from '@/assets/images/products/cumin-coriander.jpg';
-import coconutProductsImg from '@/assets/images/products/coconut-products.jpg';
+import coconutProductsImg from '@/assets/images/products/coconut-oil.png';
 
 export const heroTradeImage: ImageMetadata = heroMaritimeVesselImg;
 export const aboutTradeImage: ImageMetadata = aboutKhariBaoliImg;
