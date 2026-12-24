@@ -201,7 +201,7 @@ export function initNavigation(): void {
       const link = event.currentTarget as HTMLAnchorElement | null;
       if (!link) return;
       const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
-      if (normalizedPath !== '/' || window.innerWidth >= 1024) return;
+      if (normalizedPath !== '/' || window.innerWidth >= 960) return;
       const targetId = sectionMap[link.getAttribute('href') ?? ''];
       if (!targetId) return;
       const targetEl = document.getElementById(targetId);
@@ -328,7 +328,7 @@ export function initNavigation(): void {
     // On mobile homepage, smoothly scroll to the matching inline section instead of leaving /
     if (!link) return;
     const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (normalizedPath !== '/' || window.innerWidth >= 1024) return;
+    if (normalizedPath !== '/' || window.innerWidth >= 960) return;
 
     const href = link.getAttribute('href') ?? '';
     const sectionMap: Record<string, string> = {
