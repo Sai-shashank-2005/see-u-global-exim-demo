@@ -595,12 +595,15 @@ function initEnquiryForm(): void {
         return;
       }
 
-      if (result.status === 'handoff_required') {
-        latestBrief = result.formattedBrief;
-        showFeedback('info', result.message);
+      const showHandoffActions = (
+        brief: string,
+        mailtoHref: string | null,
+        whatsappHref: string | null,
+      ) => {
+        latestBrief = brief;
         if (mailtoBtn) {
-          if (result.mailtoHref) {
-            mailtoBtn.href = result.mailtoHref;
+          if (mailtoHref) {
+            mailtoBtn.href = mailtoHref;
             mailtoBtn.classList.remove('hidden');
             mailtoBtn.classList.add('inline-flex');
           } else {
@@ -610,8 +613,8 @@ function initEnquiryForm(): void {
           }
         }
         if (waBtn) {
-          if (result.whatsappHref) {
-            waBtn.href = result.whatsappHref;
+          if (whatsappHref) {
+            waBtn.href = whatsappHref;
             waBtn.classList.remove('hidden');
             waBtn.classList.add('inline-flex');
           } else {
@@ -621,10 +624,22 @@ function initEnquiryForm(): void {
         }
         handoffBox?.classList.remove('hidden');
         handoffBox?.classList.add('flex');
+      };
+
+      if (result.status === 'handoff_required') {
+        showFeedback('info', result.message);
+        showHandoffActions(result.formattedBrief, result.mailtoHref, result.whatsappHref);
         return;
       }
 
       showFeedback('error', result.message);
+      if (result.formattedBrief) {
+        showHandoffActions(
+          result.formattedBrief,
+          result.mailtoHref ?? null,
+          result.whatsappHref ?? null,
+        );
+      }
     } finally {
       if (activeSubmitController === controller) {
         activeSubmitController = null;
