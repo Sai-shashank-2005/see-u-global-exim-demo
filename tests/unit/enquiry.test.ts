@@ -96,3 +96,199 @@ test('resolveEnquiryProductValue resolves product slugs, category slugs, names, 
   assert.equal(resolveEnquiryProductValue('   '), null);
   assert.equal(resolveEnquiryProductValue(null), null);
 });
+
+test('submitEnquiry delivers enquiry when endpoint responds 200', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    assert.equal(input, '/api/enquiry');
+    assert.equal(init?.method, 'POST');
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        referenceId: 'RFQ-TEST-1234',
+        message: 'Sent via Resend.',
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
+  try {
+    const res = await submitEnquiry(validPayload, {
+      endpoint: '/api/enquiry',
+      recipientEmail: 'seeuglobalexim@gmail.com',
+      whatsappNumber: '+91 99943 52535',
+    });
+    assert.equal(res.status, 'delivered');
+    if (res.status === 'delivered') {
+      assert.equal(res.referenceId, 'RFQ-TEST-1234');
+      assert.equal(res.message, 'Sent via Resend.');
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('submitEnquiry returns server error message with fallback brief when endpoint fails', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ error: 'Email service temporarily unavailable.' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  try {
+    const res = await submitEnquiry(validPayload, {
+      endpoint: '/api/enquiry',
+      recipientEmail: 'seeuglobalexim@gmail.com',
+      whatsappNumber: '+91 99943 52535',
+    });
+    assert.equal(res.status, 'error');
+    if (res.status === 'error') {
+      assert.equal(res.message, 'Email service temporarily unavailable.');
+      assert.ok(res.formattedBrief?.includes('Meridian Foods Trading LLC'));
+      assert.ok(res.mailtoHref?.startsWith('mailto:seeuglobalexim@gmail.com?'));
+      assert.ok(res.whatsappHref?.startsWith('https://wa.me/919994352535?text='));
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('worker delegates non-API requests to ASSETS and enforces POST on /api/enquiry', async () => {
+  const worker = (await import('../../worker/index.ts')).default;
+  let assetCalled = false;
+  const env = {
+    ASSETS: {
+      fetch: async () => {
+        assetCalled = true;
+        return new Response('static ok', { status: 200 });
+      },
+    },
+  };
+
+  const assetRes = await worker.fetch(new Request('https://seeuglobalexim.com/products'), env);
+  assert.equal(assetCalled, true);
+  assert.equal(assetRes.status, 200);
+
+  const methodRes = await worker.fetch(
+    new Request('https://seeuglobalexim.com/api/enquiry', { method: 'GET' }),
+    env,
+  );
+  assert.equal(methodRes.status, 405);
+  assert.equal(methodRes.headers.get('Allow'), 'POST');
+});
+
+test('worker returns 503 when RESEND_API_KEY is missing and 400 for invalid payload', async () => {
+  const worker = (await import('../../worker/index.ts')).default;
+  const env = {
+    ASSETS: {
+      fetch: async () => new Response('not used', { status: 404 }),
+    },
+  };
+
+  const badRes = await worker.fetch(
+    new Request('https://seeuglobalexim.com/api/enquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...validPayload, website: 'https://bot.example' }),
+    }),
+    env,
+  );
+  assert.equal(badRes.status, 400);
+
+  const unconfiguredRes = await worker.fetch(
+    new Request('https://seeuglobalexim.com/api/enquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validPayload),
+    }),
+    env,
+  );
+  assert.equal(unconfiguredRes.status, 503);
+});
+
+test('worker sends properly escaped email via Resend API with configured addresses', async () => {
+  const worker = (await import('../../worker/index.ts')).default;
+  const originalFetch = globalThis.fetch;
+  let capturedUrl = '';
+  let capturedAuth = '';
+  let capturedBody: Record<string, unknown> | null = null;
+
+  globalThis.fetch = async (input, init) => {
+    capturedUrl = String(input);
+    const headers = new Headers(init?.headers);
+    capturedAuth = headers.get('Authorization') ?? '';
+    capturedBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    return new Response(JSON.stringify({ id: 'email_123' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  try {
+    const res = await worker.fetch(
+      new Request('https://seeuglobalexim.com/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...validPayload,
+          message: 'Need <script>alert(1)</script> turmeric fingers\nPacked in 25kg bags.',
+        }),
+      }),
+      {
+        ASSETS: { fetch: async () => new Response('not used', { status: 404 }) },
+        RESEND_API_KEY: 're_test_key',
+        RESEND_FROM_EMAIL: 'contact@qryptex.in',
+        ENQUIRY_TO_EMAIL: 'seeuglobalexim@gmail.com',
+      },
+    );
+
+    assert.equal(res.status, 200);
+    const json = (await res.json()) as { ok: boolean; referenceId: string };
+    assert.equal(json.ok, true);
+    assert.ok(json.referenceId.startsWith('RFQ-'));
+
+    assert.equal(capturedUrl, 'https://api.resend.com/emails');
+    assert.equal(capturedAuth, 'Bearer re_test_key');
+    assert.ok(capturedBody);
+    assert.equal(capturedBody['from'], 'SEEU Global Exim <contact@qryptex.in>');
+    assert.deepEqual(capturedBody['to'], ['seeuglobalexim@gmail.com']);
+    assert.equal(capturedBody['reply_to'], validPayload.email);
+    const html = String(capturedBody['html']);
+    assert.equal(html.includes('<script>'), false);
+    assert.equal(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), true);
+    assert.equal(html.includes('Packed in 25kg bags.'), true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('worker returns 502 without leaking details when Resend API responds with error', async () => {
+  const worker = (await import('../../worker/index.ts')).default;
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  console.error = () => {};
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ message: 'internal secret provider error' }), { status: 500 });
+
+  try {
+    const res = await worker.fetch(
+      new Request('https://seeuglobalexim.com/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validPayload),
+      }),
+      {
+        ASSETS: { fetch: async () => new Response('not used', { status: 404 }) },
+        RESEND_API_KEY: 're_test_key',
+      },
+    );
+    assert.equal(res.status, 502);
+    const bodyText = await res.text();
+    assert.equal(bodyText.includes('re_test_key'), false);
+    assert.equal(bodyText.includes('internal secret provider error'), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.error = originalError;
+  }
+});

@@ -106,6 +106,9 @@ export type EnquirySubmitResult =
   | {
       status: 'error';
       message: string;
+      formattedBrief?: string;
+      mailtoHref?: string | null;
+      whatsappHref?: string | null;
     };
 
 /**
@@ -165,6 +168,25 @@ export function formatEnquiryBrief(data: EnquiryPayload): string {
   return lines.join('\n');
 }
 
+function buildHandoffLinks(
+  data: ParsedEnquiryPayload,
+  brief: string,
+  recipientEmail: string | null,
+  whatsappNumber: string | null,
+): { mailtoHref: string | null; whatsappHref: string | null } {
+  const cleanRecipient = recipientEmail?.trim() ?? '';
+  const subject = encodeURIComponent(
+    `Export Enquiry: ${data.productDivision} — ${data.companyName} (${data.country})`,
+  );
+  const body = encodeURIComponent(brief);
+  const mailtoHref = cleanRecipient
+    ? `mailto:${cleanRecipient}?subject=${subject}&body=${body}`
+    : null;
+  const cleanWa = whatsappNumber?.replace(/[^\d]/g, '') ?? '';
+  const whatsappHref = cleanWa ? `https://wa.me/${cleanWa}?text=${body}` : null;
+  return { mailtoHref, whatsappHref };
+}
+
 const DEFAULT_ENQUIRY_TIMEOUT_MS = 12000;
 
 export async function submitEnquiry(
@@ -187,6 +209,12 @@ export async function submitEnquiry(
 
   const data = parsed.data;
   const brief = formatEnquiryBrief(data);
+  const { mailtoHref, whatsappHref } = buildHandoffLinks(
+    data,
+    brief,
+    options.recipientEmail,
+    options.whatsappNumber,
+  );
 
   if (options.endpoint) {
     if (options.signal?.aborted) {
@@ -222,18 +250,31 @@ export async function submitEnquiry(
         signal: controller.signal,
       });
 
+      const json = (await response.json().catch(() => null)) as {
+        referenceId?: string;
+        message?: string;
+        error?: string;
+      } | null;
+
       if (!response.ok) {
+        const serverMessage = json?.error?.trim() || json?.message?.trim();
         return {
           status: 'error',
-          message: `Enquiry endpoint responded with status ${response.status}. Please retry or copy your structured RFQ brief below.`,
+          message:
+            serverMessage ||
+            `Enquiry endpoint responded with status ${response.status}. Please retry or copy your structured RFQ brief below.`,
+          formattedBrief: brief,
+          mailtoHref,
+          whatsappHref,
         };
       }
 
-      const json = (await response.json().catch(() => null)) as { referenceId?: string } | null;
       return {
         status: 'delivered',
         referenceId: json?.referenceId ?? `RFQ-${Date.now().toString(36).toUpperCase()}`,
-        message: 'Your export enquiry has been transmitted to the SEEU Global Exim trade desk.',
+        message:
+          json?.message?.trim() ||
+          'Your export enquiry has been transmitted to the SEEU Global Exim trade desk.',
       };
     } catch {
       if (timedOut) {
@@ -241,6 +282,9 @@ export async function submitEnquiry(
           status: 'error',
           message:
             'Request timed out while contacting the enquiry endpoint. Please retry or copy your structured RFQ brief below.',
+          formattedBrief: brief,
+          mailtoHref,
+          whatsappHref,
         };
       }
       if (options.signal?.aborted) {
@@ -253,21 +297,15 @@ export async function submitEnquiry(
         status: 'error',
         message:
           'Network error while reaching the configured enquiry endpoint. Please verify connectivity or copy your structured RFQ brief below.',
+        formattedBrief: brief,
+        mailtoHref,
+        whatsappHref,
       };
     } finally {
       globalThis.clearTimeout(timeoutId);
       options.signal?.removeEventListener('abort', onCallerAbort);
     }
   }
-
-  const cleanRecipient = options.recipientEmail?.trim() ?? '';
-  const subject = encodeURIComponent(
-    `Export Enquiry: ${data.productDivision} — ${data.companyName} (${data.country})`,
-  );
-  const body = encodeURIComponent(brief);
-  const mailtoHref = cleanRecipient ? `mailto:${cleanRecipient}?subject=${subject}&body=${body}` : null;
-  const cleanWa = options.whatsappNumber?.replace(/[^\d]/g, '') ?? '';
-  const whatsappHref = cleanWa ? `https://wa.me/${cleanWa}?text=${body}` : null;
 
   return {
     status: 'handoff_required',
