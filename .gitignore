@@ -6,6 +6,7 @@ dist/
 !.env.example
 .dev.vars
 .dev.vars.*
+.wrangler/
 playwright-report/
 test-results/
 .DS_Store
